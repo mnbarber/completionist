@@ -1,9 +1,177 @@
+:root {
+  color-scheme: light;
+
+  --bg: #f6f4fd;
+  --surface: #ffffff;
+  --surface-2: #efebfb;
+  --border: #ddd6f3;
+  --text: #241b3f;
+  --text-muted: #6a6290;
+  --primary: #7c5cd6;
+  --primary-hover: #6a49c4;
+  --on-primary: #ffffff;
+  --lavender: #e6ddfb;
+  --blue: #3f5fcc;
+  --danger: #b3263e;
+  --focus: #4f72e3;
+
+  --radius: 10px;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #14112b;
+  --surface: #1e1a3d;
+  --surface-2: #272250;
+  --border: #3a3470;
+  --text: #ece8ff;
+  --text-muted: #a59fcb;
+  --primary: #b79cff;
+  --primary-hover: #c9b5ff;
+  --on-primary: #1a1438;
+  --lavender: #2f2766;
+  --blue: #8fa8ff;
+  --danger: #ff8fa3;
+  --focus: #8fa8ff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.4rem;
+}
+h3 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+}
+p {
+  margin: 0 0 0.75rem;
+}
+a {
+  color: var(--blue);
+}
+.muted {
+  color: var(--text-muted);
+}
+.error {
+  color: var(--danger);
+}
+
+/* Buttons: secondary by default, primary for submit */
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) {
+  background: var(--lavender);
+  border-color: var(--primary);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button[type='submit'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+button[type='submit']:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--lavender);
+  border-color: transparent;
+  color: var(--text);
+}
+button.danger {
+  background: transparent;
+  color: var(--danger);
+}
+button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: var(--danger);
+}
+
+/* Form fields */
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.7rem;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+/* Media type pills on the home screen */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+.tabs button {
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
 }
 .tabs button.active {
-  font-weight: bold;
-  text-decoration: underline;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

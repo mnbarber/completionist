@@ -8,13 +8,15 @@
   </button>
 </form>
 
-<button type="button" (click)="google()" [disabled]="busy()">Continue with Google</button>
+<button type="button" class="google" (click)="google()" [disabled]="busy()">
+  Continue with Google
+</button>
 
 @if (error()) {
   <p class="error">{{ error() }}</p>
 }
 
-<p>
+<p class="switch">
   @if (mode() === 'signin') {
     New here?
     <button type="button" class="link" (click)="toggleMode()">Create an account</button>

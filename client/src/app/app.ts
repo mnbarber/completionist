@@ -5,6 +5,7 @@ import { PeopleApi } from './people-api';
 import { Auth } from './auth';
 import { Login } from './login/login';
 import { UsernameSetup } from './username-setup/username-setup';
+import { Theme } from './theme';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,7 @@ export class App {
   private api = inject(CompletionApi);
   protected readonly people = inject(PeopleApi);
   protected readonly auth = inject(Auth);
+  protected readonly theme = inject(Theme);
 
   constructor() {
     effect(() => {

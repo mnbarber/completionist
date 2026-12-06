@@ -4,7 +4,7 @@
   <p>No user called &#64;{{ username() }}.</p>
 } @else if (profile(); as p) {
   <h2>&#64;{{ p.username }}</h2>
-  <p>{{ p.followerCount }} followers, {{ p.followingCount }} following</p>
+  <p class="muted">{{ p.followerCount }} followers, {{ p.followingCount }} following</p>
 
   @if (!p.isMe) {
     <button type="button" (click)="toggleFollow()">

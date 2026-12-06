@@ -1,11 +1,13 @@
+:host {
+  display: block;
+  max-width: 24rem;
+  margin: 2rem auto;
+}
 form {
   display: flex;
   gap: 0.5rem;
-  max-width: 360px;
 }
 input {
   flex: 1;
-}
-.error {
-  color: #b00020;
+  min-width: 0;
 }

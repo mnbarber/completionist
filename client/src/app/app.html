@@ -1,31 +1,40 @@
-<h1>completionist</h1>
+<header class="topbar">
+  <h1 class="brand"><a routerLink="/">Completionist</a></h1>
 
-@if (!auth.ready()) {
-  <p>Loading...</p>
-} @else if (auth.user()) {
-  @if (!people.profileLoaded()) {
-    <p>Loading your profile...</p>
-  } @else if (!people.username()) {
-    <app-username-setup />
+  <div class="actions">
+    @if (people.username(); as name) {
+      <a class="me" [routerLink]="['/u', name]">&#64;{{ name }}</a>
+      <button type="button" class="ghost" (click)="auth.signOut()">Log out</button>
+    }
+    <button type="button" class="ghost" (click)="theme.toggle()">
+      {{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}
+    </button>
+  </div>
+</header>
+
+<main>
+  @if (!auth.ready()) {
+    <p class="muted">Loading...</p>
+  } @else if (auth.user()) {
+    @if (!people.profileLoaded()) {
+      <p class="muted">Loading your profile...</p>
+    } @else if (!people.username()) {
+      <app-username-setup />
+    } @else {
+      <nav>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          My library
+        </a>
+        <a routerLink="/feed" routerLinkActive="active">Feed</a>
+        <a routerLink="/people" routerLinkActive="active">People</a>
+      </nav>
+
+      <router-outlet />
+    }
   } @else {
-    <p>
-      Signed in as <a [routerLink]="['/u', people.username()]">&#64;{{ people.username() }}</a>
-      <button type="button" (click)="auth.signOut()">Log out</button>
-    </p>
-
-    <nav>
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        My movies
-      </a>
-      <a routerLink="/feed" routerLinkActive="active">Feed</a>
-      <a routerLink="/people" routerLinkActive="active">People</a>
-    </nav>
-
-    <router-outlet />
+    <app-login />
   }
-} @else {
-  <app-login />
-}
+</main>
 
 <footer>
   <p>
