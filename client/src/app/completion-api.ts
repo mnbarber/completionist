@@ -1,11 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Completion } from './models/completion';
+import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CompletionApi {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:3000/api/completions';
+  private baseUrl = `${environment.apiUrl}/api/completions`;
 
   readonly completions = signal<Completion[]>([]);
 

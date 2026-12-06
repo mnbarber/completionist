@@ -4,11 +4,12 @@ import { tap } from 'rxjs';
 import { Person } from './models/person';
 import { ProfileData } from './models/profile-data';
 import { FeedItem } from './models/feed-item';
+import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PeopleApi {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:3000/api/users';
+  private baseUrl = `${environment.apiUrl}/api/users`;
 
   readonly username = signal<string | null>(null);
   readonly profileLoaded = signal(false);
@@ -47,7 +48,7 @@ export class PeopleApi {
   }
 
   feed() {
-    return this.http.get<FeedItem[]>('http://localhost:3000/api/feed');
+    return this.http.get<FeedItem[]>(`${environment.apiUrl}/api/feed`);
   }
 
   profile(username: string) {

@@ -9,7 +9,7 @@ import feedRouter from './routes/feed.js';
 
 const app = express();
 
-app.use(cors({ origin: '*' }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:4200' }));
 app.use(express.json());
 
 app.use('/api/completions', completionsRouter);

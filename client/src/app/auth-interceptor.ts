@@ -2,9 +2,10 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { from, switchMap } from 'rxjs';
 import { Auth } from './auth';
+import { environment } from '../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith('http://localhost:3000')) {
+  if (!req.url.startsWith(environment.apiUrl)) {
     return next(req);
   }
 
