@@ -1,0 +1,9 @@
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.tabs button.active {
+  font-weight: bold;
+  text-decoration: underline;
+}

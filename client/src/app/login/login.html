@@ -1,0 +1,25 @@
+<h2>{{ mode() === 'signin' ? 'Sign in' : 'Create account' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>Email <input type="email" formControlName="email" autocomplete="email" /></label>
+  <label>Password <input type="password" formControlName="password" /></label>
+  <button type="submit" [disabled]="form.invalid || busy()">
+    {{ mode() === 'signin' ? 'Sign in' : 'Sign up' }}
+  </button>
+</form>
+
+<button type="button" (click)="google()" [disabled]="busy()">Continue with Google</button>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<p>
+  @if (mode() === 'signin') {
+    New here?
+    <button type="button" class="link" (click)="toggleMode()">Create an account</button>
+  } @else {
+    Already have an account?
+    <button type="button" class="link" (click)="toggleMode()">Sign in</button>
+  }
+</p>

@@ -1,0 +1,30 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import completionsRouter from './routes/completions.js';
+import searchRouter from './routes/search.js';
+import usersRouter from './routes/users.js';
+import feedRouter from './routes/feed.js';
+
+const app = express();
+
+app.use(cors({ origin: '*' }));
+app.use(express.json());
+
+app.use('/api/completions', completionsRouter);
+app.use('/api/search', searchRouter);
+app.use('/api/users', usersRouter);
+app.use('/api/feed', feedRouter);
+
+const PORT = process.env.PORT || 3000;
+
+mongoose
+    .connect(process.env.MONGODB_URI)
+    .then(() => {
+        app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch((err) => {
+        console.error('Error connecting to MongoDB:', err);
+        process.exit(1);
+    });

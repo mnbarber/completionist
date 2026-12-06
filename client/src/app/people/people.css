@@ -1,0 +1,21 @@
+form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 360px;
+  margin-bottom: 1rem;
+}
+input {
+  flex: 1;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  max-width: 360px;
+}
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}

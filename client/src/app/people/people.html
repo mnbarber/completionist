@@ -1,0 +1,21 @@
+<h2>Find people</h2>
+
+<form (ngSubmit)="search()">
+  <input [(ngModel)]="query" name="query" placeholder="Search usernames..." autocomplete="off" />
+  <button type="submit" [disabled]="loading()">Search</button>
+</form>
+
+@if (searched() && !loading() && results().length === 0) {
+  <p>No one found.</p>
+}
+
+<ul>
+  @for (p of results(); track p.username) {
+    <li>
+      <a [routerLink]="['/u', p.username]">&#64;{{ p.username }}</a>
+      <button type="button" (click)="toggleFollow(p)">
+        {{ p.isFollowing ? 'Unfollow' : 'Follow' }}
+      </button>
+    </li>
+  }
+</ul>

@@ -1,0 +1,14 @@
+nav {
+  display: flex;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+nav a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+footer {
+  margin-top: 3rem;
+  font-size: 0.8rem;
+  color: #666;
+}

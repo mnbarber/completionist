@@ -1,0 +1,15 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+    <h2>
+    Log: {{ item().title }}
+    @if (item().year) {
+      ({{ item().year }})
+    }
+  </h2>
+  <label>Rating (1-5) <input type="number" formControlName="rating" /></label>
+  <label>Finished on <input type="date" formControlName="finishedOn" /></label>
+  <label>Notes <textarea formControlName="notes"></textarea></label>
+  <div>
+    <button type="submit" [disabled]="form.invalid">Log it</button>
+    <button type="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

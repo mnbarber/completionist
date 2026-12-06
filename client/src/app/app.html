@@ -1,0 +1,38 @@
+<h1>completionist</h1>
+
+@if (!auth.ready()) {
+  <p>Loading...</p>
+} @else if (auth.user()) {
+  @if (!people.profileLoaded()) {
+    <p>Loading your profile...</p>
+  } @else if (!people.username()) {
+    <app-username-setup />
+  } @else {
+    <p>
+      Signed in as <a [routerLink]="['/u', people.username()]">&#64;{{ people.username() }}</a>
+      <button type="button" (click)="auth.signOut()">Log out</button>
+    </p>
+
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        My movies
+      </a>
+      <a routerLink="/feed" routerLinkActive="active">Feed</a>
+      <a routerLink="/people" routerLinkActive="active">People</a>
+    </nav>
+
+    <router-outlet />
+  }
+} @else {
+  <app-login />
+}
+
+<footer>
+  <p>
+    Movie and TV data from
+    <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product
+    uses the TMDB API but is not endorsed or certified by TMDB. Book data from
+    <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>. Game data
+    from <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>.
+  </p>
+</footer>

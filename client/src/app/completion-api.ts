@@ -1,0 +1,36 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Completion } from './models/completion';
+
+@Injectable({ providedIn: 'root' })
+export class CompletionApi {
+  private http = inject(HttpClient);
+  private baseUrl = 'http://localhost:3000/api/completions';
+
+  readonly completions = signal<Completion[]>([]);
+
+  load() {
+    this.http.get<Completion[]>(this.baseUrl).subscribe({
+      next: (data) => this.completions.set(data),
+      error: (err) => console.error('Error loading completions:', err),
+    });
+  }
+
+  add(data: Omit<Completion, 'id'>) {
+    this.http.post<Completion>(this.baseUrl, data).subscribe({
+      next: (created) => this.completions.update((list) => [created, ...list]),
+      error: (err) => console.error('Error adding completion:', err),
+    });
+  }
+
+  remove(id: string) {
+    this.http.delete(`${this.baseUrl}/${id}`).subscribe({
+      next: () => this.completions.update((list) => list.filter((c) => c.id !== id)),
+      error: (err) => console.error('Failed to delete completion', err),
+    });
+  }
+
+  clear() {
+    this.completions.set([]);
+  }
+}

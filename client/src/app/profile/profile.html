@@ -1,0 +1,22 @@
+@if (loading()) {
+  <p>Loading...</p>
+} @else if (notFound()) {
+  <p>No user called &#64;{{ username() }}.</p>
+} @else if (profile(); as p) {
+  <h2>&#64;{{ p.username }}</h2>
+  <p>{{ p.followerCount }} followers, {{ p.followingCount }} following</p>
+
+  @if (!p.isMe) {
+    <button type="button" (click)="toggleFollow()">
+      {{ p.isFollowing ? 'Unfollow' : 'Follow' }}
+    </button>
+  }
+
+  <h3>Finished</h3>
+  @if (p.completions.length === 0) {
+    <p>Nothing logged yet.</p>
+  }
+  @for (c of p.completions; track c.id) {
+    <app-movie-card [completion]="c" [canDelete]="false" />
+  }
+}

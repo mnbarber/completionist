@@ -1,0 +1,11 @@
+<h2>Choose a username</h2>
+<p>This is how other people will find you.</p>
+
+<form (ngSubmit)="save()">
+  <input [(ngModel)]="username" name="username" placeholder="e.g. movie_fan" autocomplete="off" />
+  <button type="submit" [disabled]="busy()">Save</button>
+</form>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
