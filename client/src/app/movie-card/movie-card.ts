@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Completion } from '../models/completion';
+import { Completion, detailLink } from '../models/completion';
 import { StarRating } from '../star-rating/star-rating';
 
 @Component({
@@ -22,4 +22,5 @@ export class MovieCard {
   protected onRated(rating: number | null) {
     if (rating !== null) this.rated.emit(rating);
   }
+  protected readonly detailLink = detailLink;
 }

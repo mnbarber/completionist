@@ -42,15 +42,19 @@
 
   <ul class="grid">
     @for (item of items(); track item.externalId) {
-      <li class="tile">
-        @if (item.posterUrl) {
-          <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
-        } @else {
-          <div class="no-poster"></div>
-        }
+            <li class="tile">
+        <a class="cover-link" [routerLink]="detailLink(item.mediaType, item.externalId)">
+          @if (item.posterUrl) {
+            <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
+          } @else {
+            <div class="no-poster"></div>
+          }
+        </a>
 
         <div class="info">
-          <strong>{{ item.title }}</strong>
+          <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">
+            {{ item.title }}
+          </a>
           <p class="sub">
             @if (item.year) {
               <span>{{ item.year }}</span>

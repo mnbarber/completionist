@@ -31,9 +31,18 @@
   gap: 0.35rem;
   padding: 0.7rem 0.75rem 0.8rem;
 }
-.info strong {
+.cover-link {
+  display: block;
+}
+.title {
   font-family: var(--font-display);
+  font-weight: 700;
   line-height: 1.25;
+  color: var(--text);
+  text-decoration: none;
+}
+.title:hover {
+  text-decoration: underline;
 }
 .sub {
   display: flex;

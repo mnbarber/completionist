@@ -56,6 +56,10 @@ export function statusLabel(type: MediaType, status: Status): string {
   }
 }
 
+export function detailLink(type: MediaType, externalId: string): string[] {
+  return ['/details', type, externalId.replace('/works/', '')];
+}
+
 export interface Completion {
   id: string;
   mediaType: MediaType;

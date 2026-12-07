@@ -1,0 +1,172 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import { tmdbGet } from '../lib/tmdb.js';
+import { toYear, tmdbImage } from '../lib/media.js';
+import { cached } from '../lib/cache.js';
+
+const router = Router();
+router.use(requireAuth);
+
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Upstream returned ${response.status}`);
+  return response.json();
+}
+
+const plural = (word, count) => (count === 1 ? word : `${word}s`);
+const credit = (word, names) => (names.length ? [{ label: plural(word, names.length), names }] : []);
+const fact = (label, value) => (value ? [{ label, value: String(value) }] : []);
+
+const prettyDate = (iso) =>
+  iso
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
+    : '';
+
+const topCast = (cast) =>
+  (cast ?? []).slice(0, 8).map((c) => ({
+    name: c.name,
+    role: c.character || null,
+    photoUrl: tmdbImage(c.profile_path, 'w185'),
+  }));
+
+// Each provider turns one API's response into the same shape
+const providers = {
+  async movie(id) {
+    const m = await tmdbGet(`/movie/${id}?append_to_response=credits`);
+    const directors = m.credits.crew.filter((p) => p.job === 'Director').map((p) => p.name);
+    return {
+      title: m.title,
+      year: toYear(m.release_date),
+      tagline: m.tagline || null,
+      posterUrl: tmdbImage(m.poster_path, 'w500'),
+      description: m.overview || '',
+      genres: (m.genres ?? []).map((g) => g.name),
+      credits: credit('Director', directors),
+      cast: topCast(m.credits.cast),
+      facts: [
+        ...fact('Released', prettyDate(m.release_date)),
+        ...fact('Runtime', m.runtime ? `${m.runtime} min` : ''),
+      ],
+    };
+  },
+
+  async tv(id) {
+    const s = await tmdbGet(`/tv/${id}?append_to_response=credits`);
+    const creators = (s.created_by ?? []).map((p) => p.name);
+    return {
+      title: s.name,
+      year: toYear(s.first_air_date),
+      tagline: s.tagline || null,
+      posterUrl: tmdbImage(s.poster_path, 'w500'),
+      description: s.overview || '',
+      genres: (s.genres ?? []).map((g) => g.name),
+      credits: credit('Creator', creators),
+      cast: topCast(s.credits.cast),
+      facts: [
+        ...fact('First aired', prettyDate(s.first_air_date)),
+        ...fact('Seasons', s.number_of_seasons),
+        ...fact('Episodes', s.number_of_episodes),
+        ...fact('Status', s.status),
+        ...fact('Network', s.networks?.[0]?.name),
+      ],
+    };
+  },
+
+  async book(id) {
+    const searchUrl = new URL('https://openlibrary.org/search.json');
+    searchUrl.searchParams.set('q', `key:"/works/${id}"`);
+    searchUrl.searchParams.set('fields', 'key,author_name,first_publish_year,number_of_pages_median');
+    searchUrl.searchParams.set('limit', '1');
+
+    // The work has the description and subjects; the search result has author names and pages
+    const [work, search] = await Promise.all([
+      getJson(`https://openlibrary.org/works/${id}.json`),
+      getJson(searchUrl).catch(() => null),
+    ]);
+
+    const doc = search?.docs?.[0];
+    const raw =
+      typeof work.description === 'string' ? work.description : (work.description?.value ?? '');
+    const cover = (work.covers ?? []).find((c) => c > 0);
+
+    return {
+      title: work.title,
+      year: doc?.first_publish_year ?? null,
+      tagline: null,
+      posterUrl: cover ? `https://covers.openlibrary.org/b/id/${cover}-L.jpg` : null,
+      // Descriptions often end with a dashed line and source notes, so keep the part before it
+      description: raw.split(/\r?\n-{5,}/)[0].trim(),
+      // Subjects can be messy, so drop very long ones and machine tags like "nyt:fiction"
+      genres: (work.subjects ?? []).filter((s) => s.length <= 40 && !s.includes(':')).slice(0, 8),
+      credits: credit('Author', (doc?.author_name ?? []).slice(0, 4)),
+      cast: [],
+      facts: [
+        ...fact('Pages', doc?.number_of_pages_median),
+        ...fact('First published', doc?.first_publish_year),
+      ],
+    };
+  },
+
+  async game(id) {
+    const url = new URL(`https://api.rawg.io/api/games/${id}`);
+    url.searchParams.set('key', process.env.RAWG_KEY);
+    const g = await getJson(url);
+
+    return {
+      title: g.name,
+      year: toYear(g.released),
+      tagline: null,
+      posterUrl: g.background_image ?? null,
+      description: (g.description_raw ?? '').trim(),
+      genres: (g.genres ?? []).map((x) => x.name),
+      credits: [
+        ...credit('Developer', (g.developers ?? []).map((x) => x.name)),
+        ...credit('Publisher', (g.publishers ?? []).map((x) => x.name).slice(0, 3)),
+      ],
+      cast: [],
+      facts: [
+        ...fact('Released', prettyDate(g.released)),
+        ...fact('Platforms', (g.platforms ?? []).map((p) => p.platform.name).slice(0, 6).join(', ')),
+        ...fact('Average playtime', g.playtime ? `${g.playtime} hours` : ''),
+        ...fact('Metacritic', g.metacritic),
+      ],
+    };
+  },
+};
+
+// The id goes into an upstream URL, so each type only accepts its own id format
+const ID_FORMAT = {
+  movie: /^\d+$/,
+  tv: /^\d+$/,
+  book: /^OL\d+W$/,
+  game: /^\d+$/,
+};
+
+// GET /api/details/movie/603
+router.get('/:type/:id', async (req, res) => {
+  const { type, id } = req.params;
+
+  if (!Object.hasOwn(providers, type) || !ID_FORMAT[type].test(id)) {
+    return res.status(400).json({ error: 'Unknown item' });
+  }
+
+  try {
+    const details = await cached(`details:${type}:${id}`, () => providers[type](id));
+    res.json({
+      mediaType: type,
+      // Books are saved in your library as "/works/OL123W", so match that form
+      externalId: type === 'book' ? `/works/${id}` : id,
+      ...details,
+    });
+  } catch (err) {
+    console.error(`Details (${type}/${id}) failed:`, err.message);
+    res.status(502).json({ error: 'Could not load details' });
+  }
+});
+
+export default router;

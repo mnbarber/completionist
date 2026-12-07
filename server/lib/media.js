@@ -1,5 +1,7 @@
-const toYear = (value) => (value ? Number(String(value).slice(0, 4)) || null : null);
+export const toYear = (value) => (value ? Number(String(value).slice(0, 4)) || null : null);
 const tmdbPoster = (path) => (path ? `https://image.tmdb.org/t/p/w185${path}` : null);
+export const tmdbImage = (path, size) =>
+  path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 
 export const mapMovie = (m) => ({
   externalId: String(m.id),

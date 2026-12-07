@@ -6,8 +6,14 @@
     @if (username(); as name) {
       <p class="by"><a [routerLink]="['/u', name]">&#64;{{ name }}</a> finished</p>
     }
-    <h2>
-      {{ completion().title }}
+        <h2>
+      @if (completion().externalId; as ext) {
+        <a class="title" [routerLink]="detailLink(completion().mediaType, ext)">
+          {{ completion().title }}
+        </a>
+      } @else {
+        {{ completion().title }}
+      }
       @if (completion().year) {
         <span>({{ completion().year }})</span>
       }

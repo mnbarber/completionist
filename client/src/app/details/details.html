@@ -1,0 +1,108 @@
+<button type="button" class="ghost back" (click)="back()">&larr; Back</button>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (details(); as d) {
+  <div class="hero" [class.wide]="d.mediaType === 'game'">
+    @if (d.posterUrl) {
+      <img class="cover" [src]="d.posterUrl" [alt]="d.title + ' cover'" />
+    } @else {
+      <div class="cover empty"></div>
+    }
+
+    <div class="summary">
+      <h2>
+        {{ d.title }}
+        @if (d.year) {
+          <span class="year">({{ d.year }})</span>
+        }
+      </h2>
+
+      @if (d.tagline) {
+        <p class="tagline">{{ d.tagline }}</p>
+      }
+
+      @if (d.genres.length) {
+        <ul class="tags">
+          @for (g of d.genres; track g) {
+            <li>{{ g }}</li>
+          }
+        </ul>
+      }
+
+      @for (group of d.credits; track group.label) {
+        <p class="credit">
+          <strong>{{ group.label }}</strong> {{ group.names.join(', ') }}
+        </p>
+      }
+
+      @if (d.facts.length) {
+        <dl class="facts">
+          @for (f of d.facts; track f.label) {
+            <div>
+              <dt>{{ f.label }}</dt>
+              <dd>{{ f.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      @if (logging()) {
+        @if (asResult(); as item) {
+          <app-movie-form
+            [item]="item"
+            (added)="addCompleted($event)"
+            (cancelled)="logging.set(false)"
+          />
+        }
+      } @else if (status(); as s) {
+        <div class="actions">
+          <p class="chip">✓ {{ label(d.mediaType, s) }}</p>
+          @if (d.mediaType === 'tv') {
+            @if (entry(); as e) {
+              <a class="button" [routerLink]="['/shows', e.id]">Episodes</a>
+            }
+          }
+        </div>
+      } @else {
+        <div class="actions">
+          <button type="button" (click)="addTo('want')">{{ label(d.mediaType, 'want') }}</button>
+          @if (d.mediaType !== 'movie') {
+            <button type="button" (click)="addTo('current')">
+              {{ label(d.mediaType, 'current') }}
+            </button>
+          }
+          <button type="button" (click)="logging.set(true)">{{ label(d.mediaType, 'done') }}</button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <h3>About</h3>
+  @if (d.description) {
+    <p class="description">{{ d.description }}</p>
+  } @else {
+    <p class="muted">No description available.</p>
+  }
+
+  @if (d.cast.length) {
+    <h3>Top cast</h3>
+    <ul class="cast">
+      @for (c of d.cast; track $index) {
+        <li>
+          @if (c.photoUrl) {
+            <img [src]="c.photoUrl" [alt]="c.name" loading="lazy" />
+          } @else {
+            <div class="avatar"></div>
+          }
+          <strong>{{ c.name }}</strong>
+          @if (c.role) {
+            <span class="muted">{{ c.role }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+}

@@ -6,6 +6,7 @@ import { Profile } from './profile/profile';
 import { MEDIA_TABS } from './models/completion';
 import { ShowDetail } from './show-detail/show-detail';
 import { Browse } from './browse/browse';
+import { Details } from './details/details';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'people', component: People },
   { path: 'u/:username', component: Profile },
   { path: 'shows/:completionId', component: ShowDetail },
+  { path: 'details/:type/:id', component: Details },
   { path: 'browse', component: Browse },
   { path: '**', redirectTo: '' },
 ];

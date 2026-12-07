@@ -1,10 +1,11 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   BROWSE_LISTS,
   Completion,
   MEDIA_TABS,
   MediaType,
-  Status,
+  detailLink,
   statusLabel,
 } from '../models/completion';
 import { SearchResult } from '../models/search-result';
@@ -14,7 +15,7 @@ import { MovieForm } from '../movie-form/movie-form';
 
 @Component({
   selector: 'app-browse',
-  imports: [MovieForm],
+  imports: [MovieForm, RouterLink],
   templateUrl: './browse.html',
   styleUrl: './browse.css',
 })
@@ -24,6 +25,7 @@ export class Browse {
 
   protected readonly typeTabs = MEDIA_TABS;
   protected readonly label = statusLabel;
+  protected readonly detailLink = detailLink;
 
   protected readonly activeType = signal<MediaType>('movie');
   protected readonly chosenList = signal<string | null>(null);
@@ -33,9 +35,6 @@ export class Browse {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
 
-  // Things added from this page, shown right away before the server confirms
-  private readonly pending = signal(new Map<string, Status>());
-
   protected readonly lists = computed(() => BROWSE_LISTS[this.activeType()]);
 
   protected readonly activeList = computed(() => {
@@ -43,16 +42,6 @@ export class Browse {
     const picked = this.chosenList();
     return lists.find((l) => l.id === picked)?.id ?? lists[0].id;
   });
-
-  // What the person already has, keyed by type and TMDB/Open Library/RAWG id
-  private readonly owned = computed(
-    () =>
-      new Map(
-        this.library
-          .completions()
-          .map((c) => [this.key(c.mediaType, c.externalId), c.status] as const)
-      )
-  );
 
   constructor() {
     effect((onCleanup) => {
@@ -78,13 +67,8 @@ export class Browse {
     });
   }
 
-  private key(type: MediaType, externalId?: string) {
-    return `${type}:${externalId ?? ''}`;
-  }
-
-  protected statusOf(item: SearchResult): Status | null {
-    const k = this.key(item.mediaType, item.externalId);
-    return this.owned().get(k) ?? this.pending().get(k) ?? null;
+  protected statusOf(item: SearchResult) {
+    return this.library.statusOf(item.mediaType, item.externalId);
   }
 
   protected switchType(type: MediaType) {
@@ -93,26 +77,12 @@ export class Browse {
   }
 
   protected addTo(item: SearchResult, status: 'want' | 'current') {
-    this.markPending(item, status);
-    this.library.add({
-      mediaType: item.mediaType,
-      status,
-      title: item.title,
-      year: item.year ?? undefined,
-      creator: item.creator ?? undefined,
-      externalId: item.externalId,
-      posterUrl: item.posterUrl ?? undefined,
-    });
+    this.library.addFromResult(item, status);
   }
 
   protected addCompleted(data: Omit<Completion, 'id'>) {
     const item = this.selected();
-    if (item) this.markPending(item, 'done');
-    this.library.add(data);
+    if (item) this.library.addCompleted(item, data);
     this.selected.set(null);
-  }
-
-  private markPending(item: SearchResult, status: Status) {
-    this.pending.update((m) => new Map(m).set(this.key(item.mediaType, item.externalId), status));
   }
 }

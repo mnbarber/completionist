@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, mapTv, mapBook, mapGame } from '../lib/media.js';
+import { cached } from '../lib/cache.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -63,18 +64,6 @@ const lists = {
     },
   },
 };
-
-// These lists change slowly, so remember each one for an hour
-const cache = new Map();
-const TTL = 60 * 60 * 1000;
-
-async function cached(key, loader) {
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL) return hit.data;
-  const data = await loader();
-  cache.set(key, { at: Date.now(), data });
-  return data;
-}
 
 // GET /api/browse?type=movie&list=trending
 router.get('/', async (req, res) => {
