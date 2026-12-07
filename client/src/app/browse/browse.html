@@ -1,0 +1,84 @@
+<h2>Browse</h2>
+<p class="muted">See what's popular, then add it to your lists.</p>
+
+@if (selected(); as item) {
+  <app-movie-form
+    [item]="item"
+    (added)="addCompleted($event)"
+    (cancelled)="selected.set(null)"
+  />
+} @else {
+  <div class="type-tabs">
+    @for (t of typeTabs; track t.type) {
+      <button
+        type="button"
+        [class.active]="activeType() === t.type"
+        (click)="switchType(t.type)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  @if (lists().length > 1) {
+    <div class="tabs">
+      @for (l of lists(); track l.id) {
+        <button
+          type="button"
+          [class.active]="activeList() === l.id"
+          (click)="chosenList.set(l.id)"
+        >
+          {{ l.label }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <ul class="grid">
+    @for (item of items(); track item.externalId) {
+      <li class="tile">
+        @if (item.posterUrl) {
+          <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
+        } @else {
+          <div class="no-poster"></div>
+        }
+
+        <div class="info">
+          <strong>{{ item.title }}</strong>
+          <p class="sub">
+            @if (item.year) {
+              <span>{{ item.year }}</span>
+            }
+            @if (item.creator) {
+              <span>by {{ item.creator }}</span>
+            }
+          </p>
+
+          @if (statusOf(item); as status) {
+            <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
+          } @else {
+            <div class="actions">
+              <button type="button" (click)="addTo(item, 'want')">
+                {{ label(item.mediaType, 'want') }}
+              </button>
+              @if (item.mediaType !== 'movie') {
+                <button type="button" (click)="addTo(item, 'current')">
+                  {{ label(item.mediaType, 'current') }}
+                </button>
+              }
+              <button type="button" (click)="selected.set(item)">
+                {{ label(item.mediaType, 'done') }}
+              </button>
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}

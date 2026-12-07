@@ -21,10 +21,11 @@
     } @else if (!people.username()) {
       <app-username-setup />
     } @else {
-            <nav>
+      <nav>
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           Home
         </a>
+        <a routerLink="/browse" routerLinkActive="active">Browse</a>
         @for (t of mediaTabs; track t.type) {
           <a [routerLink]="['/', t.slug]" routerLinkActive="active">{{ t.label }}</a>
         }

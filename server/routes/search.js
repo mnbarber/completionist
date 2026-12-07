@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { mapMovie, mapTv, mapBook, mapGame } from '../lib/media.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -15,22 +16,13 @@ async function getJson(url, headers = {}) {
   return response.json();
 }
 
-const toYear = (value) => (value ? Number(String(value).slice(0, 4)) || null : null);
-const tmdbPoster = (path) => (path ? `https://image.tmdb.org/t/p/w185${path}` : null);
-
 const providers = {
   async movie(q) {
     const url = new URL('https://api.themoviedb.org/3/search/movie');
     url.searchParams.set('query', q);
     url.searchParams.set('include_adult', 'false');
     const data = await getJson(url, tmdbHeaders());
-    return data.results.slice(0, 10).map((m) => ({
-      externalId: String(m.id),
-      title: m.title,
-      year: toYear(m.release_date),
-      posterUrl: tmdbPoster(m.poster_path),
-      creator: null,
-    }));
+    return data.results.slice(0, 10).map(mapMovie);
   },
 
   async tv(q) {
@@ -38,13 +30,7 @@ const providers = {
     url.searchParams.set('query', q);
     url.searchParams.set('include_adult', 'false');
     const data = await getJson(url, tmdbHeaders());
-    return data.results.slice(0, 10).map((s) => ({
-      externalId: String(s.id),
-      title: s.name,
-      year: toYear(s.first_air_date),
-      posterUrl: tmdbPoster(s.poster_path),
-      creator: null,
-    }));
+    return data.results.slice(0, 10).map(mapTv);
   },
 
   async book(q) {
@@ -53,13 +39,7 @@ const providers = {
     url.searchParams.set('limit', '10');
     url.searchParams.set('fields', 'key,title,author_name,first_publish_year,cover_i');
     const data = await getJson(url);
-    return data.docs.map((b) => ({
-      externalId: b.key,
-      title: b.title,
-      year: b.first_publish_year ?? null,
-      posterUrl: b.cover_i ? `https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg` : null,
-      creator: b.author_name?.[0] ?? null,
-    }));
+    return data.docs.map(mapBook);
   },
 
   async game(q) {
@@ -68,13 +48,7 @@ const providers = {
     url.searchParams.set('search', q);
     url.searchParams.set('page_size', '10');
     const data = await getJson(url);
-    return data.results.map((g) => ({
-      externalId: String(g.id),
-      title: g.name,
-      year: toYear(g.released),
-      posterUrl: g.background_image ?? null,
-      creator: null,
-    }));
+    return data.results.map(mapGame);
   },
 };
 

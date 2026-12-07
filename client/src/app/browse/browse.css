@@ -1,0 +1,64 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.tile img,
+.no-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+.no-poster {
+  background: var(--lavender);
+}
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+}
+.info strong {
+  font-family: var(--font-display);
+  line-height: 1.25;
+}
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.actions {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+.actions button {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.85rem;
+}
+.chip {
+  margin: auto 0 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--primary-hover);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}

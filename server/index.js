@@ -8,6 +8,7 @@ import usersRouter from './routes/users.js';
 import feedRouter from './routes/feed.js';
 import Completion from './models/Completion.js';
 import episodesRouter from './routes/episodes.js';
+import browseRouter from './routes/browse.js';
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/completions', completionsRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/feed', feedRouter);
+app.use('/api/browse', browseRouter);
 
 const PORT = process.env.PORT || 3000;
 

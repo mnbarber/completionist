@@ -7,6 +7,25 @@ export const MEDIA_TABS: { type: MediaType; label: string; slug: string }[] = [
   { type: 'game', label: 'Games', slug: 'games' },
 ];
 
+export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = {
+  movie: [
+    { id: 'trending', label: 'Trending this week' },
+    { id: 'top', label: 'Top rated' },
+    { id: 'new', label: 'In theaters' },
+  ],
+  tv: [
+    { id: 'trending', label: 'Trending this week' },
+    { id: 'top', label: 'Top rated' },
+    { id: 'new', label: 'On the air' },
+  ],
+  book: [{ id: 'trending', label: 'Trending now' }],
+  game: [
+    { id: 'trending', label: 'Popular' },
+    { id: 'top', label: 'Top rated' },
+    { id: 'new', label: 'New releases' },
+  ],
+};
+
 export type Status = 'want' | 'current' | 'done';
 
 const VERB: Record<MediaType, string> = {
