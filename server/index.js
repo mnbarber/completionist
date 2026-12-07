@@ -7,12 +7,14 @@ import searchRouter from './routes/search.js';
 import usersRouter from './routes/users.js';
 import feedRouter from './routes/feed.js';
 import Completion from './models/Completion.js';
+import episodesRouter from './routes/episodes.js';
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:4200' }));
 app.use(express.json());
 
+app.use('/api/completions/:id/episodes', episodesRouter);
 app.use('/api/completions', completionsRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/users', usersRouter);

@@ -1,11 +1,19 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-    <h2>
+  <h2>
     Log: {{ item().title }}
     @if (item().year) {
       ({{ item().year }})
     }
   </h2>
-  <label>Rating (1-5) <input type="number" formControlName="rating" /></label>
+  <div class="field">
+    <span class="field-label">Rating</span>
+    <app-star-rating
+      [value]="form.controls.rating.value"
+      [clearable]="false"
+      label="Rating"
+      (rated)="setRating($event)"
+    />
+  </div>
   <label>Finished on <input type="date" formControlName="finishedOn" /></label>
   <label>Notes <textarea formControlName="notes"></textarea></label>
   <div class="actions">

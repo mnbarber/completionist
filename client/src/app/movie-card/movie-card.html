@@ -12,15 +12,27 @@
         <span>({{ completion().year }})</span>
       }
     </h2>
-        @if (completion().status === 'done') {
-      <p class="rating">★ {{ completion().rating }}/5</p>
+    @if (completion().creator) {
+      <p class="creator">by {{ completion().creator }}</p>
+    }
+    @if (completion().status === 'done') {
+      <app-star-rating
+        [value]="completion().rating"
+        [viewOnly]="!editable()"
+        [clearable]="false"
+        [label]="'Rating for ' + completion().title"
+        (rated)="onRated($event)"
+      />
       <p class="meta">Finished {{ completion().finishedOn | date: 'mediumDate' }}</p>
     }
     @if (completion().notes) {
       <p class="notes">{{ completion().notes }}</p>
     }
-    @if (canDelete()) {
+    @if (editable()) {
       <div class="actions">
+        @if (completion().mediaType === 'tv' && completion().externalId) {
+          <a class="button" [routerLink]="['/shows', completion().id]">Episodes</a>
+        }
         @if (completion().status === 'want' && completion().mediaType !== 'movie') {
           <button type="button" (click)="started.emit(completion().id)">Start</button>
         }

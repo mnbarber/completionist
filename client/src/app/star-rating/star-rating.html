@@ -1,0 +1,23 @@
+@if (viewOnly()) {
+  <div class="stars" role="img" [attr.aria-label]="(value() ?? 0) + ' out of 5 stars'">
+    @for (n of stars; track n) {
+      <span class="star" [class.on]="(value() ?? 0) >= n" aria-hidden="true">★</span>
+    }
+  </div>
+} @else {
+  <div class="stars" role="group" [attr.aria-label]="label()">
+    @for (n of stars; track n) {
+      <button
+        type="button"
+        class="star"
+        [class.on]="(value() ?? 0) >= n"
+        [disabled]="disabled()"
+        [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')"
+        [attr.aria-pressed]="value() === n"
+        (click)="pick(n)"
+      >
+        ★
+      </button>
+    }
+  </div>
+}

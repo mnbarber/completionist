@@ -34,6 +34,6 @@
     <p class="muted">Nothing logged yet.</p>
   }
   @for (c of p.completions; track c.id) {
-    <app-movie-card [completion]="c" [canDelete]="false" />
+    <app-movie-card [completion]="c" [editable]="false" />
   }
 }

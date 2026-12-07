@@ -102,6 +102,10 @@ export class Library {
     this.selected.set(null);
   }
 
+  protected rate(id: string, rating: number) {
+    this.api.update(id, { rating });
+  }
+
   protected start(id: string) {
     this.api.update(id, { status: 'current' });
   }

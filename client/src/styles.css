@@ -170,6 +170,21 @@ textarea:focus-visible {
   border-color: var(--primary);
   color: var(--on-primary);
 }
+a.button {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+a.button:hover {
+  background: var(--lavender);
+  border-color: var(--primary);
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

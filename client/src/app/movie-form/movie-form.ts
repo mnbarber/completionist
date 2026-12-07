@@ -2,10 +2,11 @@ import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Completion } from '../models/completion';
 import { SearchResult } from '../models/search-result';
+import { StarRating } from '../star-rating/star-rating';
 
 @Component({
   selector: 'app-movie-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, StarRating],
   templateUrl: './movie-form.html',
   styleUrl: './movie-form.css',
 })
@@ -21,6 +22,10 @@ export class MovieForm {
     finishedOn: [new Date().toLocaleDateString('en-CA'), Validators.required],
     notes: [''],
   });
+
+  setRating(rating: number | null) {
+    if (rating !== null) this.form.controls.rating.setValue(rating);
+  }
 
   submit() {
     if (this.form.invalid) return;

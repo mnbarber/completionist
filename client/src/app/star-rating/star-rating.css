@@ -1,0 +1,20 @@
+.stars {
+  display: flex;
+}
+.star {
+  padding: 0 0.1rem;
+  font-size: 1.3rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+.star.on {
+  color: var(--primary);
+  opacity: 1;
+}
+button.star:hover:not(:disabled) {
+  background: none;
+  opacity: 1;
+}

@@ -19,3 +19,12 @@ label {
   display: flex;
   gap: 0.5rem;
 }
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}

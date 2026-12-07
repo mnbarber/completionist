@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import Completion from "../models/Completion.js";
+import EpisodeLog from "../models/EpisodeLog.js";
 import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
@@ -58,6 +59,9 @@ router.patch('/:id', async (req, res) => {
   if (!completion) return res.status(404).json({ error: 'Not found' });
 
   const { status, rating, finishedOn, notes } = req.body;
+  if (rating !== undefined && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+    return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
+  }
   const nextStatus = status ?? completion.status;
 
   const problem = checkStatus(completion.mediaType, nextStatus);
@@ -85,6 +89,7 @@ router.delete("/:id", async (req, res) => {
     userId: req.uid,
   });
   if (!deleted) return res.status(404).json({ error: "Not found" });
+  await EpisodeLog.deleteMany({ userId: req.uid, completionId: deleted.id });
   res.status(204).end();
 });
 

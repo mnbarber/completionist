@@ -1,0 +1,90 @@
+<p><a routerLink="/shows">&larr; Back to shows</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (show(); as s) {
+  <h2>{{ s.name }}</h2>
+  <p class="muted">{{ logs().length }} episodes watched</p>
+
+  <div class="toolbar">
+    <button type="button" (click)="bulk('show', true)" [disabled]="busy()">
+      Mark all aired episodes watched
+    </button>
+    <button type="button" class="danger" (click)="bulk('show', false)" [disabled]="busy()">
+      Clear all
+    </button>
+  </div>
+
+  <div class="tabs">
+    @for (t of s.seasons; track t.seasonNumber) {
+      <button
+        type="button"
+        [class.active]="seasonNumber() === t.seasonNumber"
+        (click)="selectSeason(t.seasonNumber)"
+      >
+        {{ t.seasonNumber === 0 ? 'Specials' : 'Season ' + t.seasonNumber }}
+        ({{ watchedBySeason().get(t.seasonNumber) ?? 0 }}/{{ t.episodeCount }})
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (seasonLoading()) {
+    <p class="muted">Loading episodes...</p>
+  } @else if (season(); as sn) {
+    <div class="season-head">
+      <h3>{{ sn.name }}</h3>
+      @if (seasonAverage(); as avg) {
+        <span class="muted">Average rating ★ {{ avg | number: '1.1-1' }}</span>
+      }
+    </div>
+
+    <div class="toolbar">
+      <button type="button" (click)="bulk('season', true)" [disabled]="busy()">
+        Mark season watched
+      </button>
+      <button type="button" class="danger" (click)="bulk('season', false)" [disabled]="busy()">
+        Clear season
+      </button>
+    </div>
+
+    <ul class="episodes">
+      @for (ep of sn.episodes; track ep.episodeNumber) {
+        <li [class.watched]="!!logFor(ep)">
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="!!logFor(ep)"
+              [disabled]="!ep.aired"
+              (change)="toggleWatched(ep)"
+            />
+            <span>{{ ep.episodeNumber }}. {{ ep.name }}</span>
+          </label>
+
+          <app-star-rating
+            [value]="logFor(ep)?.rating"
+            [disabled]="!ep.aired"
+            [label]="'Rating for episode ' + ep.episodeNumber"
+            (rated)="rate(ep, $event)"
+          />
+
+          <span class="meta muted">
+            @if (ep.airDate) {
+              {{ ep.airDate | date: 'mediumDate' }}
+            } @else {
+              Air date to be announced
+            }
+            @if (ep.runtime) {
+              &middot; {{ ep.runtime }} min
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+}

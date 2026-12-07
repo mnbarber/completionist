@@ -32,9 +32,9 @@ h2 span {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
-.rating {
-  font-weight: 700;
-  color: var(--primary);
+app-star-rating {
+  display: block;
+  margin: 0.15rem 0 0.35rem;
 }
 .notes {
   padding-left: 0.75rem;

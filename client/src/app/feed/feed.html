@@ -12,5 +12,5 @@
 }
 
 @for (item of items(); track item.id) {
-  <app-movie-card [completion]="item" [username]="item.username" [canDelete]="false" />
+  <app-movie-card [completion]="item" [username]="item.username" [editable]="false" />
 }
