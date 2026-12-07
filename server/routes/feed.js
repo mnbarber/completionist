@@ -13,7 +13,10 @@ router.get('/', async (req, res) => {
   const followingIds = follows.map((f) => f.followingId);
   if (followingIds.length === 0) return res.json([]);
 
-  const completions = await Completion.find({ userId: { $in: followingIds } })
+  const completions = await Completion.find({ 
+      userId: { $in: followingIds },
+      status: 'done',
+    })
     .sort({ createdAt: -1 })
     .limit(30);
 

@@ -1,11 +1,14 @@
-<h2>Feed</h2>
+<h2>Following</h2>
 
 @if (loading()) {
-  <p>Loading...</p>
+  <p class="muted">Loading...</p>
 } @else if (error()) {
-  <p>{{ error() }}</p>
+  <p class="error">{{ error() }}</p>
 } @else if (items().length === 0) {
-  <p>Nothing here yet. Follow people from the <a routerLink="/people">People</a> page.</p>
+  <p class="muted">
+    Nothing here yet. Follow people from the <a routerLink="/people">People</a> page, or log
+    something of your own in your library.
+  </p>
 }
 
 @for (item of items(); track item.id) {

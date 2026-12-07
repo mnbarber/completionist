@@ -1,0 +1,21 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <label>
+    Display name
+    <input formControlName="displayName" maxlength="40" autocomplete="off" />
+  </label>
+
+  <label>
+    Bio
+    <textarea formControlName="bio" rows="3" maxlength="160"></textarea>
+    <small>{{ form.controls.bio.value.length }}/160</small>
+  </label>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="actions">
+    <button type="submit" [disabled]="form.invalid || busy()">Save</button>
+    <button type="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

@@ -1,12 +1,18 @@
 import { Routes } from '@angular/router';
-import { Home } from './home/home';
 import { Feed } from './feed/feed';
+import { Library } from './library/library';
 import { People } from './people/people';
 import { Profile } from './profile/profile';
+import { MEDIA_TABS } from './models/completion';
 
 export const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'feed', component: Feed },
+  { path: '', component: Feed },
+  { path: 'feed', redirectTo: '', pathMatch: 'full' },
+  ...MEDIA_TABS.map((t) => ({
+    path: t.slug,
+    component: Library,
+    data: { mediaType: t.type },
+  })),
   { path: 'people', component: People },
   { path: 'u/:username', component: Profile },
   { path: '**', redirectTo: '' },

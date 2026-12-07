@@ -6,6 +6,7 @@ import { Auth } from './auth';
 import { Login } from './login/login';
 import { UsernameSetup } from './username-setup/username-setup';
 import { Theme } from './theme';
+import { MEDIA_TABS } from './models/completion';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,7 @@ export class App {
   protected readonly people = inject(PeopleApi);
   protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
+  protected readonly mediaTabs = MEDIA_TABS;
 
   constructor() {
     effect(() => {

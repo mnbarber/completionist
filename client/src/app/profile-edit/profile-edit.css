@@ -1,0 +1,24 @@
+form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 28rem;
+  margin: 1rem 0 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+small {
+  font-weight: 400;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}

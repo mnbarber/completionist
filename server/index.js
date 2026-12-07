@@ -6,6 +6,7 @@ import completionsRouter from './routes/completions.js';
 import searchRouter from './routes/search.js';
 import usersRouter from './routes/users.js';
 import feedRouter from './routes/feed.js';
+import Completion from './models/Completion.js';
 
 const app = express();
 
@@ -21,7 +22,15 @@ const PORT = process.env.PORT || 3000;
 
 mongoose
     .connect(process.env.MONGODB_URI)
-    .then(() => {
+    .then(async () => {
+        const migrated = await Completion.updateMany(
+      { status: { $exists: false } },
+      { $set: { status: 'done' } }
+    );
+    if (migrated.modifiedCount) {
+      console.log(`Migrated ${migrated.modifiedCount} entries to status "done"`);
+    }
+
         app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
     })
     .catch((err) => {

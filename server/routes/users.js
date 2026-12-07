@@ -14,7 +14,29 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 router.get('/me', async (req, res) => {
   const user = await User.findOne({ uid: req.uid });
   if (!user) return res.status(404).json({ error: 'No profile yet' });
-  res.json({ username: user.username });
+  res.json({ username: user.username, displayName: user.displayName, bio: user.bio });
+});
+
+// PATCH /api/users/me: edit my display name and bio
+router.patch('/me', async (req, res) => {
+  const displayName = String(req.body.displayName ?? '').trim();
+  const bio = String(req.body.bio ?? '').trim();
+
+  if (displayName.length > 40) {
+    return res.status(400).json({ error: 'Display name must be 40 characters or fewer.' });
+  }
+  if (bio.length > 160) {
+    return res.status(400).json({ error: 'Bio must be 160 characters or fewer.' });
+  }
+
+  const user = await User.findOneAndUpdate(
+    { uid: req.uid },
+    { displayName, bio },
+    { new: true }
+  );
+  if (!user) return res.status(404).json({ error: 'No profile yet' });
+
+  res.json({ username: user.username, displayName: user.displayName, bio: user.bio });
 });
 
 // POST /api/users/me: choose a username
@@ -65,7 +87,9 @@ router.get('/:username', async (req, res) => {
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   const [completions, followerCount, followingCount, followRecord] = await Promise.all([
-    Completion.find({ userId: user.uid }).sort({ finishedOn: -1, createdAt: -1 }).limit(100),
+    Completion.find({ userId: user.uid, status: 'done' })
+      .sort({ finishedOn: -1, createdAt: -1 })
+      .limit(100),
     Follow.countDocuments({ followingId: user.uid }),
     Follow.countDocuments({ followerId: user.uid }),
     Follow.exists({ followerId: req.uid, followingId: user.uid }),
@@ -73,6 +97,8 @@ router.get('/:username', async (req, res) => {
 
   res.json({
     username: user.username,
+    displayName: user.displayName,
+    bio: user.bio,
     isMe: user.uid === req.uid,
     isFollowing: Boolean(followRecord),
     followerCount,

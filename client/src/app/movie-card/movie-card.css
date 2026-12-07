@@ -41,3 +41,9 @@ h2 span {
   border-left: 3px solid var(--primary);
   font-style: italic;
 }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

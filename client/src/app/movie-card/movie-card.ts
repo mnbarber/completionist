@@ -14,4 +14,6 @@ export class MovieCard {
   username = input<string>();
   canDelete = input(true);
   remove = output<string>();
+  started = output<string>();
+  finished = output<string>();
 }

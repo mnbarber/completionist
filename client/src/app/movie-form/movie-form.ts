@@ -27,6 +27,7 @@ export class MovieForm {
     const r = this.item();
     this.added.emit({
       mediaType: r.mediaType,
+      status: 'done',
       title: r.title,
       year: r.year ?? undefined,
       creator: r.creator ?? undefined,

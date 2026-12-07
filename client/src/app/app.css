@@ -39,6 +39,7 @@ nav {
   gap: 0.25rem;
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
+  overflow-x: auto;
 }
 nav a {
   padding: 0.6rem 0.9rem;
@@ -46,6 +47,7 @@ nav a {
   color: var(--text-muted);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   border-bottom: 2px solid transparent;
 }
 nav a:hover {

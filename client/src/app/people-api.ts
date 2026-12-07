@@ -43,6 +43,13 @@ export class PeopleApi {
       .pipe(tap((p) => this.username.set(p.username)));
   }
 
+  updateProfile(displayName: string, bio: string) {
+    return this.http.patch<{ username: string; displayName: string; bio: string }>(
+      `${this.baseUrl}/me`,
+      { displayName, bio }
+    );
+  }
+
   search(q: string) {
     return this.http.get<Person[]>(`${this.baseUrl}/search`, { params: { q } });
   }

@@ -1,0 +1,43 @@
+<h2>{{ label() }}</h2>
+
+<div class="tabs">
+  @for (t of tabs(); track t.status) {
+    <button
+      type="button"
+      [class.active]="activeStatus() === t.status"
+      (click)="switchStatus(t.status)"
+    >
+      {{ t.label }} ({{ t.count }})
+    </button>
+  }
+</div>
+
+@if (finishingItem(); as item) {
+  <app-movie-form
+    [item]="item"
+    (added)="finishCompletion($event)"
+    (cancelled)="finishing.set(null)"
+  />
+} @else if (selected(); as item) {
+  <app-movie-form
+    [item]="item"
+    (added)="addCompletion($event)"
+    (cancelled)="selected.set(null)"
+  />
+} @else {
+  <p class="muted">{{ hint() }}</p>
+  <app-movie-search [mediaType]="mediaType()" (picked)="pick($event)" />
+}
+
+@if (visible().length === 0) {
+  <p class="muted">Nothing here yet.</p>
+}
+
+@for (c of visible(); track c.id) {
+  <app-movie-card
+    [completion]="c"
+    (remove)="removeCompletion($event)"
+    (started)="start($event)"
+    (finished)="beginFinish($event)"
+  />
+}

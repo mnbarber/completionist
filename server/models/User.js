@@ -11,6 +11,18 @@ const userSchema = new mongoose.Schema(
       trim: true,
       match: /^[a-z0-9_]{3,20}$/,
     },
+    displayName: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: ''
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: ''
+    }
   },
   { timestamps: true }
 );

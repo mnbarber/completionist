@@ -12,16 +12,23 @@
         <span>({{ completion().year }})</span>
       }
     </h2>
-    @if (completion().creator) {
-      <p class="creator">by {{ completion().creator }}</p>
+        @if (completion().status === 'done') {
+      <p class="rating">★ {{ completion().rating }}/5</p>
+      <p class="meta">Finished {{ completion().finishedOn | date: 'mediumDate' }}</p>
     }
-    <p class="rating">★ {{ completion().rating }}/5</p>
-    <p class="meta">Finished {{ completion().finishedOn | date: 'mediumDate' }}</p>
     @if (completion().notes) {
       <p class="notes">{{ completion().notes }}</p>
     }
     @if (canDelete()) {
-      <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
+      <div class="actions">
+        @if (completion().status === 'want' && completion().mediaType !== 'movie') {
+          <button type="button" (click)="started.emit(completion().id)">Start</button>
+        }
+        @if (completion().status !== 'done') {
+          <button type="button" (click)="finished.emit(completion().id)">Mark finished</button>
+        }
+        <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
+      </div>
     }
   </div>
 </article>

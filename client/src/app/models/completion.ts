@@ -1,20 +1,51 @@
 export type MediaType = 'movie' | 'tv' | 'book' | 'game';
 
-export const MEDIA_TABS: { type: MediaType; label: string }[] = [
-  { type: 'movie', label: 'Movies' },
-  { type: 'tv', label: 'TV' },
-  { type: 'book', label: 'Books' },
-  { type: 'game', label: 'Games' },
+export const MEDIA_TABS: { type: MediaType; label: string; slug: string }[] = [
+  { type: 'movie', label: 'Movies', slug: 'movies' },
+  { type: 'tv', label: 'Shows', slug: 'shows' },
+  { type: 'book', label: 'Books', slug: 'books' },
+  { type: 'game', label: 'Games', slug: 'games' },
 ];
+
+export type Status = 'want' | 'current' | 'done';
+
+const VERB: Record<MediaType, string> = {
+  movie: 'watch',
+  tv: 'watch',
+  book: 'read',
+  game: 'play',
+};
+const ING: Record<MediaType, string> = {
+  movie: 'watching',
+  tv: 'watching',
+  book: 'reading',
+  game: 'playing',
+};
+
+export function statusesFor(type: MediaType): Status[] {
+  return type === 'movie' ? ['want', 'done'] : ['current', 'want', 'done'];
+}
+
+export function statusLabel(type: MediaType, status: Status): string {
+  switch (status) {
+    case 'current':
+      return `Currently ${ING[type]}`;
+    case 'want':
+      return `Want to ${VERB[type]}`;
+    default:
+      return 'Completed';
+  }
+}
 
 export interface Completion {
   id: string;
   mediaType: MediaType;
+  status: Status;
   title: string;
   year?: number;
   creator?: string;
-  rating: number;
-  finishedOn: string;
+  rating?: number;
+  finishedOn?: string;
   notes?: string;
   externalId?: string;
   posterUrl?: string;

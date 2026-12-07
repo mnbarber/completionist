@@ -2,10 +2,11 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
 import { MovieCard } from '../movie-card/movie-card';
+import { ProfileEdit } from '../profile-edit/profile-edit';
 
 @Component({
   selector: 'app-profile',
-  imports: [MovieCard],
+  imports: [MovieCard, ProfileEdit],
   templateUrl: './profile.html',
 })
 export class Profile {
@@ -16,9 +17,17 @@ export class Profile {
   profile = signal<ProfileData | null>(null);
   loading = signal(true);
   notFound = signal(false);
+  editing = signal(false);
+
+  onSaved(values: { displayName: string; bio: string }) {
+    const p = this.profile();
+    if (p) this.profile.set({ ...p, ...values });
+    this.editing.set(false);
+  }
 
   constructor() {
     effect((onCleanup) => {
+      this.editing.set(false);
       const name = this.username();
       this.loading.set(true);
       this.notFound.set(false);

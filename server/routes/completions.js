@@ -5,6 +5,16 @@ import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
+const STATUSES = ['want', 'current', 'done'];
+
+function checkStatus(mediaType, status) {
+  if (!STATUSES.includes(status)) return 'Invalid status.';
+  if (status === 'current' && mediaType === 'movie') {
+    return 'Movies cannot be marked as currently in progress.';
+  }
+  return null;
+}
+
 router.use(requireAuth); // everything below needs a logged-in user
 
 router.get("/", async (req, res) => {
@@ -15,32 +25,52 @@ router.get("/", async (req, res) => {
   res.json(completions);
 });
 
-router.post("/", async (req, res) => {
+router.post('/', async (req, res) => {
   const {
-    mediaType,
-    title,
-    year,
-    creator,
-    rating,
-    finishedOn,
-    notes,
-    externalId,
-    posterUrl,
+    mediaType, status = 'done', title, year, creator,
+    rating, finishedOn, notes, externalId, posterUrl,
   } = req.body;
+
+  const problem = checkStatus(mediaType, status);
+  if (problem) return res.status(400).json({ error: problem });
+
+  const isDone = status === 'done';
   try {
     const completion = await Completion.create({
-      mediaType,
-      title,
-      year,
-      creator,
-      rating,
-      finishedOn,
-      notes,
-      externalId,
-      posterUrl,
+      mediaType, status, title, year, creator, notes, externalId, posterUrl,
+      rating: isDone ? rating : undefined,
+      finishedOn: isDone ? finishedOn : undefined,
       userId: req.uid,
     });
     res.status(201).json(completion);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// PATCH /api/completions/:id: move to another status, or edit rating/date/notes
+router.patch('/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+
+  const completion = await Completion.findOne({ _id: req.params.id, userId: req.uid });
+  if (!completion) return res.status(404).json({ error: 'Not found' });
+
+  const { status, rating, finishedOn, notes } = req.body;
+  const nextStatus = status ?? completion.status;
+
+  const problem = checkStatus(completion.mediaType, nextStatus);
+  if (problem) return res.status(400).json({ error: problem });
+
+  completion.status = nextStatus;
+  if (rating !== undefined) completion.rating = rating;
+  if (finishedOn !== undefined) completion.finishedOn = finishedOn;
+  if (notes !== undefined) completion.notes = notes;
+
+  try {
+    await completion.save();
+    res.json(completion);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

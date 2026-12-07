@@ -24,6 +24,17 @@ export class CompletionApi {
     });
   }
 
+  update(
+    id: string,
+    changes: Partial<Pick<Completion, 'status' | 'rating' | 'finishedOn' | 'notes'>>
+  ) {
+    this.http.patch<Completion>(`${this.baseUrl}/${id}`, changes).subscribe({
+      next: (updated) =>
+        this.completions.update((list) => list.map((c) => (c.id === id ? updated : c))),
+      error: (err) => console.error('Failed to update completion', err),
+    });
+  }
+
   remove(id: string) {
     this.http.delete(`${this.baseUrl}/${id}`).subscribe({
       next: () => this.completions.update((list) => list.filter((c) => c.id !== id)),

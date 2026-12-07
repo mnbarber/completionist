@@ -1,12 +1,29 @@
 @if (loading()) {
-  <p>Loading...</p>
+  <p class="muted">Loading...</p>
 } @else if (notFound()) {
   <p>No user called &#64;{{ username() }}.</p>
 } @else if (profile(); as p) {
-  <h2>&#64;{{ p.username }}</h2>
+  <h2>{{ p.displayName || p.username }}</h2>
+  @if (p.displayName) {
+    <p class="muted">&#64;{{ p.username }}</p>
+  }
+  @if (p.bio) {
+    <p class="bio">{{ p.bio }}</p>
+  }
   <p class="muted">{{ p.followerCount }} followers, {{ p.followingCount }} following</p>
 
-  @if (!p.isMe) {
+  @if (p.isMe) {
+    @if (editing()) {
+      <app-profile-edit
+        [displayName]="p.displayName"
+        [bio]="p.bio"
+        (saved)="onSaved($event)"
+        (cancelled)="editing.set(false)"
+      />
+    } @else {
+      <button type="button" (click)="editing.set(true)">Edit profile</button>
+    }
+  } @else {
     <button type="button" (click)="toggleFollow()">
       {{ p.isFollowing ? 'Unfollow' : 'Follow' }}
     </button>
@@ -14,7 +31,7 @@
 
   <h3>Finished</h3>
   @if (p.completions.length === 0) {
-    <p>Nothing logged yet.</p>
+    <p class="muted">Nothing logged yet.</p>
   }
   @for (c of p.completions; track c.id) {
     <app-movie-card [completion]="c" [canDelete]="false" />

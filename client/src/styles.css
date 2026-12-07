@@ -152,8 +152,9 @@ textarea:focus-visible {
   outline-offset: 0;
   border-color: var(--focus);
 }
-
-/* Media type pills on the home screen */
+.bio {
+  white-space: pre-line;
+}
 .tabs {
   display: flex;
   flex-wrap: wrap;

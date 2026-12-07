@@ -6,6 +6,11 @@ const completionSchema = new mongoose.Schema(
             type: String,
             enum: ['movie', 'tv', 'book', 'game'], required: true
         },
+        status: {
+            type: String,
+            enum: ['want', 'current', 'done'],
+            default: 'done'
+        },
         title: {
             type: String,
             required: true,
@@ -16,13 +21,17 @@ const completionSchema = new mongoose.Schema(
         },
         rating: {
             type: Number,
-            required: true,
+            required: function () {
+                return this.status === 'done';
+            },
             min: 1,
             max: 5
         },
         finishedOn: {
             type: String,
-            required: true
+            required: function () {
+                return this.status === 'done';
+            }
         },
         notes: {
             type: String,
