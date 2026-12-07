@@ -29,11 +29,35 @@
     </button>
   }
 
-  <h3>Finished</h3>
-  @if (p.completions.length === 0) {
-    <p class="muted">Nothing logged yet.</p>
+  <div class="type-tabs">
+    @for (t of typeTabs; track t.type) {
+      <button
+        type="button"
+        [class.active]="activeType() === t.type"
+        (click)="switchType(t.type)"
+      >
+        {{ t.label }} ({{ typeCounts().get(t.type) ?? 0 }})
+      </button>
+    }
+  </div>
+
+  <div class="tabs">
+    @for (t of statusTabs(); track t.status) {
+      <button
+        type="button"
+        [class.active]="activeStatus() === t.status"
+        (click)="switchStatus(t.status)"
+      >
+        {{ t.label }} ({{ t.count }})
+      </button>
+    }
+  </div>
+
+  @if (visible().length === 0) {
+    <p class="muted">Nothing here yet.</p>
   }
-  @for (c of p.completions; track c.id) {
+
+  @for (c of visible(); track c.id) {
     <app-movie-card [completion]="c" [editable]="false" />
   }
 }

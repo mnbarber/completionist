@@ -1,0 +1,28 @@
+/* Underlined tabs for the media types, matching the main navigation */
+.type-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 1.5rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.type-tabs button {
+  padding: 0.6rem 0.9rem;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+}
+.type-tabs button:hover:not(:disabled) {
+  background: none;
+  border-bottom-color: transparent;
+  color: var(--text);
+}
+.type-tabs button.active,
+.type-tabs button.active:hover:not(:disabled) {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}

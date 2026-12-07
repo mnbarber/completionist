@@ -87,7 +87,7 @@ router.get('/:username', async (req, res) => {
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   const [completions, followerCount, followingCount, followRecord] = await Promise.all([
-    Completion.find({ userId: user.uid, status: 'done' })
+    Completion.find({ userId: user.uid })
       .sort({ finishedOn: -1, createdAt: -1 })
       .limit(100),
     Follow.countDocuments({ followingId: user.uid }),

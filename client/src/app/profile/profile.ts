@@ -1,6 +1,7 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
+import { MEDIA_TABS, MediaType, Status, statusLabel, statusesFor } from '../models/completion';
 import { MovieCard } from '../movie-card/movie-card';
 import { ProfileEdit } from '../profile-edit/profile-edit';
 
@@ -8,6 +9,7 @@ import { ProfileEdit } from '../profile-edit/profile-edit';
   selector: 'app-profile',
   imports: [MovieCard, ProfileEdit],
   templateUrl: './profile.html',
+  styleUrl: './profile.css',
 })
 export class Profile {
   private api = inject(PeopleApi);
@@ -19,18 +21,49 @@ export class Profile {
   notFound = signal(false);
   editing = signal(false);
 
-  onSaved(values: { displayName: string; bio: string }) {
-    const p = this.profile();
-    if (p) this.profile.set({ ...p, ...values });
-    this.editing.set(false);
-  }
+  protected readonly typeTabs = MEDIA_TABS;
+  protected readonly activeType = signal<MediaType>('movie');
+  private readonly chosenStatus = signal<Status | null>(null);
+
+  // How many entries of each type this person has, across all lists
+  protected readonly typeCounts = computed(() => {
+    const counts = new Map<MediaType, number>();
+    for (const c of this.profile()?.completions ?? []) {
+      counts.set(c.mediaType, (counts.get(c.mediaType) ?? 0) + 1);
+    }
+    return counts;
+  });
+
+  private readonly ofType = computed(() =>
+    (this.profile()?.completions ?? []).filter((c) => c.mediaType === this.activeType())
+  );
+
+  protected readonly statusTabs = computed(() =>
+    statusesFor(this.activeType()).map((s) => ({
+      status: s,
+      label: statusLabel(this.activeType(), s),
+      count: this.ofType().filter((c) => c.status === s).length,
+    }))
+  );
+
+  // Profiles open on Completed unless a visitor picks another list
+  protected readonly activeStatus = computed<Status>(() => {
+    const picked = this.chosenStatus();
+    return picked && statusesFor(this.activeType()).includes(picked) ? picked : 'done';
+  });
+
+  protected readonly visible = computed(() =>
+    this.ofType().filter((c) => c.status === this.activeStatus())
+  );
 
   constructor() {
     effect((onCleanup) => {
-      this.editing.set(false);
       const name = this.username();
       this.loading.set(true);
       this.notFound.set(false);
+      this.editing.set(false);
+      this.activeType.set('movie');
+      this.chosenStatus.set(null);
 
       const sub = this.api.profile(name).subscribe({
         next: (data) => {
@@ -48,6 +81,15 @@ export class Profile {
     });
   }
 
+  protected switchType(type: MediaType) {
+    this.activeType.set(type);
+    this.chosenStatus.set(null);
+  }
+
+  protected switchStatus(status: Status) {
+    this.chosenStatus.set(status);
+  }
+
   toggleFollow() {
     const p = this.profile();
     if (!p) return;
@@ -62,5 +104,11 @@ export class Profile {
         }),
       error: (err) => console.error('Follow action failed', err),
     });
+  }
+
+  onSaved(values: { displayName: string; bio: string }) {
+    const p = this.profile();
+    if (p) this.profile.set({ ...p, ...values });
+    this.editing.set(false);
   }
 }
