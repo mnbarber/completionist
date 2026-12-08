@@ -29,7 +29,16 @@
         [label]="'Rating for ' + completion().title"
         (rated)="onRated($event)"
       />
-      <p class="meta">Finished {{ completion().finishedOn | date: 'mediumDate' }}</p>
+            <p class="meta">
+        @if (completion().finishedOn) {
+          Finished {{ completion().finishedOn | date: 'mediumDate' }}
+        } @else {
+          Finished, no date
+        }
+        @if (completion().rewatch) {
+          <span class="rewatch">↻ {{ rewatchTag(completion().mediaType) }}</span>
+        }
+      </p>
     }
     @if (completion().notes) {
       <p class="notes">{{ completion().notes }}</p>

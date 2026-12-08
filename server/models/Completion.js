@@ -28,10 +28,11 @@ const completionSchema = new mongoose.Schema(
             max: 5
         },
         finishedOn: {
-            type: String,
-            required: function () {
-                return this.status === 'done';
-            }
+            type: String
+        },
+        rewatch: {
+            type: Boolean,
+            default: false
         },
         notes: {
             type: String,

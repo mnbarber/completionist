@@ -16,6 +16,16 @@ function checkStatus(mediaType, status) {
   return null;
 }
 
+const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
+
+// Dates are optional, but if one is given it must look like 2026-12-04
+function checkDate(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const valid =
+    typeof value === 'string' && DATE_FORMAT.test(value) && !Number.isNaN(Date.parse(value));
+  return valid ? null : 'Dates must look like 2026-12-04.';
+}
+
 router.use(requireAuth); // everything below needs a logged-in user
 
 router.get("/", async (req, res) => {
@@ -27,12 +37,12 @@ router.get("/", async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const {
+    const {
     mediaType, status = 'done', title, year, creator,
-    rating, finishedOn, notes, externalId, posterUrl,
+    rating, finishedOn, rewatch, notes, externalId, posterUrl,
   } = req.body;
 
-  const problem = checkStatus(mediaType, status);
+  const problem = checkStatus(mediaType, status) ?? checkDate(finishedOn);
   if (problem) return res.status(400).json({ error: problem });
 
   const isDone = status === 'done';
@@ -40,7 +50,8 @@ router.post('/', async (req, res) => {
     const completion = await Completion.create({
       mediaType, status, title, year, creator, notes, externalId, posterUrl,
       rating: isDone ? rating : undefined,
-      finishedOn: isDone ? finishedOn : undefined,
+      finishedOn: isDone && finishedOn ? finishedOn : undefined,
+      rewatch: isDone && rewatch === true,
       userId: req.uid,
     });
     res.status(201).json(completion);
@@ -58,7 +69,10 @@ router.patch('/:id', async (req, res) => {
   const completion = await Completion.findOne({ _id: req.params.id, userId: req.uid });
   if (!completion) return res.status(404).json({ error: 'Not found' });
 
-  const { status, rating, finishedOn, notes } = req.body;
+  const { status, rating, finishedOn, rewatch, notes } = req.body;
+
+  const dateProblem = checkDate(finishedOn);
+  if (dateProblem) return res.status(400).json({ error: dateProblem });
   if (rating !== undefined && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
     return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
   }
@@ -69,8 +83,8 @@ router.patch('/:id', async (req, res) => {
 
   completion.status = nextStatus;
   if (rating !== undefined) completion.rating = rating;
-  if (finishedOn !== undefined) completion.finishedOn = finishedOn;
-  if (notes !== undefined) completion.notes = notes;
+  if (finishedOn) completion.finishedOn = finishedOn;
+  if (rewatch !== undefined) completion.rewatch = rewatch === true;
 
   try {
     await completion.save();

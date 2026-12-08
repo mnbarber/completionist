@@ -1,6 +1,6 @@
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Completion } from '../models/completion';
+import { Completion, seenBeforeLabel } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 import { StarRating } from '../star-rating/star-rating';
 
@@ -19,17 +19,32 @@ export class MovieForm {
 
   form = this.fb.nonNullable.group({
     rating: [3, [Validators.required, Validators.min(1), Validators.max(5)]],
-    finishedOn: [new Date().toLocaleDateString('en-CA'), Validators.required],
+    hasDate: [true],
+    finishedOn: [new Date().toLocaleDateString('en-CA')],
+    rewatch: [false],
     notes: [''],
   });
+
+  protected seenBefore() {
+    return seenBeforeLabel(this.item().mediaType);
+  }
+
+  // The date box is on, but nothing is in it
+  protected dateMissing() {
+    const v = this.form.getRawValue();
+    return v.hasDate && !v.finishedOn;
+  }
 
   setRating(rating: number | null) {
     if (rating !== null) this.form.controls.rating.setValue(rating);
   }
 
   submit() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.dateMissing()) return;
+
     const r = this.item();
+    const { rating, hasDate, finishedOn, rewatch, notes } = this.form.getRawValue();
+
     this.added.emit({
       mediaType: r.mediaType,
       status: 'done',
@@ -38,7 +53,10 @@ export class MovieForm {
       creator: r.creator ?? undefined,
       externalId: r.externalId,
       posterUrl: r.posterUrl ?? undefined,
-      ...this.form.getRawValue(),
+      rating,
+      finishedOn: hasDate ? finishedOn : undefined,
+      rewatch,
+      notes,
     });
   }
 }

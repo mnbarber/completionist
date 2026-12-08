@@ -5,6 +5,7 @@
       ({{ item().year }})
     }
   </h2>
+
   <div class="field">
     <span class="field-label">Rating</span>
     <app-star-rating
@@ -14,10 +15,25 @@
       (rated)="setRating($event)"
     />
   </div>
-  <label>Finished on <input type="date" formControlName="finishedOn" /></label>
+
+  <label class="check">
+    <input type="checkbox" formControlName="hasDate" />
+    I remember when I finished it
+  </label>
+
+  @if (form.controls.hasDate.value) {
+    <label>Finished on <input type="date" formControlName="finishedOn" /></label>
+  }
+
+  <label class="check">
+    <input type="checkbox" formControlName="rewatch" />
+    {{ seenBefore() }}
+  </label>
+
   <label>Notes <textarea formControlName="notes"></textarea></label>
+
   <div class="actions">
-    <button type="submit" [disabled]="form.invalid">Log it</button>
+    <button type="submit" [disabled]="form.invalid || dateMissing()">Log it</button>
     <button type="button" (click)="cancelled.emit()">Cancel</button>
   </div>
 </form>

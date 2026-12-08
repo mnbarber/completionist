@@ -18,7 +18,14 @@ export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = 
     { id: 'top', label: 'Top rated' },
     { id: 'new', label: 'On the air' },
   ],
-  book: [{ id: 'trending', label: 'Trending now' }],
+  book: [
+    { id: 'bestsellers', label: 'Bestsellers' },
+    { id: 'fiction', label: 'Popular fiction' },
+    { id: 'nonfiction', label: 'Popular nonfiction' },
+    { id: 'thriller', label: 'Mystery & thriller' },
+    { id: 'fantasy', label: 'Fantasy & sci-fi' },
+    { id: 'romance', label: 'Romance' },
+  ],
   game: [
     { id: 'trending', label: 'Popular' },
     { id: 'top', label: 'Top rated' },
@@ -56,6 +63,21 @@ export function statusLabel(type: MediaType, status: Status): string {
   }
 }
 
+const PAST: Record<MediaType, string> = {
+  movie: 'watched',
+  tv: 'watched',
+  book: 'read',
+  game: 'played',
+};
+
+export function seenBeforeLabel(type: MediaType): string {
+  return `I've ${PAST[type]} this before`;
+}
+
+export function rewatchTag(type: MediaType): string {
+  return { movie: 'Rewatch', tv: 'Rewatch', book: 'Reread', game: 'Replay' }[type];
+}
+
 export function detailLink(type: MediaType, externalId: string): string[] {
   return ['/details', type, externalId.replace('/works/', '')];
 }
@@ -69,6 +91,7 @@ export interface Completion {
   creator?: string;
   rating?: number;
   finishedOn?: string;
+  rewatch?: boolean;
   notes?: string;
   externalId?: string;
   posterUrl?: string;

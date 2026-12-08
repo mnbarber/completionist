@@ -3,9 +3,12 @@ import { requireAuth } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { toYear, tmdbImage } from '../lib/media.js';
 import { cached } from '../lib/cache.js';
+import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
 
 const router = Router();
 router.use(requireAuth);
+
+const OPEN_LIBRARY_ID = /^OL\d+W$/;
 
 async function getJson(url) {
   const response = await fetch(url);
@@ -33,6 +36,72 @@ const topCast = (cast) =>
     role: c.character || null,
     photoUrl: tmdbImage(c.profile_path, 'w185'),
   }));
+
+async function openLibraryBook(id) {
+    const searchUrl = new URL('https://openlibrary.org/search.json');
+    searchUrl.searchParams.set('q', `key:"/works/${id}"`);
+    searchUrl.searchParams.set('fields', 'key,author_name,first_publish_year,number_of_pages_median');
+    searchUrl.searchParams.set('limit', '1');
+
+    // The work has the description and subjects; the search result has author names and pages
+    const [work, search] = await Promise.all([
+      getJson(`https://openlibrary.org/works/${id}.json`),
+      getJson(searchUrl).catch(() => null),
+    ]);
+
+    const doc = search?.docs?.[0];
+    const raw =
+      typeof work.description === 'string' ? work.description : (work.description?.value ?? '');
+    const cover = (work.covers ?? []).find((c) => c > 0);
+
+    return {
+      title: work.title,
+      year: doc?.first_publish_year ?? null,
+      tagline: null,
+      posterUrl: cover ? `https://covers.openlibrary.org/b/id/${cover}-L.jpg` : null,
+      // Descriptions often end with a dashed line and source notes, so keep the part before it
+      description: raw.split(/\r?\n-{5,}/)[0].trim(),
+      // Subjects can be messy, so drop very long ones and machine tags like "nyt:fiction"
+      genres: (work.subjects ?? []).filter((s) => s.length <= 40 && !s.includes(':')).slice(0, 8),
+      credits: credit('Author', (doc?.author_name ?? []).slice(0, 4)),
+      cast: [],
+      facts: [
+        ...fact('Pages', doc?.number_of_pages_median),
+        ...fact('First published', doc?.first_publish_year),
+      ],
+    };
+}
+
+async function googleBook(id) {
+  const volume = await getVolume(id);
+  const info = volume.volumeInfo ?? {};
+  const images = info.imageLinks ?? {};
+
+  // Categories look like "Fiction / Science Fiction / General", so split and tidy them
+  const genres = [...new Set((info.categories ?? []).flatMap((c) => c.split(' / ')))]
+    .filter((c) => c !== 'General')
+    .slice(0, 8);
+
+  return {
+    title: info.title,
+    year: toYear(info.publishedDate),
+    tagline: info.subtitle || null,
+    posterUrl: httpsUrl(images.large ?? images.medium ?? images.thumbnail ?? images.smallThumbnail),
+    description: stripHtml(info.description ?? ''),
+    genres,
+    credits: credit('Author', (info.authors ?? []).slice(0, 4)),
+    cast: [],
+    facts: [
+      ...fact('Pages', info.pageCount),
+      ...fact('Published', info.publishedDate),
+      ...fact('Publisher', info.publisher),
+      ...fact(
+        'Average rating',
+        info.averageRating ? `${info.averageRating} / 5 (${info.ratingsCount} ratings)` : ''
+      ),
+    ],
+  };
+}
 
 // Each provider turns one API's response into the same shape
 const providers = {
@@ -77,40 +146,8 @@ const providers = {
     };
   },
 
-  async book(id) {
-    const searchUrl = new URL('https://openlibrary.org/search.json');
-    searchUrl.searchParams.set('q', `key:"/works/${id}"`);
-    searchUrl.searchParams.set('fields', 'key,author_name,first_publish_year,number_of_pages_median');
-    searchUrl.searchParams.set('limit', '1');
-
-    // The work has the description and subjects; the search result has author names and pages
-    const [work, search] = await Promise.all([
-      getJson(`https://openlibrary.org/works/${id}.json`),
-      getJson(searchUrl).catch(() => null),
-    ]);
-
-    const doc = search?.docs?.[0];
-    const raw =
-      typeof work.description === 'string' ? work.description : (work.description?.value ?? '');
-    const cover = (work.covers ?? []).find((c) => c > 0);
-
-    return {
-      title: work.title,
-      year: doc?.first_publish_year ?? null,
-      tagline: null,
-      posterUrl: cover ? `https://covers.openlibrary.org/b/id/${cover}-L.jpg` : null,
-      // Descriptions often end with a dashed line and source notes, so keep the part before it
-      description: raw.split(/\r?\n-{5,}/)[0].trim(),
-      // Subjects can be messy, so drop very long ones and machine tags like "nyt:fiction"
-      genres: (work.subjects ?? []).filter((s) => s.length <= 40 && !s.includes(':')).slice(0, 8),
-      credits: credit('Author', (doc?.author_name ?? []).slice(0, 4)),
-      cast: [],
-      facts: [
-        ...fact('Pages', doc?.number_of_pages_median),
-        ...fact('First published', doc?.first_publish_year),
-      ],
-    };
-  },
+    // Books you saved earlier use Open Library ids; new ones use Google Books ids
+  book: (id) => (OPEN_LIBRARY_ID.test(id) ? openLibraryBook(id) : googleBook(id)),
 
   async game(id) {
     const url = new URL(`https://api.rawg.io/api/games/${id}`);
@@ -143,7 +180,7 @@ const providers = {
 const ID_FORMAT = {
   movie: /^\d+$/,
   tv: /^\d+$/,
-  book: /^OL\d+W$/,
+  book: /^(OL\d+W|[A-Za-z0-9_-]{6,20})$/,
   game: /^\d+$/,
 };
 
@@ -160,7 +197,7 @@ router.get('/:type/:id', async (req, res) => {
     res.json({
       mediaType: type,
       // Books are saved in your library as "/works/OL123W", so match that form
-      externalId: type === 'book' ? `/works/${id}` : id,
+      externalId: type === 'book' && OPEN_LIBRARY_ID.test(id) ? `/works/${id}` : id,
       ...details,
     });
   } catch (err) {

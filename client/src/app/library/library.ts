@@ -122,6 +122,7 @@ export class Library {
       status: 'done',
       rating: data.rating,
       finishedOn: data.finishedOn,
+      rewatch: data.rewatch,
       notes: data.notes,
     });
     this.finishing.set(null);

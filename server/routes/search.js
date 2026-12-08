@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
-import { mapMovie, mapTv, mapBook, mapGame } from '../lib/media.js';
+import { mapMovie, mapTv, mapGame } from '../lib/media.js';
+import { searchBooks } from '../lib/googleBooks.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -34,12 +35,7 @@ const providers = {
   },
 
   async book(q) {
-    const url = new URL('https://openlibrary.org/search.json');
-    url.searchParams.set('q', q);
-    url.searchParams.set('limit', '10');
-    url.searchParams.set('fields', 'key,title,author_name,first_publish_year,cover_i');
-    const data = await getJson(url);
-    return data.docs.map(mapBook);
+    return searchBooks(q);
   },
 
   async game(q) {

@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
-import { mapMovie, mapTv, mapBook, mapGame } from '../lib/media.js';
-import { cached } from '../lib/cache.js';
+import { mapMovie, mapTv, mapGame } from '../lib/media.js';
+import { cached, HOUR } from '../lib/cache.js';
+import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -14,6 +15,33 @@ async function getJson(url) {
 }
 
 const isoDate = (d) => d.toISOString().slice(0, 10);
+const subjects = (...names) => names.map((name) => `subject:"${name}"`);
+
+// Apple supplies the ranking; Google Books supplies the covers and ids our app uses
+async function appleBestsellers() {
+  const data = await getJson(
+    'https://rss.marketingtools.apple.com/api/v2/us/books/top-paid/25/books.json'
+  );
+  const entries = data.feed.results;
+
+  const found = await Promise.all(
+    entries.map((e) => bookByTitle(e.name, e.artistName).catch(() => null))
+  );
+
+  // Two chart entries can map to the same Google volume, so keep each one once
+  const seen = new Set();
+  const books = [];
+  for (const book of found) {
+    if (book && !seen.has(book.externalId)) {
+      seen.add(book.externalId);
+      books.push(book);
+    }
+  }
+
+  // If most lookups failed, don't cache a nearly empty list
+  if (books.length < entries.length / 2) throw new Error('Too few chart matches in Google Books');
+  return books;
+}
 
 async function rawgGames(params) {
   const url = new URL('https://api.rawg.io/api/games');
@@ -22,16 +50,6 @@ async function rawgGames(params) {
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const data = await getJson(url);
   return data.results.map(mapGame);
-}
-
-async function trendingBooks() {
-  const url = new URL('https://openlibrary.org/search.json');
-  url.searchParams.set('q', 'trending_z_score:{0 TO *]');
-  url.searchParams.set('sort', 'trending');
-  url.searchParams.set('limit', '20');
-  url.searchParams.set('fields', 'key,title,author_name,first_publish_year,cover_i');
-  const data = await getJson(url);
-  return data.docs.map(mapBook);
 }
 
 const tmdbList = (path, mapper) => async () => {
@@ -52,7 +70,13 @@ const lists = {
     new: tmdbList('/tv/on_the_air', mapTv),
   },
   book: {
-    trending: trendingBooks,
+    bestsellers: appleBestsellers,
+    fiction: () => popularBooks(subjects('fiction', 'literary fiction', 'historical fiction')),
+    nonfiction: () =>
+      popularBooks(subjects('biography', 'history', 'self-help', 'science', 'business')),
+    thriller: () => popularBooks(subjects('thriller', 'mystery', 'suspense', 'crime')),
+    fantasy: () => popularBooks(subjects('fantasy', 'science fiction')),
+    romance: () => popularBooks(subjects('romance', 'contemporary romance')),
   },
   game: {
     trending: () => rawgGames({ ordering: '-added' }),
@@ -75,7 +99,8 @@ router.get('/', async (req, res) => {
   }
 
   try {
-    const items = await cached(`${type}:${list}`, lists[type][list]);
+    const ttl = type === 'book' ? 12 * HOUR : HOUR;
+    const items = await cached(`${type}:${list}`, lists[type][list], ttl);
     res.json(items.map((item) => ({ ...item, mediaType: type })));
   } catch (err) {
     console.error(`Browse (${type}/${list}) failed:`, err.message);

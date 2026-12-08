@@ -54,3 +54,12 @@ app-star-rating {
 .title:hover {
   text-decoration: underline;
 }
+.rewatch {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--primary-hover);
+  font-size: 0.8rem;
+  font-weight: 600;
+}

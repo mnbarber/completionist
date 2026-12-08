@@ -73,7 +73,7 @@ export class CompletionApi {
 
   update(
     id: string,
-    changes: Partial<Pick<Completion, 'status' | 'rating' | 'finishedOn' | 'notes'>>
+    changes: Partial<Pick<Completion, 'status' | 'rating' | 'finishedOn' | 'rewatch' | 'notes'>>
   ) {
     this.http.patch<Completion>(`${this.baseUrl}/${id}`, changes).subscribe({
       next: (updated) =>
