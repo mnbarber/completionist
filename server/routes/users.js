@@ -10,6 +10,30 @@ router.use(requireAuth);
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Turn a list of uids into the people the viewer sees, keeping the order given
+async function describePeople(viewerUid, uids) {
+  if (uids.length === 0) return [];
+
+  const [users, mine] = await Promise.all([
+    User.find({ uid: { $in: uids } }),
+    Follow.find({ followerId: viewerUid, followingId: { $in: uids } }),
+  ]);
+
+  const byUid = new Map(users.map((u) => [u.uid, u]));
+  const followed = new Set(mine.map((f) => f.followingId));
+
+  return uids
+    .map((uid) => byUid.get(uid))
+    .filter(Boolean)
+    .map((u) => ({
+      username: u.username,
+      displayName: u.displayName,
+      bio: u.bio,
+      isMe: u.uid === viewerUid,
+      isFollowing: followed.has(u.uid),
+    }));
+}
+
 // GET /api/users/me: my profile, or 404 if I haven't picked a username yet
 router.get('/me', async (req, res) => {
   const user = await User.findOne({ uid: req.uid });
@@ -78,7 +102,33 @@ router.get('/search', async (req, res) => {
   });
   const followingIds = new Set(follows.map((f) => f.followingId));
 
-  res.json(users.map((u) => ({ username: u.username, isFollowing: followingIds.has(u.uid) })));
+  res.json(
+    users.map((u) => ({
+      username: u.username,
+      displayName: u.displayName,
+      bio: u.bio,
+      isMe: false,
+      isFollowing: followingIds.has(u.uid),
+    }))
+  );
+});
+
+// GET /api/users/:username/followers: who follows them, newest first
+router.get('/:username/followers', async (req, res) => {
+  const target = await User.findOne({ username: req.params.username.toLowerCase() });
+  if (!target) return res.status(404).json({ error: 'User not found' });
+
+  const follows = await Follow.find({ followingId: target.uid }).sort({ createdAt: -1 }).limit(200);
+  res.json(await describePeople(req.uid, follows.map((f) => f.followerId)));
+});
+
+// GET /api/users/:username/following: who they follow, newest first
+router.get('/:username/following', async (req, res) => {
+  const target = await User.findOne({ username: req.params.username.toLowerCase() });
+  if (!target) return res.status(404).json({ error: 'User not found' });
+
+  const follows = await Follow.find({ followerId: target.uid }).sort({ createdAt: -1 }).limit(200);
+  res.json(await describePeople(req.uid, follows.map((f) => f.followingId)));
 });
 
 // GET /api/users/:username: a public profile

@@ -14,15 +14,3 @@ ul {
   padding: 0;
   list-style: none;
 }
-li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.65rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-li a {
-  font-weight: 600;
-}

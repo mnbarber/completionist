@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
 import { MEDIA_TABS, MediaType, Status, statusLabel, statusesFor } from '../models/completion';
@@ -7,7 +8,7 @@ import { ProfileEdit } from '../profile-edit/profile-edit';
 
 @Component({
   selector: 'app-profile',
-  imports: [MovieCard, ProfileEdit],
+  imports: [RouterLink, MovieCard, ProfileEdit],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

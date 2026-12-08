@@ -1,0 +1,6 @@
+.counts a {
+  color: var(--text-muted);
+}
+.counts a:hover {
+  color: var(--text);
+}

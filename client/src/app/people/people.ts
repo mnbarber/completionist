@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PeopleApi } from '../people-api';
 import { Person } from '../models/person';
+import { PersonRow } from '../person-row/person-row';
 
 @Component({
   selector: 'app-people',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, PersonRow],
   templateUrl: './people.html',
   styleUrl: './people.css',
 })
@@ -30,22 +30,6 @@ export class People {
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
-    });
-  }
-
-  toggleFollow(person: Person) {
-    const request = person.isFollowing
-      ? this.api.unfollow(person.username)
-      : this.api.follow(person.username);
-
-    request.subscribe({
-      next: () =>
-        this.results.update((list) =>
-          list.map((p) =>
-            p.username === person.username ? { ...p, isFollowing: !p.isFollowing } : p
-          )
-        ),
-      error: (err) => console.error('Follow action failed', err),
     });
   }
 }

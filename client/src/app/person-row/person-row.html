@@ -1,0 +1,19 @@
+<div class="row">
+  <a class="who" [routerLink]="['/u', person().username]">
+    @if (person().displayName) {
+      <strong>{{ person().displayName }}</strong>
+      <span class="handle">&#64;{{ person().username }}</span>
+    } @else {
+      <strong>&#64;{{ person().username }}</strong>
+    }
+    @if (person().bio) {
+      <span class="bio">{{ person().bio }}</span>
+    }
+  </a>
+
+  @if (!person().isMe) {
+    <button type="button" [disabled]="busy()" (click)="toggle()">
+      {{ following() ? 'Unfollow' : 'Follow' }}
+    </button>
+  }
+</div>

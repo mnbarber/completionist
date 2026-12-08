@@ -62,6 +62,10 @@ export class PeopleApi {
     return this.http.get<ProfileData>(`${this.baseUrl}/${encodeURIComponent(username)}`);
   }
 
+  connections(username: string, kind: 'followers' | 'following') {
+    return this.http.get<Person[]>(`${this.baseUrl}/${encodeURIComponent(username)}/${kind}`);
+  }
+
   follow(username: string) {
     return this.http.post<void>(`${this.baseUrl}/${username}/follow`, {});
   }

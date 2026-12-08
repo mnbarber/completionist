@@ -1,0 +1,39 @@
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PeopleApi } from '../people-api';
+import { Person } from '../models/person';
+import { Toast } from '../toast';
+
+@Component({
+  selector: 'app-person-row',
+  imports: [RouterLink],
+  templateUrl: './person-row.html',
+  styleUrl: './person-row.css',
+})
+export class PersonRow {
+  private api = inject(PeopleApi);
+  private toast = inject(Toast);
+
+  person = input.required<Person>();
+
+  // Starts from what the server said, but can change when you click
+  protected readonly following = linkedSignal(() => this.person().isFollowing);
+  protected readonly busy = signal(false);
+
+  protected toggle() {
+    const name = this.person().username;
+    const request = this.following() ? this.api.unfollow(name) : this.api.follow(name);
+
+    this.busy.set(true);
+    request.subscribe({
+      next: () => {
+        this.following.update((f) => !f);
+        this.busy.set(false);
+      },
+      error: () => {
+        this.toast.show('Could not update that. Please try again.', 'error');
+        this.busy.set(false);
+      },
+    });
+  }
+}

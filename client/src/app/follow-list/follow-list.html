@@ -1,0 +1,17 @@
+<p><a [routerLink]="['/u', username()]">&larr; Back to &#64;{{ username() }}</a></p>
+
+<h2>{{ title() }}</h2>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (people().length === 0) {
+  <p class="muted">{{ emptyMessage() }}</p>
+}
+
+<ul>
+  @for (p of people(); track p.username) {
+    <li><app-person-row [person]="p" /></li>
+  }
+</ul>
