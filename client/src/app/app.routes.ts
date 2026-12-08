@@ -8,6 +8,7 @@ import { ShowDetail } from './show-detail/show-detail';
 import { Browse } from './browse/browse';
 import { Details } from './details/details';
 import { FollowList } from './follow-list/follow-list';
+import { Stats } from './stats/stats';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -24,5 +25,6 @@ export const routes: Routes = [
   { path: 'shows/:completionId', component: ShowDetail },
   { path: 'details/:type/:id', component: Details },
   { path: 'browse', component: Browse },
+  { path: 'stats', component: Stats },
   { path: '**', redirectTo: '' },
 ];

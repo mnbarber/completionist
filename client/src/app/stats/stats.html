@@ -1,0 +1,72 @@
+<h2>Stats</h2>
+
+<div class="tabs">
+  <button type="button" [class.active]="year() === 'all'" (click)="year.set('all')">All time</button>
+  @for (y of years(); track y) {
+    <button type="button" [class.active]="year() === y" (click)="year.set(y)">{{ y }}</button>
+  }
+</div>
+
+@if (total() === 0) {
+  <p class="muted">Nothing completed {{ year() === 'all' ? 'yet' : 'in ' + year() }}.</p>
+}
+
+<div class="stats">
+  <div class="stat">
+    <span class="num">{{ total() }}</span>
+    <span class="what">Completed</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ average() ?? '-' }}</span>
+    <span class="what">Average rating</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ episodes() ?? '-' }}</span>
+    <span class="what">Episodes watched</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ rewatches() }}</span>
+    <span class="what">Rewatches</span>
+  </div>
+</div>
+
+@if (year() !== 'all' && undated() > 0) {
+  <p class="muted note">
+    {{ undated() }} completed {{ undated() === 1 ? 'entry has' : 'entries have' }} no date, so
+    {{ undated() === 1 ? 'it only counts' : 'they only count' }} in All time.
+  </p>
+}
+
+@if (selectedYear(); as y) {
+  <app-goals-panel [year]="y" />
+}
+
+<h3>{{ year() === 'all' ? 'Completed per year' : 'Completed per month' }}</h3>
+@if (timeline().length > 0) {
+  <app-bar-chart [bars]="timeline()" caption="Completed over time" />
+} @else {
+  <p class="muted">No dated entries yet.</p>
+}
+
+<h3>By type</h3>
+<app-bar-chart [bars]="byType()" caption="Completed by type" />
+
+<h3>Ratings</h3>
+<app-bar-chart [bars]="ratingBars()" caption="Ratings" />
+
+@if (favorites().length > 0) {
+  <h3>5-star favorites</h3>
+  <ul class="favorites">
+    @for (c of favorites(); track c.id) {
+      <li>
+        @if (c.externalId; as ext) {
+          <a [routerLink]="detailLink(c.mediaType, ext)">
+            <img [src]="c.posterUrl" [alt]="c.title" [title]="c.title" loading="lazy" />
+          </a>
+        } @else {
+          <img [src]="c.posterUrl" [alt]="c.title" [title]="c.title" loading="lazy" />
+        }
+      </li>
+    }
+  </ul>
+}

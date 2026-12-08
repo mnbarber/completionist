@@ -30,7 +30,7 @@
           <a [routerLink]="['/', t.slug]" routerLinkActive="active">{{ t.label }}</a>
         }
         <a routerLink="/people" routerLinkActive="active">People</a>
-        <a [routerLink]="['/u', people.username()]" routerLinkActive="active">Profile</a>
+        <a routerLink="/stats" routerLinkActive="active">Stats</a>
       </nav>
 
       <router-outlet />

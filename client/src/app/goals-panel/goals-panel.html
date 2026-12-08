@@ -1,0 +1,51 @@
+<h3>Goals for {{ year() }}</h3>
+
+<ul class="goals">
+  @for (r of rows(); track r.type) {
+    <li>
+      <div class="head">
+        <strong>{{ r.label }}</strong>
+        @if (r.target !== null && editing() !== r.type) {
+          <span class="muted">{{ r.count }} of {{ r.target }}</span>
+        }
+      </div>
+
+      @if (editing() === r.type) {
+        <div class="edit">
+          <input
+            type="number"
+            min="1"
+            max="1000"
+            step="1"
+            #target
+            [value]="r.target ?? ''"
+            placeholder="How many?"
+            (keyup.enter)="save(r.type, target.valueAsNumber)"
+          />
+          <button type="button" (click)="save(r.type, target.valueAsNumber)">Save</button>
+          @if (r.target !== null) {
+            <button type="button" class="danger" (click)="clear(r.type)">Remove</button>
+          }
+          <button type="button" class="ghost" (click)="editing.set(null)">Cancel</button>
+        </div>
+      } @else if (r.target !== null) {
+        <div
+          class="progress"
+          role="progressbar"
+          [attr.aria-label]="r.label + ' goal progress'"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="r.target"
+          [attr.aria-valuenow]="r.count"
+        >
+          <div class="fill" [style.width.%]="r.percent"></div>
+        </div>
+        <p class="note muted">
+          {{ paceNote(r) }}
+          <button type="button" class="ghost" (click)="editing.set(r.type)">Edit goal</button>
+        </p>
+      } @else {
+        <button type="button" class="ghost" (click)="editing.set(r.type)">Set a goal</button>
+      }
+    </li>
+  }
+</ul>

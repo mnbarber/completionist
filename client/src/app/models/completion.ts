@@ -78,6 +78,11 @@ export function rewatchTag(type: MediaType): string {
   return { movie: 'Rewatch', tv: 'Rewatch', book: 'Reread', game: 'Replay' }[type];
 }
 
+// The year an entry was finished, or null if it has no date
+export function finishedYear(c: Completion): number | null {
+  return c.finishedOn ? Number(c.finishedOn.slice(0, 4)) : null;
+}
+
 export function detailLink(type: MediaType, externalId: string): string[] {
   return ['/details', type, externalId.replace('/works/', '')];
 }

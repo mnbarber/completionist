@@ -1,0 +1,11 @@
+<div class="chart" role="img" [attr.aria-label]="description()">
+  @for (b of bars(); track b.label) {
+    <div class="col">
+      <span class="value">{{ b.value > 0 ? b.value : '' }}</span>
+      <div class="area">
+        <div class="bar" [style.height.%]="percent(b.value)"></div>
+      </div>
+      <span class="label">{{ b.label }}</span>
+    </div>
+  }
+</div>

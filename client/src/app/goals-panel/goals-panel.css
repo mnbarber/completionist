@@ -1,0 +1,44 @@
+.goals {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.progress {
+  height: 0.6rem;
+  overflow: hidden;
+  background: var(--lavender);
+  border-radius: 999px;
+}
+.fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--primary), var(--blue));
+  border-radius: 999px;
+}
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+.edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.edit input {
+  width: 8rem;
+}
