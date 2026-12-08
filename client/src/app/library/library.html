@@ -34,11 +34,16 @@
 }
 
 @for (c of visible(); track c.id) {
-  <app-movie-card
-    [completion]="c"
-    (remove)="removeCompletion($event)"
-    (started)="start($event)"
-    (finished)="beginFinish($event)"
-    (rated)="rate(c.id, $event)"
-  />
+  @if (editingId() === c.id) {
+    <app-entry-edit [entry]="c" (saved)="saveEdit(c.id, $event)" (cancelled)="editingId.set(null)" />
+  } @else {
+    <app-movie-card
+      [completion]="c"
+      (remove)="removeCompletion($event)"
+      (started)="start($event)"
+      (finished)="beginFinish($event)"
+      (rated)="rate(c.id, $event)"
+      (edit)="beginEdit($event)"
+    />
+  }
 }

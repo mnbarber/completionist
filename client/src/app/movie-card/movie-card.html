@@ -54,6 +54,7 @@
         @if (completion().status !== 'done') {
           <button type="button" (click)="finished.emit(completion().id)">Mark finished</button>
         }
+        <button type="button" (click)="edit.emit(completion().id)">Edit</button>
         <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
       </div>
     }

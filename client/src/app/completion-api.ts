@@ -1,17 +1,19 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Completion, MediaType, Status } from './models/completion';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../environments/environment';
-import { SearchResult } from './models/search-result'
+import { Completion, EntryChanges, MediaType, Status } from './models/completion';
+import { SearchResult } from './models/search-result';
+import { Toast } from './toast';
 
 @Injectable({ providedIn: 'root' })
 export class CompletionApi {
   private http = inject(HttpClient);
+  private toast = inject(Toast);
   private baseUrl = `${environment.apiUrl}/api/completions`;
 
   readonly completions = signal<Completion[]>([]);
 
-    // Things added but not yet confirmed by the server, so the UI can react instantly
+  // Things added but not yet confirmed by the server, so the UI can react instantly
   private readonly pending = signal(new Map<string, Status>());
 
   private readonly statuses = computed(
@@ -21,8 +23,48 @@ export class CompletionApi {
       )
   );
 
-  private key(type: MediaType, externalId?: string) {
-    return `${type}:${externalId ?? ''}`;
+  load() {
+    this.http.get<Completion[]>(this.baseUrl).subscribe({
+      next: (data) => this.completions.set(data),
+      error: (err) => this.fail(err, 'Could not load your library.'),
+    });
+  }
+
+  add(data: Omit<Completion, 'id'>) {
+    this.http.post<Completion>(this.baseUrl, data).subscribe({
+      next: (created) => this.completions.update((list) => [created, ...list]),
+      error: (err) => {
+        this.forgetPending(data.mediaType, data.externalId);
+        if (err.status === 409) {
+          this.toast.show('That one is already in your library.');
+          this.load(); // refresh so the list matches the server
+        } else {
+          this.fail(err, 'Could not add that. Please try again.');
+        }
+      },
+    });
+  }
+
+  update(id: string, changes: EntryChanges, successMessage?: string) {
+    this.http.patch<Completion>(`${this.baseUrl}/${id}`, changes).subscribe({
+      next: (updated) => {
+        this.completions.update((list) => list.map((c) => (c.id === id ? updated : c)));
+        if (successMessage) this.toast.show(successMessage);
+      },
+      error: (err) => this.fail(err, 'Could not save your changes. Please try again.'),
+    });
+  }
+
+  remove(id: string) {
+    this.http.delete(`${this.baseUrl}/${id}`).subscribe({
+      next: () => this.completions.update((list) => list.filter((c) => c.id !== id)),
+      error: (err) => this.fail(err, 'Could not delete that. Please try again.'),
+    });
+  }
+
+  clear() {
+    this.completions.set([]);
+    this.pending.set(new Map());
   }
 
   statusOf(type: MediaType, externalId: string): Status | null {
@@ -53,44 +95,27 @@ export class CompletionApi {
     this.add(data);
   }
 
+  private key(type: MediaType, externalId?: string) {
+    return `${type}:${externalId ?? ''}`;
+  }
+
   private markPending(item: SearchResult, status: Status) {
     this.pending.update((m) => new Map(m).set(this.key(item.mediaType, item.externalId), status));
   }
 
-  load() {
-    this.http.get<Completion[]>(this.baseUrl).subscribe({
-      next: (data) => this.completions.set(data),
-      error: (err) => console.error('Error loading completions:', err),
+  private forgetPending(type: MediaType, externalId?: string) {
+    this.pending.update((m) => {
+      const copy = new Map(m);
+      copy.delete(this.key(type, externalId));
+      return copy;
     });
   }
 
-  add(data: Omit<Completion, 'id'>) {
-    this.http.post<Completion>(this.baseUrl, data).subscribe({
-      next: (created) => this.completions.update((list) => [created, ...list]),
-      error: (err) => console.error('Error adding completion:', err),
-    });
-  }
-
-  update(
-    id: string,
-    changes: Partial<Pick<Completion, 'status' | 'rating' | 'finishedOn' | 'rewatch' | 'notes'>>
-  ) {
-    this.http.patch<Completion>(`${this.baseUrl}/${id}`, changes).subscribe({
-      next: (updated) =>
-        this.completions.update((list) => list.map((c) => (c.id === id ? updated : c))),
-      error: (err) => console.error('Failed to update completion', err),
-    });
-  }
-
-  remove(id: string) {
-    this.http.delete(`${this.baseUrl}/${id}`).subscribe({
-      next: () => this.completions.update((list) => list.filter((c) => c.id !== id)),
-      error: (err) => console.error('Failed to delete completion', err),
-    });
-  }
-
-  clear() {
-    this.completions.set([]);
-    this.pending.set(new Map());
+  private fail(err: HttpErrorResponse, fallback: string) {
+    const message =
+      err.status === 0
+        ? 'Cannot reach the server. It may be waking up, so try again in a moment.'
+        : (err.error?.error ?? fallback);
+    this.toast.show(message, 'error');
   }
 }

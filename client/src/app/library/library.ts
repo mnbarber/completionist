@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import {
   Completion,
+  EntryChanges,
   MEDIA_TABS,
   MediaType,
   Status,
@@ -9,29 +10,32 @@ import {
 } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 import { CompletionApi } from '../completion-api';
+import { Toast } from '../toast';
+import { EntryEdit } from '../entry-edit/entry-edit';
 import { MovieCard } from '../movie-card/movie-card';
 import { MovieForm } from '../movie-form/movie-form';
 import { MovieSearch } from '../movie-search/movie-search';
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch],
+  imports: [MovieCard, MovieForm, MovieSearch, EntryEdit],
   templateUrl: './library.html',
 })
 export class Library {
   private api = inject(CompletionApi);
+  private toast = inject(Toast);
 
   mediaType = input.required<MediaType>();
 
   private readonly chosen = signal<Status | null>(null);
   protected readonly selected = signal<SearchResult | null>(null);
   protected readonly finishing = signal<Completion | null>(null);
+  protected readonly editingId = signal<string | null>(null);
 
   protected readonly label = computed(
     () => MEDIA_TABS.find((t) => t.type === this.mediaType())?.label ?? ''
   );
 
-  // The tab the person picked, or the first tab if they haven't picked one
   protected readonly activeStatus = computed<Status>(() => {
     const list = statusesFor(this.mediaType());
     const picked = this.chosen();
@@ -60,7 +64,6 @@ export class Library {
       : `Search and click a result to add it to "${statusLabel(this.mediaType(), this.activeStatus())}".`
   );
 
-  // The finish form expects a search-result shape, so convert the entry being finished
   protected readonly finishingItem = computed<SearchResult | null>(() => {
     const c = this.finishing();
     if (!c) return null;
@@ -78,32 +81,40 @@ export class Library {
     this.chosen.set(status);
     this.selected.set(null);
     this.finishing.set(null);
+    this.editingId.set(null);
   }
 
   protected pick(result: SearchResult) {
+    // Includes things that are still saving, so a quick double click can't add twice
+    const existing = this.api.statusOf(result.mediaType, result.externalId);
+    if (existing) {
+      this.toast.show(
+        `"${result.title}" is already in "${statusLabel(result.mediaType, existing)}".`
+      );
+      return;
+    }
+
     const status = this.activeStatus();
     if (status === 'done') {
       this.selected.set(result); // opens the rating form
       return;
     }
-    this.api.add({
-      mediaType: result.mediaType,
-      status,
-      title: result.title,
-      year: result.year ?? undefined,
-      creator: result.creator ?? undefined,
-      externalId: result.externalId,
-      posterUrl: result.posterUrl ?? undefined,
-    });
+    this.api.addFromResult(result, status);
   }
 
   protected addCompletion(data: Omit<Completion, 'id'>) {
-    this.api.add(data);
+    this.api.addCompleted(
+      {
+        mediaType: data.mediaType,
+        externalId: data.externalId ?? '',
+        title: data.title,
+        year: data.year ?? null,
+        posterUrl: data.posterUrl ?? null,
+        creator: data.creator ?? null,
+      },
+      data
+    );
     this.selected.set(null);
-  }
-
-  protected rate(id: string, rating: number) {
-    this.api.update(id, { rating });
   }
 
   protected start(id: string) {
@@ -112,6 +123,7 @@ export class Library {
 
   protected beginFinish(id: string) {
     this.selected.set(null);
+    this.editingId.set(null);
     this.finishing.set(this.api.completions().find((c) => c.id === id) ?? null);
   }
 
@@ -126,6 +138,21 @@ export class Library {
       notes: data.notes,
     });
     this.finishing.set(null);
+  }
+
+  protected rate(id: string, rating: number) {
+    this.api.update(id, { rating });
+  }
+
+  protected beginEdit(id: string) {
+    this.selected.set(null);
+    this.finishing.set(null);
+    this.editingId.set(id);
+  }
+
+  protected saveEdit(id: string, changes: EntryChanges) {
+    this.api.update(id, changes, 'Changes saved.');
+    this.editingId.set(null);
   }
 
   protected removeCompletion(id: string) {

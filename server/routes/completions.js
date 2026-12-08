@@ -44,6 +44,12 @@ router.post('/', async (req, res) => {
 
   const problem = checkStatus(mediaType, status) ?? checkDate(finishedOn);
   if (problem) return res.status(400).json({ error: problem });
+  if (externalId) {
+    const existing = await Completion.findOne({ userId: req.uid, mediaType, externalId });
+    if (existing) {
+      return res.status(409).json({ error: 'That one is already in your library.' });
+    }
+  }
 
   const isDone = status === 'done';
   try {
@@ -56,11 +62,13 @@ router.post('/', async (req, res) => {
     });
     res.status(201).json(completion);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'That one is already in your library.' });
+    }
     res.status(400).json({ error: err.message });
   }
 });
 
-// PATCH /api/completions/:id: move to another status, or edit rating/date/notes
 router.patch('/:id', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ error: 'Not found' });
@@ -70,21 +78,24 @@ router.patch('/:id', async (req, res) => {
   if (!completion) return res.status(404).json({ error: 'Not found' });
 
   const { status, rating, finishedOn, rewatch, notes } = req.body;
+  const nextStatus = status ?? completion.status;
 
-  const dateProblem = checkDate(finishedOn);
-  if (dateProblem) return res.status(400).json({ error: dateProblem });
+  const problem = checkStatus(completion.mediaType, nextStatus) ?? checkDate(finishedOn);
+  if (problem) return res.status(400).json({ error: problem });
+
   if (rating !== undefined && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
     return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
   }
-  const nextStatus = status ?? completion.status;
-
-  const problem = checkStatus(completion.mediaType, nextStatus);
-  if (problem) return res.status(400).json({ error: problem });
+  if (notes !== undefined && (typeof notes !== 'string' || notes.length > 2000)) {
+    return res.status(400).json({ error: 'Notes can be up to 2000 characters.' });
+  }
 
   completion.status = nextStatus;
   if (rating !== undefined) completion.rating = rating;
-  if (finishedOn) completion.finishedOn = finishedOn;
+  if (finishedOn === null) completion.finishedOn = undefined; // null means "remove the date"
+  else if (finishedOn) completion.finishedOn = finishedOn;
   if (rewatch !== undefined) completion.rewatch = rewatch === true;
+  if (notes !== undefined) completion.notes = notes.trim();
 
   try {
     await completion.save();

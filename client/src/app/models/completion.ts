@@ -82,6 +82,14 @@ export function detailLink(type: MediaType, externalId: string): string[] {
   return ['/details', type, externalId.replace('/works/', '')];
 }
 
+export interface EntryChanges {
+  status?: Status;
+  rating?: number;
+  finishedOn?: string | null;
+  rewatch?: boolean;
+  notes?: string;
+}
+
 export interface Completion {
   id: string;
   mediaType: MediaType;

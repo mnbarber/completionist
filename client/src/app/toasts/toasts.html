@@ -1,0 +1,10 @@
+<div class="toasts" aria-live="polite">
+  @for (m of toast.messages(); track m.id) {
+    <div class="toast" [class.error]="m.kind === 'error'">
+      <span>{{ m.message }}</span>
+      <button type="button" class="ghost" aria-label="Dismiss" (click)="toast.dismiss(m.id)">
+        ✕
+      </button>
+    </div>
+  }
+</div>

@@ -18,6 +18,7 @@ export class MovieCard {
   started = output<string>();
   finished = output<string>();
   rated = output<number>();
+  edit = output<string>();
 
   protected onRated(rating: number | null) {
     if (rating !== null) this.rated.emit(rating);

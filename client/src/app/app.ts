@@ -7,10 +7,11 @@ import { Login } from './login/login';
 import { UsernameSetup } from './username-setup/username-setup';
 import { Theme } from './theme';
 import { MEDIA_TABS } from './models/completion';
+import { Toasts } from './toasts/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

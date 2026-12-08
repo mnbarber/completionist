@@ -66,4 +66,10 @@ completionSchema.set('toJSON', {
     }
 });
 
+// One entry per person per item. Older entries with no externalId are exempt.
+completionSchema.index(
+  { userId: 1, mediaType: 1, externalId: 1 },
+  { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }
+);
+
 export default mongoose.model('Completion', completionSchema);
