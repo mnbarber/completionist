@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 import Completion from "../models/Completion.js";
 import EpisodeLog from "../models/EpisodeLog.js";
 import { requireAuth } from "../middleware/auth.js";
+import { isValidRating } from "../lib/rating.js";
+import Watch from '../models/Watch.js';
+import { addWatches, refreshSummary, byLatest } from '../lib/watches.js';
 
 const router = Router();
 
@@ -37,13 +40,18 @@ router.get("/", async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-    const {
+  const {
     mediaType, status = 'done', title, year, creator,
     rating, finishedOn, rewatch, notes, externalId, posterUrl,
   } = req.body;
 
   const problem = checkStatus(mediaType, status) ?? checkDate(finishedOn);
   if (problem) return res.status(400).json({ error: problem });
+
+  if (status === 'done' && rating !== undefined && !isValidRating(rating)) {
+    return res.status(400).json({ error: 'Rating must go from 0.5 to 5 in half-star steps.' });
+  }
+
   if (externalId) {
     const existing = await Completion.findOne({ userId: req.uid, mediaType, externalId });
     if (existing) {
@@ -52,16 +60,24 @@ router.post('/', async (req, res) => {
   }
 
   const isDone = status === 'done';
+  let completion;
   try {
-    const completion = await Completion.create({
-      mediaType, status, title, year, creator, notes, externalId, posterUrl,
-      rating: isDone ? rating : undefined,
-      finishedOn: isDone && finishedOn ? finishedOn : undefined,
-      rewatch: isDone && rewatch === true,
+    completion = await Completion.create({
+      mediaType, status, title, year, creator, externalId, posterUrl,
+      notes: isDone ? '' : notes,
       userId: req.uid,
     });
+
+    // A finished entry starts with its first watch
+    if (isDone) {
+      await addWatches(completion, [
+        { rating, finishedOn: finishedOn || undefined, rewatch: rewatch === true, notes: notes ?? '' },
+      ]);
+    }
     res.status(201).json(completion);
   } catch (err) {
+    // Don't leave a finished entry behind with no watch
+    if (completion && isDone) await Completion.deleteOne({ _id: completion._id });
     if (err.code === 11000) {
       return res.status(409).json({ error: 'That one is already in your library.' });
     }
@@ -83,22 +99,49 @@ router.patch('/:id', async (req, res) => {
   const problem = checkStatus(completion.mediaType, nextStatus) ?? checkDate(finishedOn);
   if (problem) return res.status(400).json({ error: problem });
 
-  if (rating !== undefined && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
-    return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
+  if (rating !== undefined && !isValidRating(rating)) {
+    return res.status(400).json({ error: 'Rating must go from 0.5 to 5 in half-star steps.' });
   }
   if (notes !== undefined && (typeof notes !== 'string' || notes.length > 2000)) {
     return res.status(400).json({ error: 'Notes can be up to 2000 characters.' });
   }
 
-  completion.status = nextStatus;
-  if (rating !== undefined) completion.rating = rating;
-  if (finishedOn === null) completion.finishedOn = undefined; // null means "remove the date"
-  else if (finishedOn) completion.finishedOn = finishedOn;
-  if (rewatch !== undefined) completion.rewatch = rewatch === true;
-  if (notes !== undefined) completion.notes = notes.trim();
+  const wasDone = completion.status === 'done';
+  if (wasDone && nextStatus !== 'done') {
+    return res.status(400).json({ error: 'A finished entry cannot be moved back.' });
+  }
 
   try {
-    await completion.save();
+    if (!wasDone && nextStatus === 'done') {
+      // Finishing: this becomes the first watch
+      completion.status = 'done';
+      await completion.save();
+      await addWatches(completion, [
+        {
+          rating,
+          finishedOn: finishedOn || undefined,
+          rewatch: rewatch === true,
+          notes: (notes ?? completion.notes ?? '').trim(),
+        },
+      ]);
+    } else if (wasDone) {
+      // Editing a finished entry edits its latest watch
+      const [latest] = (await Watch.find({ completionId: completion.id })).sort(byLatest);
+      if (latest) {
+        if (rating !== undefined) latest.rating = rating;
+        if (finishedOn === null) latest.finishedOn = undefined; // null removes the date
+        else if (finishedOn) latest.finishedOn = finishedOn;
+        if (rewatch !== undefined) latest.rewatch = rewatch === true;
+        if (notes !== undefined) latest.notes = notes.trim();
+        await latest.save();
+        await refreshSummary(completion);
+      }
+    } else {
+      // Want or currently: only the status and your own note
+      completion.status = nextStatus;
+      if (notes !== undefined) completion.notes = notes.trim();
+      await completion.save();
+    }
     res.json(completion);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -115,6 +158,7 @@ router.delete("/:id", async (req, res) => {
   });
   if (!deleted) return res.status(404).json({ error: "Not found" });
   await EpisodeLog.deleteMany({ userId: req.uid, completionId: deleted.id });
+  await Watch.deleteMany({ userId: req.uid, completionId: deleted.id });
   res.status(204).end();
 });
 

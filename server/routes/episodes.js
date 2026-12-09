@@ -4,6 +4,7 @@ import Completion from '../models/Completion.js';
 import EpisodeLog from '../models/EpisodeLog.js';
 import { requireAuth } from '../middleware/auth.js';
 import { tmdbGet, isAired } from '../lib/tmdb.js';
+import { isValidRating } from '../lib/rating.js';
 
 // mergeParams lets this router see the :id from the path it's mounted on
 const router = Router({ mergeParams: true });
@@ -90,9 +91,8 @@ router.put('/seasons/:season/episodes/:episode', async (req, res) => {
   }
 
   const { rating } = req.body;
-  const validRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
-  if (rating !== undefined && rating !== null && !validRating) {
-    return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
+  if (rating !== undefined && rating !== null && !isValidRating(rating)) {
+    return res.status(400).json({ error: 'Rating must go from 0.5 to 5 in half-star steps.' });
   }
 
   const update = { $setOnInsert: { watchedAt: new Date() } };

@@ -104,20 +104,24 @@ export async function popularBooks(queries) {
   return books;
 }
 
-// Find the Google Books volume for a title and author, such as one from a chart
-export async function bookByTitle(title, author) {
-  // Drop subtitles like ": A Novel" and stray quotes so the search isn't too strict
+// Find the Google Books volume for a title and author, such as one from a chart or an import
+export async function bookByTitle(title, author = '') {
+  // Drop subtitles and series info like ": A Novel" or "(Dune, #1)", and stray quotes
   const cleanTitle = title.split(/[:(]/)[0].replace(/"/g, '').trim();
   const cleanAuthor = author.replace(/"/g, '').trim();
+  const q = cleanAuthor
+    ? `intitle:"${cleanTitle}" inauthor:"${cleanAuthor}"`
+    : `intitle:"${cleanTitle}"`;
 
   const data = await gbGet('/volumes', {
-    q: `intitle:"${cleanTitle}" inauthor:"${cleanAuthor}"`,
+    q,
     printType: 'books',
     langRestrict: LANGUAGE,
     maxResults: 5,
   });
 
-  const match = (data.items ?? []).find((v) => v.volumeInfo?.title && v.volumeInfo.imageLinks);
+  const usable = (data.items ?? []).filter((v) => v.volumeInfo?.title);
+  const match = usable.find((v) => v.volumeInfo.imageLinks) ?? usable[0];
   return match ? mapVolume(match) : null;
 }
 

@@ -21,11 +21,12 @@ const completionSchema = new mongoose.Schema(
         },
         rating: {
             type: Number,
-            required: function () {
-                return this.status === 'done';
+            min: 0.5,
+            max: 5,
+            validate: {
+                validator: (v) => Number.isInteger(v * 2),
+                message: 'Ratings go in half-star steps.',
             },
-            min: 1,
-            max: 5
         },
         finishedOn: {
             type: String
@@ -33,6 +34,10 @@ const completionSchema = new mongoose.Schema(
         rewatch: {
             type: Boolean,
             default: false
+        },
+        watchCount: { 
+            type: Number, 
+            default: 0 
         },
         notes: {
             type: String,
@@ -51,6 +56,10 @@ const completionSchema = new mongoose.Schema(
             type: String,
             required: true,
             index: true
+        },
+        importId: {
+            type: String,
+            index: true
         }
     },
     { timestamps: true }
@@ -62,6 +71,7 @@ completionSchema.set('toJSON', {
         delete ret._id;
         delete ret.__v;
         delete ret.userId;
+        delete ret.importId;
         return ret;
     }
 });

@@ -7,7 +7,15 @@ const episodeLogSchema = new mongoose.Schema(
     completionId: { type: String, required: true },
     seasonNumber: { type: Number, required: true, min: 0 },
     episodeNumber: { type: Number, required: true, min: 1 },
-    rating: { type: Number, min: 1, max: 5 },
+    rating: {
+      type: Number,
+      min: 0.5,
+      max: 5,
+      validate: {
+        validator: (v) => Number.isInteger(v * 2),
+        message: 'Ratings go in half-star steps.',
+      },
+    },
     watchedAt: { type: Date },
   },
   { timestamps: true }
