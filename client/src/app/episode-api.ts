@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
-import { EpisodeLog, SeasonData, ShowInfo } from './models/episode';
+import { EpisodeGrids, EpisodeLog, SeasonData, ShowInfo } from './models/episode';
 
 @Injectable({ providedIn: 'root' })
 export class EpisodeApi {
@@ -35,6 +35,12 @@ export class EpisodeApi {
   unmark(completionId: string, season: number, episode: number) {
     return this.http.delete<void>(
       `${this.base(completionId)}/seasons/${season}/episodes/${episode}`
+    );
+  }
+
+  grids(username: string) {
+    return this.http.get<EpisodeGrids>(
+      `${environment.apiUrl}/api/grids/${encodeURIComponent(username)}`
     );
   }
 

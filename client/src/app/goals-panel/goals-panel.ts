@@ -23,9 +23,7 @@ export class GoalsPanel {
   // One row per media type: how many you finished this year and the goal, if any
   protected readonly rows = computed(() => {
     const year = this.year();
-    const done = this.library
-      .completions()
-      .filter((c) => c.status === 'done' && finishedYear(c) === year);
+    const done = this.library.watches().filter((w) => finishedYear(w) === year);
 
     return MEDIA_TABS.map((t) => {
       const goal = this.goals().find((g) => g.mediaType === t.type);

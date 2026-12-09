@@ -34,16 +34,20 @@
 }
 
 @for (c of visible(); track c.id) {
-  @if (editingId() === c.id) {
+  @if (historyId() === c.id) {
+    <app-watch-history [entry]="c" (closed)="historyId.set(null)" />
+  } @else if (editingId() === c.id) {
     <app-entry-edit [entry]="c" (saved)="saveEdit(c.id, $event)" (cancelled)="editingId.set(null)" />
   } @else {
     <app-movie-card
       [completion]="c"
+      [episodeCells]="grids()[c.id]"
       (remove)="removeCompletion($event)"
       (started)="start($event)"
       (finished)="beginFinish($event)"
       (rated)="rate(c.id, $event)"
       (edit)="beginEdit($event)"
+      (history)="historyId.set($event)"
     />
   }
 }

@@ -3,7 +3,7 @@
     <div class="col">
       <span class="value">{{ b.value > 0 ? b.value : '' }}</span>
       <div class="area">
-        <div class="bar" [style.height.%]="percent(b.value)"></div>
+        <div class="bar" [style.height.%]="percent(b.value)" [style.background]="b.color ?? null"></div>
       </div>
       <span class="label">{{ b.label }}</span>
     </div>

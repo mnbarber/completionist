@@ -1,0 +1,154 @@
+<h2>Import</h2>
+<p class="muted">
+  Bring your history over from another site. Nothing is final: you can undo an import right
+  afterwards.
+</p>
+
+<div class="tabs">
+  <button
+    type="button"
+    [class.active]="source() === 'letterboxd'"
+    [disabled]="stage() === 'running'"
+    (click)="setSource('letterboxd')"
+  >
+    Letterboxd (movies)
+  </button>
+  <button
+    type="button"
+    [class.active]="source() === 'goodreads'"
+    [disabled]="stage() === 'running'"
+    (click)="setSource('goodreads')"
+  >
+    Goodreads (books)
+  </button>
+</div>
+
+@if (stage() === 'choose') {
+  @if (source() === 'letterboxd') {
+    <ol class="steps">
+      <li>On letterboxd.com, open <strong>Settings</strong>, then the <strong>Data</strong> tab.</li>
+      <li>Choose <strong>Export your data</strong>. A ZIP file downloads.</li>
+      <li>
+        Pick that ZIP below, with no need to unzip it. You can also pick files from inside it, like
+        <code>watched.csv</code>, <code>ratings.csv</code>, <code>diary.csv</code>, and
+        <code>watchlist.csv</code>.
+      </li>
+    </ol>
+        <p class="muted">Each diary entry becomes its own watch, so rewatches keep their own dates and ratings.</p>
+  } @else {
+    <ol class="steps">
+      <li>On goodreads.com, open <strong>My Books</strong>, then <strong>Import and export</strong>.</li>
+      <li>Choose <strong>Export Library</strong> and wait for the file to be ready.</li>
+      <li>Download <code>goodreads_library_export.csv</code> and pick it below.</li>
+    </ol>
+  }
+
+  <label class="file">
+    <span>{{ source() === 'letterboxd' ? 'Choose your export' : 'Choose goodreads_library_export.csv' }}</span>
+    <input
+      type="file"
+      [multiple]="source() === 'letterboxd'"
+      [attr.accept]="source() === 'letterboxd' ? '.zip,.csv' : '.csv'"
+      (change)="onFiles($event)"
+    />
+  </label>
+
+  @for (m of messages(); track m) {
+    <p class="error">{{ m }}</p>
+  }
+} @else if (stage() === 'ready') {
+  <div class="panel">
+    <h3>Ready to import</h3>
+    <p>
+      {{ counts().done }} completed
+      @if (counts().current > 0) {
+        , {{ counts().current }} in progress
+      }
+      @if (counts().want > 0) {
+        , {{ counts().want }} on your want list
+      }
+    </p>
+
+    @if (hasWant()) {
+      <label class="check">
+        <input type="checkbox" #want [checked]="includeWant()" (change)="includeWant.set(want.checked)" />
+        Include my want list
+      </label>
+    }
+    @if (hasReviews()) {
+      <label class="check">
+        <input
+          type="checkbox"
+          #reviews
+          [checked]="includeReviews()"
+          (change)="includeReviews.set(reviews.checked)"
+        />
+        Save my written reviews as notes (notes show on your public profile)
+      </label>
+    }
+
+    @for (m of messages(); track m) {
+      <p class="muted">{{ m }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" [disabled]="selected().length === 0" (click)="start()">
+        Import {{ selected().length }} items
+      </button>
+      <button type="button" class="ghost" (click)="reset()">Choose a different file</button>
+    </div>
+  </div>
+} @else if (stage() === 'running') {
+  <div class="panel">
+    <h3>Importing...</h3>
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label="Import progress"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="progress().total"
+      [attr.aria-valuenow]="progress().done"
+    >
+      <div class="fill" [style.width.%]="percent()"></div>
+    </div>
+    <p class="muted">{{ progress().done }} of {{ progress().total }}. Keep this tab open.</p>
+    <button type="button" (click)="cancel()">Stop after this batch</button>
+  </div>
+} @else {
+  <div class="panel">
+    <h3>{{ undone() ? 'Import undone' : 'Import finished' }}</h3>
+
+    @if (!undone()) {
+      <ul class="results">
+        <li><strong>{{ outcomes().added }}</strong> added</li>
+        <li><strong>{{ outcomes().duplicate }}</strong> already in your library</li>
+        <li><strong>{{ outcomes().unmatched.length }}</strong> couldn't be matched</li>
+        @if (outcomes().failed.length > 0) {
+          <li><strong>{{ outcomes().failed.length }}</strong> failed. Run the import again to retry them.</li>
+        }
+      </ul>
+
+      @if (outcomes().unmatched.length > 0) {
+        <details>
+          <summary>Titles that couldn't be matched</summary>
+          <ul class="titles">
+            @for (t of outcomes().unmatched; track $index) {
+              <li>{{ t }}</li>
+            }
+          </ul>
+        </details>
+      }
+    } @else {
+            <p class="muted">Each diary entry becomes its own watch, so rewatches keep their own dates and ratings.</p>
+    }
+
+    <div class="actions">
+      @if (!undone()) {
+        <button type="button" class="danger" (click)="undo()">Undo this import</button>
+        <button type="button" (click)="start()">Run again</button>
+      }
+      <button type="button" class="ghost" (click)="reset()">Import something else</button>
+      <a class="button" routerLink="/">Back home</a>
+    </div>
+  </div>
+}

@@ -24,7 +24,10 @@
         (cancelled)="editing.set(false)"
       />
     } @else {
-      <button type="button" (click)="editing.set(true)">Edit profile</button>
+        <div class="row-actions">
+          <button type="button" (click)="editing.set(true)">Edit profile</button>
+          <a class="button" routerLink="/import">Import data</a>
+        </div>
     }
   } @else {
     <button type="button" (click)="toggleFollow()">
@@ -61,6 +64,6 @@
   }
 
   @for (c of visible(); track c.id) {
-    <app-movie-card [completion]="c" [editable]="false" />
+    <app-movie-card [completion]="c" [editable]="false" [episodeCells]="grids()[c.id]" />
   }
 }

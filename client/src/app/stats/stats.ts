@@ -5,6 +5,7 @@ import { StatsApi } from '../stats-api';
 import { MEDIA_TABS, detailLink, finishedYear } from '../models/completion';
 import { Bar, BarChart } from '../bar-chart/bar-chart';
 import { GoalsPanel } from '../goals-panel/goals-panel';
+import { ratingColor, Completion } from '../models/completion';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -29,11 +30,17 @@ export class Stats {
     this.library.completions().filter((c) => c.status === 'done')
   );
 
-  // Years that have at least one dated entry, plus the current year
+  private readonly allWatches = computed(() => this.library.watches());
+
+  private readonly entriesById = computed(
+    () => new Map(this.library.completions().map((c) => [c.id, c] as const))
+  );
+
+  // Years that have at least one dated watch, plus the current year
   protected readonly years = computed(() => {
     const found = new Set<number>([this.thisYear]);
-    for (const c of this.done()) {
-      const y = finishedYear(c);
+    for (const w of this.allWatches()) {
+      const y = finishedYear(w);
       if (y) found.add(y);
     }
     return [...found].sort((a, b) => b - a);
@@ -42,7 +49,7 @@ export class Stats {
   // Everything the page shows is built from this one list
   private readonly inScope = computed(() => {
     const y = this.year();
-    return y === 'all' ? this.done() : this.done().filter((c) => finishedYear(c) === y);
+    return y === 'all' ? this.allWatches() : this.allWatches().filter((w) => finishedYear(w) === y);
   });
 
   protected readonly total = computed(() => this.inScope().length);
@@ -65,10 +72,23 @@ export class Stats {
       : (rows.find((r) => r.year === y)?.count ?? 0);
   });
 
-  // Completed entries with no date can't be placed in a year
-  protected readonly undated = computed(
-    () => this.done().filter((c) => !c.finishedOn).length
-  );
+  protected readonly undated = computed(() => this.allWatches().filter((w) => !w.finishedOn).length);
+
+  protected readonly favorites = computed(() => {
+    const byId = this.entriesById();
+    const seen = new Set<string>();
+    return this.inScope()
+      .filter((w) => w.rating === 5)
+      .sort((a, b) => (b.finishedOn ?? '').localeCompare(a.finishedOn ?? ''))
+      .map((w) => byId.get(w.completionId))
+      .filter((c): c is Completion => !!c && !!c.posterUrl)
+      .filter((c) => {
+        if (seen.has(c.id)) return false; // keep each title once
+        seen.add(c.id);
+        return true;
+      })
+      .slice(0, 12);
+  });
 
   protected readonly timeline = computed<Bar[]>(() => {
     const items = this.inScope();
@@ -102,17 +122,11 @@ export class Stats {
   );
 
   protected readonly ratingBars = computed<Bar[]>(() =>
-    [1, 2, 3, 4, 5].map((n) => ({
-      label: `${n}★`,
-      value: this.inScope().filter((c) => c.rating === n).length,
+    [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((r) => ({
+      label: String(r),
+      value: this.inScope().filter((c) => c.rating === r).length,
+      color: ratingColor(r),
     }))
-  );
-
-  protected readonly favorites = computed(() =>
-    this.inScope()
-      .filter((c) => c.rating === 5 && c.posterUrl)
-      .sort((a, b) => (b.finishedOn ?? '').localeCompare(a.finishedOn ?? ''))
-      .slice(0, 12)
   );
 
     // The chosen year as a number, or null while "All time" is selected

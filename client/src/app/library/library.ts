@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, effect } from '@angular/core';
 import {
   Completion,
   EntryChanges,
@@ -15,10 +15,14 @@ import { EntryEdit } from '../entry-edit/entry-edit';
 import { MovieCard } from '../movie-card/movie-card';
 import { MovieForm } from '../movie-form/movie-form';
 import { MovieSearch } from '../movie-search/movie-search';
+import { EpisodeApi } from '../episode-api';
+import { PeopleApi } from '../people-api';
+import { EpisodeGrids } from '../models/episode';
+import { WatchHistory } from '../watch-history/watch-history';
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch, EntryEdit],
+  imports: [MovieCard, MovieForm, MovieSearch, EntryEdit, WatchHistory],
   templateUrl: './library.html',
 })
 export class Library {
@@ -31,6 +35,7 @@ export class Library {
   protected readonly selected = signal<SearchResult | null>(null);
   protected readonly finishing = signal<Completion | null>(null);
   protected readonly editingId = signal<string | null>(null);
+  protected readonly historyId = signal<string | null>(null);
 
   protected readonly label = computed(
     () => MEDIA_TABS.find((t) => t.type === this.mediaType())?.label ?? ''
@@ -82,6 +87,7 @@ export class Library {
     this.selected.set(null);
     this.finishing.set(null);
     this.editingId.set(null);
+    this.historyId.set(null);
   }
 
   protected pick(result: SearchResult) {
@@ -138,6 +144,29 @@ export class Library {
       notes: data.notes,
     });
     this.finishing.set(null);
+  }
+
+  private episodeApi = inject(EpisodeApi);
+  private people = inject(PeopleApi);
+
+  protected readonly grids = signal<EpisodeGrids>({});
+
+  constructor() {
+    effect((onCleanup) => {
+      const name = this.people.username();
+
+      // Only the Shows page has episode grids
+      if (this.mediaType() !== 'tv' || !name) {
+        this.grids.set({});
+        return;
+      }
+
+      const sub = this.episodeApi.grids(name).subscribe({
+        next: (grids) => this.grids.set(grids),
+        error: () => this.grids.set({}),
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   protected rate(id: string, rating: number) {

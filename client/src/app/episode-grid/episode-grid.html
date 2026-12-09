@@ -1,0 +1,40 @@
+@if (seasons().length > 0) {
+  <div
+    class="graph"
+    [class.columns]="orientation() === 'columns'"
+    [attr.role]="selectable() ? null : 'img'"
+    [attr.aria-label]="selectable() ? null : summary()"
+  >
+    @for (s of seasons(); track s.season) {
+      <div class="line">
+        @if (selectable()) {
+          <button type="button" class="season ghost" (click)="seasonClicked.emit(s.season)">
+            {{ s.label }}
+          </button>
+        } @else {
+          <span class="season">{{ s.label }}</span>
+        }
+
+        <div class="cells">
+          @for (c of s.cells; track c.episode) {
+            <span
+              class="cell"
+              [class.watched]="c.watched"
+              [class.rated]="c.rating !== null"
+              [style.background]="c.rating ? color(c.rating) : null"
+              [title]="tip(s.season, c)"
+            ></span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+    @if (legend()) {
+    <div class="legend">
+      <span class="key"><span class="cell"></span> Not watched</span>
+      <span class="key"><span class="cell watched"></span> No rating</span>
+      <span class="key">0.5 <span class="scale"></span> 5</span>
+    </div>
+  }
+}

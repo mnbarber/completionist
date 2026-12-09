@@ -32,7 +32,7 @@
 
 @if (year() !== 'all' && undated() > 0) {
   <p class="muted note">
-    {{ undated() }} completed {{ undated() === 1 ? 'entry has' : 'entries have' }} no date, so
+    {{ undated() }} {{ undated() === 1 ? 'watch has' : 'watches have' }} no date, so
     {{ undated() === 1 ? 'it only counts' : 'they only count' }} in All time.
   </p>
 }

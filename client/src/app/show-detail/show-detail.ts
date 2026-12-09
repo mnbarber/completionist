@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { EpisodeApi } from '../episode-api';
 import { Episode, EpisodeLog, SeasonData, ShowInfo } from '../models/episode';
+import { EpisodeGrid } from '../episode-grid/episode-grid';
 import { StarRating } from '../star-rating/star-rating';
 
 @Component({
   selector: 'app-show-detail',
-  imports: [DatePipe, DecimalPipe, RouterLink, StarRating],
+  imports: [DatePipe, DecimalPipe, RouterLink, StarRating, EpisodeGrid],
   templateUrl: './show-detail.html',
   styleUrl: './show-detail.css',
 })
@@ -46,6 +47,10 @@ export class ShowDetail {
     if (rated.length === 0) return null;
     return rated.reduce((sum, l) => sum + (l.rating ?? 0), 0) / rated.length;
   });
+
+  protected readonly gridCells = computed(() =>
+    this.logs().map((l) => ({ s: l.seasonNumber, e: l.episodeNumber, r: l.rating ?? null }))
+  );
 
   constructor() {
     effect((onCleanup) => {

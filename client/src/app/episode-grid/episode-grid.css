@@ -1,0 +1,94 @@
+:host {
+  display: block;
+}
+
+.graph {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.graph.columns {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding-bottom: 0.25rem;
+  overflow-x: auto;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.columns .line {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.season {
+  min-width: 1.9rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 0.8rem;
+  color: var(--text-muted);
+}
+button.season {
+  padding: 0.1rem 0.3rem;
+}
+
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.columns .cells {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.cell {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: transparent;
+}
+.cell.watched {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+.cell.rated {
+  border-color: transparent;
+}
+
+.scale {
+  display: inline-block;
+  width: 8rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    in oklab to right,
+    var(--r0),
+    var(--r1),
+    var(--r2),
+    var(--r3),
+    var(--r4),
+    var(--r5)
+  );
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}

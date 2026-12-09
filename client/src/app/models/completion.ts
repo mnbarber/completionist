@@ -78,8 +78,15 @@ export function rewatchTag(type: MediaType): string {
   return { movie: 'Rewatch', tv: 'Rewatch', book: 'Reread', game: 'Replay' }[type];
 }
 
-// The year an entry was finished, or null if it has no date
-export function finishedYear(c: Completion): number | null {
+// The CSS color for a rating. Half stars sit halfway between their neighbors.
+export function ratingColor(rating: number): string {
+  if (rating <= 0.5) return 'var(--r0)';
+  const whole = Math.floor(rating);
+  if (rating === whole) return `var(--r${whole})`;
+  return `color-mix(in oklab, var(--r${whole}), var(--r${whole + 1}))`;
+}
+
+export function finishedYear(c: { finishedOn?: string | null }): number | null {
   return c.finishedOn ? Number(c.finishedOn.slice(0, 4)) : null;
 }
 
@@ -105,6 +112,7 @@ export interface Completion {
   rating?: number;
   finishedOn?: string;
   rewatch?: boolean;
+  watchCount?: number;
   notes?: string;
   externalId?: string;
   posterUrl?: string;

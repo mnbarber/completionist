@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { Completion, EntryChanges, MediaType, Status } from './models/completion';
 import { SearchResult } from './models/search-result';
+import { Watch, WatchInput } from './models/watch';
 import { Toast } from './toast';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +13,7 @@ export class CompletionApi {
   private baseUrl = `${environment.apiUrl}/api/completions`;
 
   readonly completions = signal<Completion[]>([]);
+  readonly watches = signal<Watch[]>([]);
 
   // Things added but not yet confirmed by the server, so the UI can react instantly
   private readonly pending = signal(new Map<string, Status>());
@@ -28,11 +30,22 @@ export class CompletionApi {
       next: (data) => this.completions.set(data),
       error: (err) => this.fail(err, 'Could not load your library.'),
     });
+    this.loadWatches();
+  }
+
+  loadWatches() {
+    this.http.get<Watch[]>(`${environment.apiUrl}/api/watches`).subscribe({
+      next: (data) => this.watches.set(data),
+      error: (err) => this.fail(err, 'Could not load your watch history.'),
+    });
   }
 
   add(data: Omit<Completion, 'id'>) {
     this.http.post<Completion>(this.baseUrl, data).subscribe({
-      next: (created) => this.completions.update((list) => [created, ...list]),
+      next: (created) => {
+        this.completions.update((list) => [created, ...list]);
+        if (created.status === 'done') this.loadWatches();
+      },
       error: (err) => {
         this.forgetPending(data.mediaType, data.externalId);
         if (err.status === 409) {
@@ -48,7 +61,8 @@ export class CompletionApi {
   update(id: string, changes: EntryChanges, successMessage?: string) {
     this.http.patch<Completion>(`${this.baseUrl}/${id}`, changes).subscribe({
       next: (updated) => {
-        this.completions.update((list) => list.map((c) => (c.id === id ? updated : c)));
+        this.replaceEntry(updated);
+        if (updated.status === 'done') this.loadWatches();
         if (successMessage) this.toast.show(successMessage);
       },
       error: (err) => this.fail(err, 'Could not save your changes. Please try again.'),
@@ -57,13 +71,55 @@ export class CompletionApi {
 
   remove(id: string) {
     this.http.delete(`${this.baseUrl}/${id}`).subscribe({
-      next: () => this.completions.update((list) => list.filter((c) => c.id !== id)),
+      next: () => {
+        this.completions.update((list) => list.filter((c) => c.id !== id));
+        this.loadWatches();
+      },
       error: (err) => this.fail(err, 'Could not delete that. Please try again.'),
     });
   }
 
+  logWatch(entryId: string, input: WatchInput) {
+    this.http
+      .post<{ entry: Completion }>(`${this.baseUrl}/${entryId}/watches`, input)
+      .subscribe({
+        next: ({ entry }) => {
+          this.replaceEntry(entry);
+          this.loadWatches();
+          this.toast.show('Watch logged.');
+        },
+        error: (err) => this.fail(err, 'Could not log that watch. Please try again.'),
+      });
+  }
+
+  updateWatch(watchId: string, input: WatchInput) {
+    this.http
+      .patch<{ entry: Completion | null }>(`${environment.apiUrl}/api/watches/${watchId}`, input)
+      .subscribe({
+        next: ({ entry }) => {
+          this.replaceEntry(entry);
+          this.loadWatches();
+          this.toast.show('Watch updated.');
+        },
+        error: (err) => this.fail(err, 'Could not save that watch. Please try again.'),
+      });
+  }
+
+  deleteWatch(watchId: string) {
+    this.http
+      .delete<{ entry: Completion | null }>(`${environment.apiUrl}/api/watches/${watchId}`)
+      .subscribe({
+        next: ({ entry }) => {
+          this.replaceEntry(entry);
+          this.loadWatches();
+        },
+        error: (err) => this.fail(err, 'Could not delete that watch.'),
+      });
+  }
+
   clear() {
     this.completions.set([]);
+    this.watches.set([]);
     this.pending.set(new Map());
   }
 
@@ -93,6 +149,11 @@ export class CompletionApi {
   addCompleted(item: SearchResult, data: Omit<Completion, 'id'>) {
     this.markPending(item, 'done');
     this.add(data);
+  }
+
+  private replaceEntry(entry: Completion | null) {
+    if (!entry) return;
+    this.completions.update((list) => list.map((c) => (c.id === entry.id ? entry : c)));
   }
 
   private key(type: MediaType, externalId?: string) {

@@ -29,13 +29,15 @@
         [label]="'Rating for ' + completion().title"
         (rated)="onRated($event)"
       />
-            <p class="meta">
+             <p class="meta">
         @if (completion().finishedOn) {
           Finished {{ completion().finishedOn | date: 'mediumDate' }}
         } @else {
           Finished, no date
         }
-        @if (completion().rewatch) {
+        @if ((completion().watchCount ?? 0) > 1) {
+          <span class="rewatch">↻ Watched {{ completion().watchCount }} times</span>
+        } @else if (completion().rewatch) {
           <span class="rewatch">↻ {{ rewatchTag(completion().mediaType) }}</span>
         }
       </p>
@@ -54,7 +56,16 @@
         @if (completion().status !== 'done') {
           <button type="button" (click)="finished.emit(completion().id)">Mark finished</button>
         }
-        <button type="button" (click)="edit.emit(completion().id)">Edit</button>
+        @if (episodeCells(); as cells) {
+          @if (completion().status !== 'want' && cells.length > 0) {
+            <app-episode-grid class="grid" [cells]="cells" />
+          }
+        }
+                @if (completion().status === 'done') {
+          <button type="button" (click)="history.emit(completion().id)">Watches</button>
+        } @else {
+          <button type="button" (click)="edit.emit(completion().id)">Edit</button>
+        }
         <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
       </div>
     }

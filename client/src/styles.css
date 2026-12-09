@@ -15,6 +15,13 @@
   --danger: #b3263e;
   --focus: #4f72e3;
 
+  --r0: #8c0f6e;
+  --r1: #c0199d;
+  --r2: #8e44d6;
+  --r3: #3f6fe0;
+  --r4: #14aaaa;
+  --r5: #28be82;
+
   --radius: 10px;
   --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
@@ -36,6 +43,13 @@
   --blue: #8fa8ff;
   --danger: #ff8fa3;
   --focus: #8fa8ff;
+
+  --r0: #b02a8a;
+  --r1: #e040b0;
+  --r2: #a066ee;
+  --r3: #5b8cff;
+  --r4: #2fd0c8;
+  --r5: #4be39a;
 }
 
 *,
@@ -212,6 +226,11 @@ a.button:hover {
 .type-tabs button.active:hover:not(:disabled) {
   color: var(--primary);
   border-bottom-color: var(--primary);
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

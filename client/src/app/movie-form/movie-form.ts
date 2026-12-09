@@ -18,7 +18,7 @@ export class MovieForm {
   cancelled = output<void>();
 
   form = this.fb.nonNullable.group({
-    rating: [3, [Validators.required, Validators.min(1), Validators.max(5)]],
+    rating: [3, [Validators.required, Validators.min(0.5), Validators.max(5)]],
     hasDate: [true],
     finishedOn: [new Date().toLocaleDateString('en-CA')],
     rewatch: [false],

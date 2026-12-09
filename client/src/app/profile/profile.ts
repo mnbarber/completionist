@@ -5,6 +5,8 @@ import { ProfileData } from '../models/profile-data';
 import { MEDIA_TABS, MediaType, Status, statusLabel, statusesFor } from '../models/completion';
 import { MovieCard } from '../movie-card/movie-card';
 import { ProfileEdit } from '../profile-edit/profile-edit';
+import { EpisodeApi } from '../episode-api';
+import { EpisodeGrids } from '../models/episode';
 
 @Component({
   selector: 'app-profile',
@@ -14,6 +16,8 @@ import { ProfileEdit } from '../profile-edit/profile-edit';
 })
 export class Profile {
   private api = inject(PeopleApi);
+  private episodeApi = inject(EpisodeApi);
+  protected readonly grids = signal<EpisodeGrids>({});
 
   username = input.required<string>();
 
@@ -58,13 +62,14 @@ export class Profile {
   );
 
   constructor() {
-    effect((onCleanup) => {
+        effect((onCleanup) => {
       const name = this.username();
       this.loading.set(true);
       this.notFound.set(false);
       this.editing.set(false);
       this.activeType.set('movie');
       this.chosenStatus.set(null);
+      this.grids.set({});
 
       const sub = this.api.profile(name).subscribe({
         next: (data) => {
@@ -78,7 +83,15 @@ export class Profile {
         },
       });
 
-      onCleanup(() => sub.unsubscribe());
+      const gridSub = this.episodeApi.grids(name).subscribe({
+        next: (grids) => this.grids.set(grids),
+        error: () => this.grids.set({}),
+      });
+
+      onCleanup(() => {
+        sub.unsubscribe();
+        gridSub.unsubscribe();
+      });
     });
   }
 

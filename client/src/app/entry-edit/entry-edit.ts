@@ -20,7 +20,7 @@ export class EntryEdit implements OnInit {
   protected readonly seenBefore = computed(() => seenBeforeLabel(this.entry().mediaType));
 
   form = this.fb.nonNullable.group({
-    rating: [3, [Validators.min(1), Validators.max(5)]],
+    rating: [0, [Validators.min(0), Validators.max(5)]],
     hasDate: [false],
     finishedOn: [new Date().toLocaleDateString('en-CA')],
     rewatch: [false],
@@ -30,7 +30,7 @@ export class EntryEdit implements OnInit {
   ngOnInit() {
     const e = this.entry();
     this.form.setValue({
-      rating: e.rating ?? 3,
+      rating: e.rating ?? 0,
       hasDate: Boolean(e.finishedOn),
       finishedOn: e.finishedOn ?? new Date().toLocaleDateString('en-CA'),
       rewatch: e.rewatch ?? false,
@@ -58,7 +58,7 @@ export class EntryEdit implements OnInit {
     }
 
     this.saved.emit({
-      rating: v.rating,
+      rating: v.rating > 0 ? v.rating : undefined,
       finishedOn: v.hasDate ? v.finishedOn : null, // null removes the date
       rewatch: v.rewatch,
       notes: v.notes,

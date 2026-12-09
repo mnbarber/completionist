@@ -42,6 +42,17 @@
       }
     </div>
 
+      @if (logs().length > 0) {
+    <app-episode-grid
+      [cells]="gridCells()"
+      [structure]="s.seasons"
+      orientation="columns"
+      [selectable]="true"
+      [legend]="true"
+      (seasonClicked)="selectSeason($event)"
+    />
+  }
+
     <div class="toolbar">
       <button type="button" (click)="bulk('season', true)" [disabled]="busy()">
         Mark season watched

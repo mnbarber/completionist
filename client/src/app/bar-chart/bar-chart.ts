@@ -3,6 +3,7 @@ import { Component, computed, input } from '@angular/core';
 export interface Bar {
   label: string;
   value: number;
+  color?: string;
 }
 
 @Component({

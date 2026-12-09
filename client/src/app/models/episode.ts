@@ -30,3 +30,12 @@ export interface EpisodeLog {
   rating?: number;
   watchedAt?: string;
 }
+
+// One logged episode: season, episode, and a rating if you gave one
+export interface GridCell {
+  s: number;
+  e: number;
+  r?: number | null;
+}
+
+export type EpisodeGrids = Record<string, GridCell[]>;

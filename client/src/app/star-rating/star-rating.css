@@ -2,19 +2,55 @@
   display: flex;
 }
 .star {
-  padding: 0 0.1rem;
-  font-size: 1.3rem;
+  position: relative;
+  display: inline-block;
+  padding: 0 0.05rem;
+  font-size: 1.5rem;
   line-height: 1;
+  color: color-mix(in srgb, var(--text-muted) 40%, transparent);
+}
+.star[data-fill='full'] {
+  color: var(--primary);
+}
+/* A half star: the left half is filled and the right half is dim */
+.star[data-fill='half'] {
+  background: linear-gradient(
+    90deg,
+    var(--primary) 50%,
+    color-mix(in srgb, var(--text-muted) 40%, transparent) 50%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Two invisible buttons sit on top of each star, one per half */
+.zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 0;
   background: none;
   border: none;
-  color: var(--text-muted);
-  opacity: 0.4;
+  border-radius: 0;
+  cursor: pointer;
 }
-.star.on {
-  color: var(--primary);
-  opacity: 1;
+.zone.left {
+  left: 0;
 }
-button.star:hover:not(:disabled) {
-  background: none;
-  opacity: 1;
+.zone.right {
+  right: 0;
+}
+.zone:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.zone:disabled {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .star {
+    font-size: 1.9rem;
+  }
 }
