@@ -7,15 +7,17 @@ import {
   MediaType,
   detailLink,
   statusLabel,
+  watchNoun
 } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 import { BrowseApi } from '../browse-api';
 import { CompletionApi } from '../completion-api';
 import { MovieForm } from '../movie-form/movie-form';
+import { LogAgain } from '../log-again/log-again';
 
 @Component({
   selector: 'app-browse',
-  imports: [MovieForm, RouterLink],
+  imports: [MovieForm, RouterLink, LogAgain],
   templateUrl: './browse.html',
   styleUrl: './browse.css',
 })
@@ -34,6 +36,13 @@ export class Browse {
   protected readonly items = signal<SearchResult[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+
+  protected readonly noun = watchNoun;
+  protected readonly relog = signal<Completion | null>(null);
+
+  protected beginRelog(item: SearchResult) {
+    this.relog.set(this.library.entryFor(item.mediaType, item.externalId) ?? null);
+  }
 
   protected readonly lists = computed(() => BROWSE_LISTS[this.activeType()]);
 

@@ -50,8 +50,8 @@ export class DataImport {
   private cancelRequested = false;
 
   protected readonly hasWant = computed(() => this.items().some((i) => i.status === 'want'));
-    protected readonly hasReviews = computed(() =>
-    this.items().some((i) => i.watches?.some((w) => w.notes))
+  protected readonly hasReviews = computed(() =>
+    this.items().some((i) => i.watches?.some((w) => w.review))
   );
 
   // What will actually be imported, after the checkboxes are applied
@@ -61,7 +61,7 @@ export class DataImport {
       .map((i) =>
         this.includeReviews()
           ? i
-          : { ...i, watches: i.watches?.map((w) => ({ ...w, notes: undefined })) }
+          : { ...i, watches: i.watches?.map((w) => ({ ...w, review: undefined })) }
       )
   );
 

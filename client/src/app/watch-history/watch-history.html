@@ -1,12 +1,12 @@
 <section class="panel">
   <header class="top">
-    <h3>Watches of {{ entry().title }}</h3>
+    <h3>{{ title() }} of {{ entry().title }}</h3>
     <button type="button" class="ghost" (click)="closed.emit()">Close</button>
   </header>
 
   @if (adding()) {
     <app-watch-form
-      heading="Log another watch"
+      [heading]="'Log another ' + noun()"
       submitLabel="Log it"
       [mediaType]="entry().mediaType"
       [initial]="newWatchDefaults()"
@@ -14,7 +14,7 @@
       (cancelled)="adding.set(false)"
     />
   } @else {
-    <button type="button" (click)="beginAdd()">Log another watch</button>
+    <button type="button" (click)="beginAdd()">Log another {{ noun() }}</button>
   }
 
   <ul class="list">
@@ -22,7 +22,7 @@
       <li>
         @if (editingId() === w.id) {
           <app-watch-form
-            heading="Edit this watch"
+            [heading]="'Edit this ' + noun()"
             submitLabel="Save"
             [mediaType]="entry().mediaType"
             [initial]="w"
@@ -36,9 +36,12 @@
               <span class="tag">↻ {{ rewatchTag(entry().mediaType) }}</span>
             }
             <app-star-rating [value]="w.rating" [viewOnly]="true" />
+                        @if (w.spoiler) {
+              <span class="tag">Spoilers</span>
+            }
           </div>
-          @if (w.notes) {
-            <p class="note">{{ w.notes }}</p>
+          @if (w.review) {
+            <p class="note">{{ w.review }}</p>
           }
           <div class="actions">
             <button type="button" (click)="beginEdit(w.id)">Edit</button>
@@ -46,7 +49,7 @@
               type="button"
               class="danger"
               [disabled]="watches().length <= 1"
-              [title]="watches().length <= 1 ? 'Delete the entry to remove its only watch' : ''"
+              [title]="watches().length <= 1 ? 'Delete the entry to remove its only ' + noun() : ''"
               (click)="remove(w.id)"
             >
               Delete

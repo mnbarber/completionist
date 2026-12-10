@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CompletionApi } from '../completion-api';
-import { Completion, rewatchTag } from '../models/completion';
+import { Completion, capitalize, rewatchTag, watchNoun } from '../models/completion';
 import { WatchInput, sortWatches } from '../models/watch';
 import { StarRating } from '../star-rating/star-rating';
 import { WatchForm } from '../watch-form/watch-form';
@@ -21,6 +21,8 @@ export class WatchHistory {
   protected readonly adding = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly rewatchTag = rewatchTag;
+  protected readonly noun = computed(() => watchNoun(this.entry().mediaType));
+  protected readonly title = computed(() => `${capitalize(this.noun())}s`);
 
   protected readonly watches = computed(() =>
     sortWatches(this.library.watches().filter((w) => w.completionId === this.entry().id))
@@ -54,6 +56,6 @@ export class WatchHistory {
   }
 
   protected remove(id: string) {
-    if (window.confirm('Delete this watch?')) this.library.deleteWatch(id);
+    if (window.confirm(`Delete this ${this.noun()}?`)) this.library.deleteWatch(id);
   }
 }

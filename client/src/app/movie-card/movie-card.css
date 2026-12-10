@@ -66,3 +66,9 @@ app-star-rating {
 .grid {
   margin: 0.6rem 0;
 }
+.notes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}

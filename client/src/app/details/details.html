@@ -49,7 +49,11 @@
         </dl>
       }
 
-      @if (logging()) {
+            @if (relogging()) {
+        @if (entry(); as e) {
+          <app-log-again [entry]="e" (closed)="relogging.set(false)" />
+        }
+      } @else if (logging()) {
         @if (asResult(); as item) {
           <app-movie-form
             [item]="item"
@@ -60,6 +64,11 @@
       } @else if (status(); as s) {
         <div class="actions">
           <p class="chip">✓ {{ label(d.mediaType, s) }}</p>
+          @if (s === 'done') {
+            <button type="button" (click)="relogging.set(true)">
+              Log another {{ noun(d.mediaType) }}
+            </button>
+          }
           @if (d.mediaType === 'tv') {
             @if (entry(); as e) {
               <a class="button" [routerLink]="['/shows', e.id]">Episodes</a>
@@ -105,4 +114,5 @@
       }
     </ul>
   }
+  <app-reviews [mediaType]="d.mediaType" [urlId]="id()" [externalId]="d.externalId" />
 }

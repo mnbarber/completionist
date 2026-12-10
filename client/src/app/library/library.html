@@ -12,7 +12,9 @@
   }
 </div>
 
-@if (finishingItem(); as item) {
+@if (rewatching(); as entry) {
+  <app-log-again [entry]="entry" (closed)="rewatching.set(null)" />
+} @else if (finishingItem(); as item) {
   <app-movie-form
     [item]="item"
     (added)="finishCompletion($event)"
@@ -36,8 +38,6 @@
 @for (c of visible(); track c.id) {
   @if (historyId() === c.id) {
     <app-watch-history [entry]="c" (closed)="historyId.set(null)" />
-  } @else if (editingId() === c.id) {
-    <app-entry-edit [entry]="c" (saved)="saveEdit(c.id, $event)" (cancelled)="editingId.set(null)" />
   } @else {
     <app-movie-card
       [completion]="c"
@@ -46,7 +46,6 @@
       (started)="start($event)"
       (finished)="beginFinish($event)"
       (rated)="rate(c.id, $event)"
-      (edit)="beginEdit($event)"
       (history)="historyId.set($event)"
     />
   }

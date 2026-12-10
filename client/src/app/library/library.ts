@@ -7,11 +7,11 @@ import {
   Status,
   statusLabel,
   statusesFor,
+  watchNoun,
 } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 import { CompletionApi } from '../completion-api';
 import { Toast } from '../toast';
-import { EntryEdit } from '../entry-edit/entry-edit';
 import { MovieCard } from '../movie-card/movie-card';
 import { MovieForm } from '../movie-form/movie-form';
 import { MovieSearch } from '../movie-search/movie-search';
@@ -19,10 +19,11 @@ import { EpisodeApi } from '../episode-api';
 import { PeopleApi } from '../people-api';
 import { EpisodeGrids } from '../models/episode';
 import { WatchHistory } from '../watch-history/watch-history';
+import { LogAgain } from '../log-again/log-again';
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch, EntryEdit, WatchHistory],
+  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain],
   templateUrl: './library.html',
 })
 export class Library {
@@ -34,8 +35,8 @@ export class Library {
   private readonly chosen = signal<Status | null>(null);
   protected readonly selected = signal<SearchResult | null>(null);
   protected readonly finishing = signal<Completion | null>(null);
-  protected readonly editingId = signal<string | null>(null);
   protected readonly historyId = signal<string | null>(null);
+  protected readonly rewatching = signal<Completion | null>(null);
 
   protected readonly label = computed(
     () => MEDIA_TABS.find((t) => t.type === this.mediaType())?.label ?? ''
@@ -63,11 +64,13 @@ export class Library {
     this.mine().filter((c) => c.status === this.activeStatus())
   );
 
-  protected readonly hint = computed(() =>
-    this.activeStatus() === 'done'
-      ? 'Search for something you finished, then rate it.'
-      : `Search and click a result to add it to "${statusLabel(this.mediaType(), this.activeStatus())}".`
-  );
+  protected readonly hint = computed(() => {
+    const type = this.mediaType();
+    if (this.activeStatus() === 'done') {
+      return `Search for something you finished, then rate it. Finished it before? Pick it again to log another ${watchNoun(type)}.`;
+    }
+    return `Search and click a result to add it to "${statusLabel(type, this.activeStatus())}".`;
+  });
 
   protected readonly finishingItem = computed<SearchResult | null>(() => {
     const c = this.finishing();
@@ -86,13 +89,26 @@ export class Library {
     this.chosen.set(status);
     this.selected.set(null);
     this.finishing.set(null);
-    this.editingId.set(null);
     this.historyId.set(null);
   }
 
-  protected pick(result: SearchResult) {
+    protected pick(result: SearchResult) {
     // Includes things that are still saving, so a quick double click can't add twice
     const existing = this.api.statusOf(result.mediaType, result.externalId);
+    const status = this.activeStatus();
+
+    if (existing === 'done') {
+      const entry = this.api.entryFor(result.mediaType, result.externalId);
+      if (entry && status === 'done') {
+        this.rewatching.set(entry); // finished it before: log another time through
+      } else {
+        this.toast.show(
+          `"${result.title}" is already completed. Pick it on the Completed tab to log another ${watchNoun(result.mediaType)}.`
+        );
+      }
+      return;
+    }
+
     if (existing) {
       this.toast.show(
         `"${result.title}" is already in "${statusLabel(result.mediaType, existing)}".`
@@ -100,7 +116,6 @@ export class Library {
       return;
     }
 
-    const status = this.activeStatus();
     if (status === 'done') {
       this.selected.set(result); // opens the rating form
       return;
@@ -129,7 +144,7 @@ export class Library {
 
   protected beginFinish(id: string) {
     this.selected.set(null);
-    this.editingId.set(null);
+    this.rewatching.set(null);
     this.finishing.set(this.api.completions().find((c) => c.id === id) ?? null);
   }
 
@@ -141,7 +156,8 @@ export class Library {
       rating: data.rating,
       finishedOn: data.finishedOn,
       rewatch: data.rewatch,
-      notes: data.notes,
+      review: data.review,
+      spoiler: data.spoiler,
     });
     this.finishing.set(null);
   }
@@ -171,17 +187,6 @@ export class Library {
 
   protected rate(id: string, rating: number) {
     this.api.update(id, { rating });
-  }
-
-  protected beginEdit(id: string) {
-    this.selected.set(null);
-    this.finishing.set(null);
-    this.editingId.set(id);
-  }
-
-  protected saveEdit(id: string, changes: EntryChanges) {
-    this.api.update(id, changes, 'Changes saved.');
-    this.editingId.set(null);
   }
 
   protected removeCompletion(id: string) {

@@ -1,0 +1,52 @@
+.review {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.review.mine {
+  border-color: var(--primary);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.who {
+  color: var(--text);
+  text-decoration: none;
+}
+.who:hover strong {
+  text-decoration: underline;
+}
+.handle,
+.date {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.tag {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--primary-hover);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.text {
+  margin: 0;
+  max-width: 65ch;
+  white-space: pre-line;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+button.on {
+  color: var(--primary);
+  border-color: var(--primary);
+}

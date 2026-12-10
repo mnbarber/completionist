@@ -17,7 +17,6 @@ const watchSchema = new mongoose.Schema(
     },
     finishedOn: { type: String },
     rewatch: { type: Boolean, default: false },
-    notes: { type: String, default: '', maxlength: 2000 },
   },
   { timestamps: true }
 );
@@ -30,7 +29,6 @@ watchSchema.set('toJSON', {
     rating: ret.rating,
     finishedOn: ret.finishedOn,
     rewatch: ret.rewatch,
-    notes: ret.notes,
     createdAt: ret.createdAt,
   }),
 });

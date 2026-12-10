@@ -83,7 +83,7 @@
           [checked]="includeReviews()"
           (change)="includeReviews.set(reviews.checked)"
         />
-        Save my written reviews as notes (notes show on your public profile)
+        Import my written reviews (they appear on each title's page)
       </label>
     }
 
@@ -139,7 +139,10 @@
         </details>
       }
     } @else {
-            <p class="muted">Each diary entry becomes its own watch, so rewatches keep their own dates and ratings.</p>
+    <p class="muted">
+      Each diary entry becomes its own log, and written reviews are matched to the log they were
+      posted with.
+    </p>
     }
 
     <div class="actions">

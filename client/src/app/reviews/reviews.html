@@ -1,0 +1,63 @@
+<section class="reviews">
+  <header class="head">
+    <h3>Reviews</h3>
+    <div class="tabs">
+      @for (s of sorts; track s.id) {
+        <button type="button" [class.active]="sort() === s.id" (click)="sort.set(s.id)">
+          {{ s.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (data(); as d) {
+    @if (d.canReview) {
+      @if (adding()) {
+        @if (entry(); as e) {
+          <app-log-again [entry]="e" (closed)="adding.set(false)" />
+        }
+      } @else if (editingWatch(); as w) {
+        <app-watch-form
+          [heading]="editHeading()"
+          submitLabel="Save"
+          [mediaType]="mediaType()"
+          [initial]="w"
+          (saved)="saveEdit($event)"
+          (cancelled)="editingWatchId.set(null)"
+        />
+      } @else {
+        <button type="button" (click)="writeReview()">Write a review</button>
+      }
+    } @else {
+      <p class="muted">Finish it to write a review.</p>
+    }
+
+    <div class="list">
+      @for (r of d.mine; track r.id) {
+        <app-review-card
+          [review]="r"
+          [mediaType]="mediaType()"
+          (edit)="editReview(r.watchId)"
+          (remove)="removeReview(r)"
+        />
+      }
+      @for (r of d.reviews; track r.id) {
+        <app-review-card [review]="r" [mediaType]="mediaType()" (liked)="toggleLike(r)" />
+      }
+    </div>
+
+    @if (!loading() && d.reviews.length === 0 && d.mine.length === 0) {
+      <p class="muted">
+        {{
+          sort() === 'following'
+            ? 'None of the people you follow have reviewed this yet.'
+            : 'No reviews yet. Be the first.'
+        }}
+      </p>
+    }
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <p class="muted">Loading reviews...</p>
+  }
+</section>

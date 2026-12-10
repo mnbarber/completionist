@@ -35,15 +35,19 @@
         } @else {
           Finished, no date
         }
-        @if ((completion().watchCount ?? 0) > 1) {
-          <span class="rewatch">↻ Watched {{ completion().watchCount }} times</span>
+                @if ((completion().watchCount ?? 0) > 1) {
+          <span class="rewatch">
+            ↻ {{ timesLabel(completion().mediaType, completion().watchCount ?? 0) }}
+          </span>
         } @else if (completion().rewatch) {
           <span class="rewatch">↻ {{ rewatchTag(completion().mediaType) }}</span>
         }
       </p>
     }
-    @if (completion().notes) {
-      <p class="notes">{{ completion().notes }}</p>
+    @if (completion().spoiler) {
+      <p class="notes muted">Has a review with spoilers</p>
+    } @else if (completion().review) {
+      <p class="notes">{{ completion().review }}</p>
     }
     @if (editable()) {
       <div class="actions">
@@ -62,9 +66,9 @@
           }
         }
                 @if (completion().status === 'done') {
-          <button type="button" (click)="history.emit(completion().id)">Watches</button>
-        } @else {
-          <button type="button" (click)="edit.emit(completion().id)">Edit</button>
+                    <button type="button" (click)="history.emit(completion().id)">
+            {{ historyLabel(completion().mediaType) }}
+          </button>
         }
         <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
       </div>

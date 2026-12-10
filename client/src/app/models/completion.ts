@@ -74,6 +74,26 @@ export function seenBeforeLabel(type: MediaType): string {
   return `I've ${PAST[type]} this before`;
 }
 
+const NOUN: Record<MediaType, { one: string; many: string }> = {
+  movie: { one: 'watch', many: 'watches' },
+  tv: { one: 'watch', many: 'watches' },
+  book: { one: 'read', many: 'reads' },
+  game: { one: 'play', many: 'plays' },
+};
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// "watch", "read", "play"
+export const watchNoun = (type: MediaType) => NOUN[type].one;
+
+// "Watches", "Reads", "Plays", for the history button
+export const historyLabel = (type: MediaType) => capitalize(NOUN[type].many);
+
+// "Watched 3 times", "Read 2 times", "Played 4 times"
+export function timesLabel(type: MediaType, count: number): string {
+  return `${capitalize(PAST[type])} ${count} times`;
+}
+
 export function rewatchTag(type: MediaType): string {
   return { movie: 'Rewatch', tv: 'Rewatch', book: 'Reread', game: 'Replay' }[type];
 }
@@ -99,7 +119,8 @@ export interface EntryChanges {
   rating?: number;
   finishedOn?: string | null;
   rewatch?: boolean;
-  notes?: string;
+  review?: string;
+  spoiler?: boolean;
 }
 
 export interface Completion {
@@ -113,7 +134,8 @@ export interface Completion {
   finishedOn?: string;
   rewatch?: boolean;
   watchCount?: number;
-  notes?: string;
+  review?: string;
+  spoiler?: boolean;
   externalId?: string;
   posterUrl?: string;
 }

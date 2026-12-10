@@ -4,11 +4,10 @@ import { tmdbGet } from '../lib/tmdb.js';
 import { toYear, tmdbImage } from '../lib/media.js';
 import { cached } from '../lib/cache.js';
 import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
+import { ID_FORMAT, OPEN_LIBRARY_ID, toExternalId } from '../lib/ids.js';
 
 const router = Router();
 router.use(requireAuth);
-
-const OPEN_LIBRARY_ID = /^OL\d+W$/;
 
 async function getJson(url) {
   const response = await fetch(url);
@@ -176,14 +175,6 @@ const providers = {
   },
 };
 
-// The id goes into an upstream URL, so each type only accepts its own id format
-const ID_FORMAT = {
-  movie: /^\d+$/,
-  tv: /^\d+$/,
-  book: /^(OL\d+W|[A-Za-z0-9_-]{6,20})$/,
-  game: /^\d+$/,
-};
-
 // GET /api/details/movie/603
 router.get('/:type/:id', async (req, res) => {
   const { type, id } = req.params;
@@ -196,8 +187,7 @@ router.get('/:type/:id', async (req, res) => {
     const details = await cached(`details:${type}:${id}`, () => providers[type](id));
     res.json({
       mediaType: type,
-      // Books are saved in your library as "/works/OL123W", so match that form
-      externalId: type === 'book' && OPEN_LIBRARY_ID.test(id) ? `/works/${id}` : id,
+      externalId: toExternalId(type, id),
       ...details,
     });
   } catch (err) {

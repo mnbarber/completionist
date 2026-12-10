@@ -7,19 +7,22 @@ export interface Watch {
   rating?: number;
   finishedOn?: string;
   rewatch: boolean;
-  notes: string;
+  review: string;
+  spoiler: boolean;
+  likeCount: number;
   createdAt: string;
 }
 
-// What you can set when logging or editing a watch (null clears a rating or date)
+// What you can set when logging or editing (null clears a rating or date, empty removes a review)
 export interface WatchInput {
   rating?: number | null;
   finishedOn?: string | null;
   rewatch?: boolean;
-  notes?: string;
+  review?: string | null;
+  spoiler?: boolean;
 }
 
-// Newest first: dated watches by date, then undated ones by when they were logged
+// Newest first: dated logs by date, then undated ones by when they were logged
 export function sortWatches(watches: Watch[]): Watch[] {
   return [...watches].sort((a, b) => {
     if (a.finishedOn && b.finishedOn && a.finishedOn !== b.finishedOn) {

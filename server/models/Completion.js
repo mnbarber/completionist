@@ -39,9 +39,13 @@ const completionSchema = new mongoose.Schema(
             type: Number, 
             default: 0 
         },
-        notes: {
-            type: String,
-            default: ''
+        review: {  
+            type: String, 
+            default: '' 
+        },
+        spoiler: { 
+            type: Boolean, 
+            default: false 
         },
         creator: {
             type: String
@@ -72,6 +76,7 @@ completionSchema.set('toJSON', {
         delete ret.__v;
         delete ret.userId;
         delete ret.importId;
+        if (ret.spoiler) ret.review = '';
         return ret;
     }
 });

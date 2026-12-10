@@ -7,6 +7,7 @@ import { bookByIsbn, bookByTitle } from '../lib/googleBooks.js';
 import { isValidRating } from '../lib/rating.js';
 import Watch from '../models/Watch.js';
 import { addWatches } from '../lib/watches.js';
+import Review from '../models/Review.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -23,7 +24,8 @@ function cleanWatch(raw) {
         ? raw.finishedOn
         : undefined,
     rewatch: raw?.rewatch === true,
-    notes: typeof raw?.notes === 'string' ? raw.notes.trim().slice(0, 2000) : '',
+    review: typeof raw?.review === 'string' ? raw.review.trim().slice(0, 5000) : '',
+    spoiler: false,
   };
 }
 
@@ -156,6 +158,8 @@ router.delete('/:importId', async (req, res) => {
 
   const filter = { userId: req.uid, importId: req.params.importId };
   const entries = await Completion.find(filter).select('_id');
+    const ids = entries.map((e) => String(e._id));
+  await Review.deleteMany({ userId: req.uid, completionId: { $in: ids } });
   await Watch.deleteMany({
     userId: req.uid,
     completionId: { $in: entries.map((e) => String(e._id)) },

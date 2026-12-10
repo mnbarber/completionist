@@ -15,7 +15,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 export class WatchForm implements OnInit {
   private fb = inject(FormBuilder);
 
-  heading = input('Log a watch');
+  heading = input('Log it');
   submitLabel = input('Save');
   mediaType = input.required<MediaType>();
   initial = input<WatchInput>({});
@@ -29,7 +29,8 @@ export class WatchForm implements OnInit {
     hasDate: [false],
     finishedOn: [today()],
     rewatch: [false],
-    notes: ['', Validators.maxLength(2000)],
+    review: ['', Validators.maxLength(5000)],
+    spoiler: [false],
   });
 
   ngOnInit() {
@@ -39,7 +40,8 @@ export class WatchForm implements OnInit {
       hasDate: Boolean(i.finishedOn),
       finishedOn: i.finishedOn ?? today(),
       rewatch: i.rewatch ?? false,
-      notes: i.notes ?? '',
+      review: i.review ?? '',
+      spoiler: i.spoiler ?? false,
     });
   }
 
@@ -59,7 +61,8 @@ export class WatchForm implements OnInit {
       rating: v.rating > 0 ? v.rating : null,
       finishedOn: v.hasDate ? v.finishedOn : null,
       rewatch: v.rewatch,
-      notes: v.notes,
+      review: v.review, // empty removes an existing review
+      spoiler: v.spoiler,
     });
   }
 }

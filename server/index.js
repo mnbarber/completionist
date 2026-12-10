@@ -16,6 +16,8 @@ import gridsRouter from './routes/grids.js';
 import importRouter from './routes/import.js';
 import Watch from './models/Watch.js';
 import watchesRouter from './routes/watches.js';
+import reviewsRouter from './routes/reviews.js';
+import { migrateReviews } from './lib/migrateReviews.js';
 
 const app = express();
 
@@ -34,6 +36,7 @@ app.use('/api/goals', goalsRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/grids', gridsRouter);
 app.use('/api/import', importRouter);
+app.use('/api/reviews', reviewsRouter);
 
 const PORT = process.env.PORT || 3000;
 
@@ -71,6 +74,8 @@ mongoose
       }
     }
     if (created > 0) console.log(`Created a first watch for ${created} finished entries`);
+
+    await migrateReviews();
 
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })

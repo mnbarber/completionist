@@ -1,7 +1,9 @@
 <h2>Browse</h2>
 <p class="muted">See what's popular, then add it to your lists.</p>
 
-@if (selected(); as item) {
+@if (relog(); as entry) {
+  <app-log-again [entry]="entry" (closed)="relog.set(null)" />
+} @else if (selected(); as item) {
   <app-movie-form
     [item]="item"
     (added)="addCompleted($event)"
@@ -64,8 +66,15 @@
             }
           </p>
 
-          @if (statusOf(item); as status) {
-            <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
+                    @if (statusOf(item); as status) {
+            <div class="actions">
+              <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
+              @if (status === 'done') {
+                <button type="button" (click)="beginRelog(item)">
+                  Log another {{ noun(item.mediaType) }}
+                </button>
+              }
+            </div>
           } @else {
             <div class="actions">
               <button type="button" (click)="addTo(item, 'want')">

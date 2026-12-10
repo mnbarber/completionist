@@ -30,7 +30,17 @@
     {{ seenBefore() }}
   </label>
 
-  <label>Notes <textarea formControlName="notes"></textarea></label>
+  <label>
+    Review (optional)
+    <textarea formControlName="review" rows="4"></textarea>
+  </label>
+
+  @if (form.controls.review.value.trim()) {
+    <label class="check">
+      <input type="checkbox" formControlName="spoiler" />
+      This review contains spoilers
+    </label>
+  }
 
   <div class="actions">
     <button type="submit" [disabled]="form.invalid || dateMissing()">Log it</button>

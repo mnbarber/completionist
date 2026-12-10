@@ -1,16 +1,18 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Completion, MEDIA_TABS, MediaType, statusLabel } from '../models/completion';
+import { Completion, MEDIA_TABS, MediaType, statusLabel, watchNoun } from '../models/completion';
 import { MediaDetails } from '../models/details';
 import { SearchResult } from '../models/search-result';
 import { CompletionApi } from '../completion-api';
 import { DetailsApi } from '../details-api';
 import { MovieForm } from '../movie-form/movie-form';
+import { LogAgain } from '../log-again/log-again';
+import { Reviews } from '../reviews/reviews';
 
 @Component({
   selector: 'app-details',
-  imports: [RouterLink, MovieForm],
+  imports: [RouterLink, MovieForm, LogAgain, Reviews],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })
@@ -27,6 +29,8 @@ export class Details {
   protected readonly error = signal('');
   protected readonly logging = signal(false);
   protected readonly label = statusLabel;
+  protected readonly noun = watchNoun;
+  protected readonly relogging = signal(false);
 
   protected readonly status = computed(() => {
     const d = this.details();
@@ -60,6 +64,7 @@ export class Details {
       this.details.set(null);
       this.error.set('');
       this.logging.set(false);
+      this.relogging.set(false);
 
       if (!MEDIA_TABS.some((t) => t.type === type)) {
         this.error.set('Unknown media type.');

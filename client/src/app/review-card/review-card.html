@@ -1,0 +1,52 @@
+<article class="review" [class.mine]="review().isMine">
+  <header class="meta">
+    <a class="who" [routerLink]="['/u', review().author.username]">
+      <strong>{{ review().author.displayName || review().author.username }}</strong>
+      @if (review().author.displayName) {
+        <span class="handle">&#64;{{ review().author.username }}</span>
+      }
+    </a>
+    @if (review().rating) {
+      <app-star-rating [value]="review().rating" [viewOnly]="true" />
+    }
+    <span class="date">
+      @if (review().watchedOn) {
+        Watched {{ review().watchedOn | date: 'mediumDate' }}
+      } @else {
+        {{ review().createdAt | date: 'mediumDate' }}
+      }
+    </span>
+    @if (review().rewatch) {
+      <span class="tag">↻ {{ rewatchTag(mediaType()) }}</span>
+    }
+    @if (review().spoiler) {
+      <span class="tag">Spoilers</span>
+    }
+  </header>
+
+  @if (hidden()) {
+    <p class="muted">This review contains spoilers.</p>
+    <button type="button" (click)="revealed.set(true)">Show review</button>
+  } @else {
+    <p class="text">{{ review().text }}</p>
+  }
+
+  <footer class="actions">
+    @if (review().isMine) {
+      <span class="muted">
+        {{ review().likeCount }} {{ review().likeCount === 1 ? 'like' : 'likes' }}
+      </span>
+      <button type="button" (click)="edit.emit()">Edit</button>
+      <button type="button" class="danger" (click)="remove.emit()">Delete</button>
+    } @else {
+      <button
+        type="button"
+        [class.on]="review().likedByMe"
+        [attr.aria-pressed]="review().likedByMe"
+        (click)="liked.emit()"
+      >
+        {{ review().likedByMe ? '♥ Liked' : '♡ Like' }} · {{ review().likeCount }}
+      </button>
+    }
+  </footer>
+</article>

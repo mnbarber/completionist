@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Completion, detailLink, rewatchTag } from '../models/completion';
+import { Completion, detailLink, historyLabel, rewatchTag, timesLabel } from '../models/completion';
 import { StarRating } from '../star-rating/star-rating';
 import { EpisodeGrid } from '../episode-grid/episode-grid';
 import { GridCell } from '../models/episode';
@@ -21,7 +21,6 @@ export class MovieCard {
   started = output<string>();
   finished = output<string>();
   rated = output<number>();
-  edit = output<string>();
   history = output<string>();
 
   protected onRated(rating: number | null) {
@@ -29,4 +28,6 @@ export class MovieCard {
   }
   protected readonly detailLink = detailLink;
   protected readonly rewatchTag = rewatchTag;
+  protected readonly historyLabel = historyLabel;
+  protected readonly timesLabel = timesLabel;
 }

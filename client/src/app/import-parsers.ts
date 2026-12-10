@@ -5,7 +5,7 @@ export interface ImportWatch {
   rating?: number;
   finishedOn?: string;
   rewatch?: boolean;
-  notes?: string;
+  review?: string;
 }
 
 export interface ImportItem {
@@ -106,37 +106,48 @@ function toStars(value: string | undefined): number | undefined {
   return Math.min(5, Math.max(0.5, Math.round(n * 2) / 2));
 }
 
+interface DiaryWatch extends ImportWatch {
+  loggedOn?: string;
+}
+
 interface FilmDraft {
   title: string;
   year: number | null;
   rating?: number;
-  watches: ImportWatch[];
+  watches: DiaryWatch[];
 }
 
 function buildWatches(film: FilmDraft): ImportWatch[] {
-  // No diary entries: a single watch with the film's rating and no date
+  // No diary entries: a single log with the film's rating and no date
   if (film.watches.length === 0) return [{ rating: film.rating }];
 
-  // Oldest first, with undated watches counted as the oldest
+  // Oldest first
   const ordered = [...film.watches].sort((a, b) =>
-    (a.finishedOn ?? '').localeCompare(b.finishedOn ?? '')
+    (a.finishedOn ?? a.loggedOn ?? '').localeCompare(b.finishedOn ?? b.loggedOn ?? '')
   );
 
-  // Every watch after the first is a rewatch by definition
+  // Every log after the first is a repeat by definition
   ordered.forEach((w, i) => {
     if (i > 0) w.rewatch = true;
   });
 
-  // Letterboxd keeps one current rating per film, so give it to the latest watch if that has none
+  // Letterboxd keeps one current rating per film, so give it to the latest log if that has none
   const latest = ordered[ordered.length - 1];
   if (film.rating && !latest.rating) latest.rating = film.rating;
-  return ordered;
+
+  return ordered.map((w) => ({
+    rating: w.rating,
+    finishedOn: w.finishedOn,
+    rewatch: w.rewatch,
+    review: w.review,
+  }));
 }
 
 export function parseLetterboxd(files: SourceFile[]): ParseResult {
   const tables = new Map(files.map((f) => [baseName(f.name), parseCsv(f.text)]));
   const messages: string[] = [];
   const films = new Map<string, FilmDraft>();
+  const isYes = (value: string | undefined) => /^(yes|true|1)$/i.test(value?.trim() ?? '');
 
   const draftFor = (row: Record<string, string>): FilmDraft | null => {
     const title = row['Name']?.trim();
@@ -159,15 +170,38 @@ export function parseLetterboxd(files: SourceFile[]): ParseResult {
     if (draft && stars) draft.rating = stars;
   }
 
-  // Each diary row is one watch. "Watched Date" is when you saw it; "Date" is only when you logged it
+  // Each diary row is one log. "Watched Date" is when you saw it; "Date" is when you logged it.
   for (const row of tables.get('diary.csv') ?? []) {
     const draft = draftFor(row);
     if (!draft) continue;
     draft.watches.push({
       rating: toStars(row['Rating']),
       finishedOn: row['Watched Date']?.trim() || undefined,
-      rewatch: /^(yes|true|1)$/i.test(row['Rewatch']?.trim() ?? ''),
+      rewatch: isYes(row['Rewatch']),
+      loggedOn: row['Date']?.trim() || undefined,
     });
+  }
+
+  // Each review belongs to one log: match it by film and the date it was logged.
+  // A review with no matching diary entry becomes a log of its own.
+  for (const row of tables.get('reviews.csv') ?? []) {
+    const draft = draftFor(row);
+    const text = row['Review']?.trim();
+    if (!draft || !text) continue;
+
+    const loggedOn = row['Date']?.trim() || undefined;
+    const match = draft.watches.find((w) => !w.review && loggedOn && w.loggedOn === loggedOn);
+
+    if (match) {
+      match.review = text.slice(0, 5000);
+    } else {
+      draft.watches.push({
+        rating: toStars(row['Rating']),
+        rewatch: isYes(row['Rewatch']),
+        review: text.slice(0, 5000),
+        loggedOn,
+      });
+    }
   }
 
   const items: ImportItem[] = [...films.values()].map((film) => ({
@@ -188,7 +222,7 @@ export function parseLetterboxd(files: SourceFile[]): ParseResult {
 
   if (items.length === 0) {
     messages.push(
-      "Couldn't find any films. Choose the ZIP from Letterboxd, or files like watched.csv, ratings.csv, diary.csv and watchlist.csv."
+      "Couldn't find any films. Choose the ZIP from Letterboxd, or files like watched.csv, ratings.csv, diary.csv, reviews.csv and watchlist.csv."
     );
   } else {
     if (!tables.has('diary.csv')) messages.push('No diary.csv found, so entries will have no watched dates.');
@@ -222,7 +256,7 @@ function cleanReview(value: string | undefined): string | undefined {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .trim()
-    .slice(0, 2000);
+    .slice(0, 5000);
   return text || undefined;
 }
 
@@ -265,7 +299,7 @@ export function parseGoodreads(files: SourceFile[]): ParseResult {
               rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : undefined,
               finishedOn: toIsoDate(row['Date Read']),
               rewatch: (Number(row['Read Count']) || 0) > 1,
-              notes: cleanReview(row['My Review']),
+              review: cleanReview(row['My Review']),
             },
           ]
         : undefined,

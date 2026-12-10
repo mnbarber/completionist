@@ -86,9 +86,9 @@ export class CompletionApi {
         next: ({ entry }) => {
           this.replaceEntry(entry);
           this.loadWatches();
-          this.toast.show('Watch logged.');
+          this.toast.show('Saved.');
         },
-        error: (err) => this.fail(err, 'Could not log that watch. Please try again.'),
+        error: (err) => this.fail(err, 'Could not log that. Please try again.'),
       });
   }
 
@@ -99,9 +99,9 @@ export class CompletionApi {
         next: ({ entry }) => {
           this.replaceEntry(entry);
           this.loadWatches();
-          this.toast.show('Watch updated.');
+          this.toast.show('Saved.');
         },
-        error: (err) => this.fail(err, 'Could not save that watch. Please try again.'),
+        error: (err) => this.fail(err, 'Could not save that. Please try again.'),
       });
   }
 

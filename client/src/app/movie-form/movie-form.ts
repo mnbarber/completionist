@@ -22,7 +22,8 @@ export class MovieForm {
     hasDate: [true],
     finishedOn: [new Date().toLocaleDateString('en-CA')],
     rewatch: [false],
-    notes: [''],
+    review: ['', Validators.maxLength(5000)],
+    spoiler: [false],
   });
 
   protected seenBefore() {
@@ -43,7 +44,7 @@ export class MovieForm {
     if (this.form.invalid || this.dateMissing()) return;
 
     const r = this.item();
-    const { rating, hasDate, finishedOn, rewatch, notes } = this.form.getRawValue();
+    const { rating, hasDate, finishedOn, rewatch, review, spoiler } = this.form.getRawValue();
 
     this.added.emit({
       mediaType: r.mediaType,
@@ -56,7 +57,8 @@ export class MovieForm {
       rating,
       finishedOn: hasDate ? finishedOn : undefined,
       rewatch,
-      notes,
+      review: review.trim() || undefined,
+      spoiler: review.trim() ? spoiler : undefined,
     });
   }
 }
