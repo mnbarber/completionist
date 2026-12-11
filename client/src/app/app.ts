@@ -8,6 +8,7 @@ import { UsernameSetup } from './username-setup/username-setup';
 import { Theme } from './theme';
 import { MEDIA_TABS } from './models/completion';
 import { Toasts } from './toasts/toasts';
+import { PlexSync } from './plex-sync';
 
 @Component({
   selector: 'app-root',
@@ -20,6 +21,7 @@ export class App {
   protected readonly people = inject(PeopleApi);
   protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
+  protected readonly plexSync = inject(PlexSync);
   protected readonly mediaTabs = MEDIA_TABS;
 
   constructor() {
@@ -27,9 +29,11 @@ export class App {
       if (this.auth.user()) {
         this.api.load();
         this.people.loadProfile();
+        void this.plexSync.init();
       } else {
         this.api.clear();
         this.people.clearProfile();
+        this.plexSync.reset();
       }
     });
   }

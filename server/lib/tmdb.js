@@ -7,7 +7,11 @@ export async function tmdbGet(path) {
       accept: 'application/json',
     },
   });
-  if (!response.ok) throw new Error(`TMDB returned ${response.status}`);
+  if (!response.ok) {
+    const err = new Error(`TMDB returned ${response.status}`);
+    err.status = response.status;
+    throw err;
+  }
   return response.json();
 }
 

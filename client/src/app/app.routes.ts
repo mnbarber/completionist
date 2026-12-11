@@ -10,6 +10,7 @@ import { Details } from './details/details';
 import { FollowList } from './follow-list/follow-list';
 import { Stats } from './stats/stats';
 import { DataImport } from './data-import/data-import';
+import { PlexPage } from './plex-page/plex-page';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -28,5 +29,6 @@ export const routes: Routes = [
   { path: 'browse', component: Browse },
   { path: 'stats', component: Stats },
   { path: 'import', component: DataImport },
+  { path: 'plex', component: PlexPage },
   { path: '**', redirectTo: '' },
 ];

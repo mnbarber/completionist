@@ -1,0 +1,132 @@
+<h2>Plex</h2>
+<p class="muted">
+  Sign in with Plex and the movies and episodes you watch come across on their own. We only read
+  your own plays.
+</p>
+
+@if (plex.status(); as s) {
+  @if (!s.connected) {
+    <div class="panel">
+      <h3>Connect your Plex account</h3>
+      @if (signInUrl(); as url) {
+        <p>Approve the sign-in on Plex, then come back here. This page will notice.</p>
+        <a class="button" [href]="url" target="_blank" rel="noopener">Open Plex to approve</a>
+        <p class="muted">Waiting for you to approve it...</p>
+      } @else {
+        <button type="button" (click)="connect()">Connect Plex</button>
+      }
+    </div>
+  } @else if (!s.serverId || choosing()) {
+    <div class="panel">
+      <h3>Choose your server</h3>
+      @if (servers(); as list) {
+        @if (list.length === 0) {
+          <p class="muted">No servers are shared with this Plex account.</p>
+        }
+        @for (server of list; track server.id) {
+          <label class="radio">
+            <input
+              type="radio"
+              name="server"
+              [checked]="picked() === server.id"
+              (change)="picked.set(server.id)"
+            />
+            {{ server.name }}
+            <span class="muted">{{ server.owned ? '(yours)' : '(shared with you)' }}</span>
+          </label>
+        }
+        <div class="actions">
+          <button type="button" [disabled]="!picked()" (click)="saveServer()">Use this server</button>
+          @if (choosing()) {
+            <button type="button" class="ghost" (click)="choosing.set(false)">Cancel</button>
+          }
+        </div>
+      } @else {
+        <p class="muted">Loading your servers...</p>
+      }
+    </div>
+  } @else {
+    <div class="panel">
+      <h3>Connected to {{ s.serverName }}</h3>
+      <p class="muted">
+        @if (s.lastSyncAt) {
+          Last synced {{ s.lastSyncAt | date: 'medium' }}.
+        } @else {
+          Not synced yet.
+        }
+      </p>
+
+      @if (!s.hasHistory) {
+        <label class="since">
+          Only import plays since (optional)
+          <input type="date" #since />
+        </label>
+        <button type="button" [disabled]="plex.running()" (click)="sync(since.value)">
+          Sync now
+        </button>
+      } @else {
+        <button type="button" [disabled]="plex.running()" (click)="sync('')">Sync now</button>
+      }
+
+      @if (plex.running()) {
+        <p class="muted">Reading your Plex history... {{ plex.readSoFar() }} plays so far.</p>
+      }
+
+      @if (plex.lastResult(); as r) {
+        <ul class="results">
+          <li><strong>{{ r.movies }}</strong> movies logged</li>
+          <li>
+            <strong>{{ r.episodes }}</strong> episodes checked off
+            @if (r.newShows > 0) {
+              , including {{ r.newShows }} new {{ r.newShows === 1 ? 'show' : 'shows' }}
+            }
+          </li>
+          <li><strong>{{ r.skipped }}</strong> already handled</li>
+          @if (r.earlierUnmatched > 0) {
+            <li>
+              <strong>{{ r.earlierUnmatched }}</strong> couldn't be matched on an earlier sync.
+              <button type="button" (click)="retry()">Retry them</button>
+            </li>
+          }
+          @if (r.failed > 0) {
+            <li><strong>{{ r.failed }}</strong> failed. Sync again to retry them.</li>
+          }
+        </ul>
+
+        @if (r.unmatched.length > 0) {
+          <details>
+            <summary>{{ r.unmatched.length }} couldn't be matched</summary>
+            <button type="button" (click)="retry()">Retry these</button>
+            <ul class="titles">
+              @for (t of r.unmatched; track $index) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+          </details>
+        }
+      }
+
+      <label class="check">
+        <input
+          type="checkbox"
+          #auto
+          [checked]="s.autoSync"
+          (change)="plex.setAutoSync(auto.checked)"
+        />
+        Sync automatically when I open Completionist
+      </label>
+
+      <div class="actions">
+        <button type="button" (click)="retry()">Retry plays that couldn't be matched</button>
+        <button type="button" class="ghost" (click)="changeServer()">Change server</button>
+        <button type="button" class="danger" (click)="disconnect()">Disconnect</button>
+      </div>
+      <p class="muted fine">
+        Disconnecting deletes our copy of your sign-in. To also remove Completionist's access on
+        Plex's side, remove it from the authorized devices in your Plex account settings.
+      </p>
+    </div>
+  }
+} @else {
+  <p class="muted">Loading...</p>
+}
