@@ -12,41 +12,33 @@
   }
 </div>
 
-@if (rewatching(); as entry) {
-  <app-log-again [entry]="entry" (closed)="rewatching.set(null)" />
-} @else if (finishingItem(); as item) {
-  <app-movie-form
-    [item]="item"
-    (added)="finishCompletion($event)"
-    (cancelled)="finishing.set(null)"
-  />
-} @else if (selected(); as item) {
-  <app-movie-form
-    [item]="item"
-    (added)="addCompletion($event)"
-    (cancelled)="selected.set(null)"
-  />
-} @else {
-  <p class="muted">{{ hint() }}</p>
-  <app-movie-search [mediaType]="mediaType()" (picked)="pick($event)" />
-}
+<p class="muted">{{ hint() }}</p>
+<app-movie-search [mediaType]="mediaType()" (picked)="pick($event)" />
 
 @if (visible().length === 0) {
   <p class="muted">Nothing here yet.</p>
 }
 
 @for (c of visible(); track c.id) {
-  @if (historyId() === c.id) {
-    <app-watch-history [entry]="c" (closed)="historyId.set(null)" />
-  } @else {
-    <app-movie-card
-      [completion]="c"
-      [episodeCells]="grids()[c.id]"
-      (remove)="removeCompletion($event)"
-      (started)="start($event)"
-      (finished)="beginFinish($event)"
-      (rated)="rate(c.id, $event)"
-      (history)="historyId.set($event)"
-    />
-  }
+  <app-movie-card
+    [completion]="c"
+    [episodeCells]="grids()[c.id]"
+    (remove)="removeCompletion($event)"
+    (started)="start($event)"
+    (finished)="beginFinish($event)"
+    (rated)="rate(c.id, $event)"
+    (history)="historyId.set($event)"
+  />
 }
+
+<app-modal [open]="modalOpen()" [label]="modalLabel()" (closed)="closeModal()">
+  @if (rewatching(); as entry) {
+    <app-log-again [entry]="entry" (closed)="closeModal()" />
+  } @else if (finishingItem(); as item) {
+    <app-movie-form [item]="item" (added)="finishCompletion($event)" (cancelled)="closeModal()" />
+  } @else if (selected(); as item) {
+    <app-movie-form [item]="item" (added)="addCompletion($event)" (cancelled)="closeModal()" />
+  } @else if (historyEntry(); as entry) {
+    <app-watch-history [entry]="entry" (closed)="closeModal()" />
+  }
+</app-modal>

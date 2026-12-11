@@ -1,11 +1,14 @@
 .toasts {
   position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  z-index: 50;
+  inset: auto auto 1rem 50%;
   display: grid;
   gap: 0.5rem;
   width: min(28rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: none;
   transform: translateX(-50%);
 }
 .toast {

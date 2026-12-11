@@ -7,8 +7,53 @@ import { mapMovie, mapTv, toYear } from './media.js';
 import { addWatches } from './watches.js';
 import { cached } from './cache.js';
 import { fetchHistory, fetchMetadata } from './plex.js';
+import PlayPrompt from '../models/PlayPrompt.js';
 
 const PAGE = 25;
+
+export const PROMPT_WINDOW = 14 * 24 * 60 * 60 * 1000;
+
+async function queuePrompt(uid, h, result) {
+  const playedAt = new Date(h.viewedAt * 1000);
+  if (Date.now() - playedAt.getTime() > PROMPT_WINDOW) return;
+
+  const { entry } = result;
+  if (result.kind === 'movie') {
+    await PlayPrompt.updateOne(
+      { userId: uid, watchId: result.watchId },
+      {
+        $setOnInsert: {
+          kind: 'movie',
+          completionId: entry.id,
+          title: entry.title,
+          posterUrl: entry.posterUrl,
+          playedAt,
+        },
+      },
+      { upsert: true }
+    );
+    return;
+  }
+
+  await PlayPrompt.updateOne(
+    {
+      userId: uid,
+      kind: 'episode',
+      completionId: entry.id,
+      seasonNumber: result.season,
+      episodeNumber: result.episode,
+    },
+    {
+      $setOnInsert: {
+        title: entry.title,
+        subtitle: result.subtitle,
+        posterUrl: entry.posterUrl,
+        playedAt,
+      },
+    },
+    { upsert: true }
+  );
+}
 
 // The calendar date in your own time zone, so an evening watch isn't filed under tomorrow
 const localDate = (seconds, timeZone) =>
@@ -93,22 +138,21 @@ async function logMovie(uid, tmdbId, date) {
   const wasWant = !created && entry.status === 'want';
 
   try {
-    if (created) {
-      await addWatches(entry, [{ finishedOn: date, rewatch: false }]);
-      return 'added';
-    }
-    if (wasWant) {
-      entry.status = 'done';
-      await entry.save();
-      await addWatches(entry, [{ finishedOn: date, rewatch: false }]);
-      return 'added';
+    if (created || wasWant) {
+      if (wasWant) {
+        entry.status = 'done';
+        await entry.save();
+      }
+      const [watch] = await addWatches(entry, [{ finishedOn: date, rewatch: false }]);
+      return { outcome: 'added', entry, watchId: watch.id };
     }
 
     // Already finished: add a repeat, unless you already logged this same day
     const dates = (await Watch.find({ completionId: entry.id })).map((w) => w.finishedOn);
-    if (dates.includes(date)) return 'skipped';
-    await addWatches(entry, [{ finishedOn: date, rewatch: true }]);
-    return 'added';
+    if (dates.includes(date)) return { outcome: 'skipped' };
+
+    const [watch] = await addWatches(entry, [{ finishedOn: date, rewatch: true }]);
+    return { outcome: 'added', entry, watchId: watch.id };
   } catch (err) {
     // Undo a half-finished change
     if (created) await Completion.deleteOne({ _id: entry._id });
@@ -136,7 +180,25 @@ async function logEpisode(uid, tmdbShowId, season, episode, viewedAt) {
     { $setOnInsert: { watchedAt: new Date(viewedAt * 1000) } },
     { upsert: true }
   );
-  return { outcome: result.upsertedCount > 0 ? 'added' : 'skipped', newShow: created };
+  if (result.upsertedCount === 0) return { outcome: 'skipped', newShow: created };
+
+  // The episode's name makes the card friendlier, but it's fine to go without it
+  let name = '';
+  try {
+    const data = await seasonOf(tmdbShowId, season);
+    name = data?.episodes?.find((e) => e.episode_number === episode)?.name ?? '';
+  } catch {
+    // optional
+  }
+
+  return {
+    outcome: 'added',
+    newShow: created,
+    entry,
+    season,
+    episode,
+    subtitle: `S${season}E${episode}${name ? ` · ${name}` : ''}`,
+  };
 }
 
 // History rows don't always carry a ratingKey for the show, but they point at it
@@ -218,7 +280,8 @@ async function processPlay(uid, conn, plex, h) {
     if (!tmdbId) return { outcome: 'unmatched', reason: 'no TMDB match' };
 
     const watched = localDate(h.viewedAt, conn.timeZone);
-    return { kind: 'movie', outcome: await logMovie(uid, tmdbId, watched) };
+    const moved = await logMovie(uid, tmdbId, watched);
+    return { kind: 'movie', ...moved };
   }
 
   if (h.type === 'episode') {
@@ -275,6 +338,13 @@ export async function syncBatch({ uid, conn, plex, offset, since }) {
         if (result.kind === 'movie') out.movies++;
         else out.episodes++;
         if (result.newShow) out.newShows++;
+
+        // Ask about it the next time you open Completionist
+        try {
+          await queuePrompt(uid, h, result);
+        } catch (err) {
+          console.error('Could not queue a card:', err.message);
+        }
       } else if (result.outcome === 'unmatched') {
         out.unmatched.push(`${label} (${result.reason})`);
       } else {

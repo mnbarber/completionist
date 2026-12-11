@@ -1,0 +1,5 @@
+<dialog #dlg [attr.aria-label]="label()" (close)="closed.emit()" (click)="onClick($event)">
+  <div class="body">
+    <ng-content />
+  </div>
+</dialog>

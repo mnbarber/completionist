@@ -1,0 +1,13 @@
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MEDIA_TABS } from '../models/completion';
+
+@Component({
+  selector: 'app-my-stuff',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  templateUrl: './my-stuff.html',
+  styleUrl: './my-stuff.css',
+})
+export class MyStuff {
+  protected readonly tabs = MEDIA_TABS;
+}

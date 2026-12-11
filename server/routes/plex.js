@@ -4,8 +4,15 @@ import PlexConnection from '../models/PlexConnection.js';
 import { requireAuth } from '../middleware/auth.js';
 import { decrypt, encrypt } from '../lib/crypto.js';
 import { authUrl, checkPin, createPin, listServers, openServer } from '../lib/plex.js';
-import { syncBatch } from '../lib/plexSync.js';
 import PlexPlay from '../models/PlexPlay.js';
+import mongoose from 'mongoose';
+import Completion from '../models/Completion.js';
+import EpisodeLog from '../models/EpisodeLog.js';
+import Watch from '../models/Watch.js';
+import PlayPrompt from '../models/PlayPrompt.js';
+import { isValidRating } from '../lib/rating.js';
+import { applyReview, refreshSummary } from '../lib/watches.js';
+import { PROMPT_WINDOW, syncBatch } from '../lib/plexSync.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -161,6 +168,160 @@ router.patch('/', async (req, res) => {
 router.delete('/', async (req, res) => {
   await PlexConnection.deleteOne({ userId: req.uid });
   res.status(204).end();
+});
+
+const describePrompt = (p) => ({
+  id: p.id,
+  kind: p.kind,
+  completionId: p.completionId,
+  title: p.title,
+  subtitle: p.subtitle,
+  posterUrl: p.posterUrl,
+  playedAt: p.playedAt,
+});
+
+// GET /api/plex/queue: the cards waiting for you, oldest first
+router.get('/queue', async (req, res) => {
+  const filter = { userId: req.uid, status: 'pending' };
+  const [items, count] = await Promise.all([
+    PlayPrompt.find(filter).sort({ playedAt: 1 }).limit(100),
+    PlayPrompt.countDocuments(filter),
+  ]);
+  res.json({ items: items.map(describePrompt), count });
+});
+
+// POST /api/plex/queue/backfill: queue the last two weeks of plays you haven't rated yet
+router.post('/queue/backfill', async (req, res) => {
+  const since = new Date(Date.now() - PROMPT_WINDOW);
+  const sinceDay = since.toISOString().slice(0, 10);
+
+  const [watches, logs] = await Promise.all([
+    Watch.find({
+      userId: req.uid,
+      mediaType: 'movie',
+      rating: { $exists: false },
+      finishedOn: { $gte: sinceDay },
+    }).limit(200),
+    EpisodeLog.find({
+      userId: req.uid,
+      rating: { $exists: false },
+      watchedAt: { $gte: since },
+    }).limit(300),
+  ]);
+
+  const ids = [...new Set([...watches.map((w) => w.completionId), ...logs.map((l) => l.completionId)])];
+  const entries = await Completion.find({ _id: { $in: ids }, userId: req.uid });
+  const byId = new Map(entries.map((e) => [e.id, e]));
+
+  let queued = 0;
+  for (const w of watches) {
+    const entry = byId.get(w.completionId);
+    if (!entry) continue;
+    const result = await PlayPrompt.updateOne(
+      { userId: req.uid, watchId: w.id },
+      {
+        $setOnInsert: {
+          kind: 'movie',
+          completionId: entry.id,
+          title: entry.title,
+          posterUrl: entry.posterUrl,
+          playedAt: new Date(`${w.finishedOn}T12:00:00Z`),
+        },
+      },
+      { upsert: true }
+    );
+    queued += result.upsertedCount;
+  }
+
+  for (const l of logs) {
+    const entry = byId.get(l.completionId);
+    if (!entry) continue;
+    const result = await PlayPrompt.updateOne(
+      {
+        userId: req.uid,
+        kind: 'episode',
+        completionId: entry.id,
+        seasonNumber: l.seasonNumber,
+        episodeNumber: l.episodeNumber,
+      },
+      {
+        $setOnInsert: {
+          title: entry.title,
+          subtitle: `S${l.seasonNumber}E${l.episodeNumber}`,
+          posterUrl: entry.posterUrl,
+          playedAt: l.watchedAt,
+        },
+      },
+      { upsert: true }
+    );
+    queued += result.upsertedCount;
+  }
+
+  res.json({ queued });
+});
+
+// POST /api/plex/queue/skip-show with { completionId }: skip every waiting episode of one show
+router.post('/queue/skip-show', async (req, res) => {
+  const result = await PlayPrompt.updateMany(
+    { userId: req.uid, kind: 'episode', completionId: String(req.body.completionId), status: 'pending' },
+    { $set: { status: 'skipped' } }
+  );
+  res.json({ skipped: result.modifiedCount });
+});
+
+// POST /api/plex/queue/:id/rate with { rating, review, spoiler }
+router.post('/queue/:id/rate', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  const prompt = await PlayPrompt.findOne({ _id: req.params.id, userId: req.uid, status: 'pending' });
+  if (!prompt) return res.status(404).json({ error: 'Not found' });
+
+  const { rating, review, spoiler } = req.body;
+  if (!isValidRating(rating)) {
+    return res.status(400).json({ error: 'Pick a rating from 0.5 to 5.' });
+  }
+  if (review !== undefined && review !== null && (typeof review !== 'string' || review.length > 5000)) {
+    return res.status(400).json({ error: 'Reviews can be up to 5000 characters.' });
+  }
+
+  if (prompt.kind === 'movie') {
+    const watch = await Watch.findOne({ _id: prompt.watchId, userId: req.uid });
+    if (watch) {
+      watch.rating = rating;
+      await watch.save();
+
+      const entry = await Completion.findOne({ _id: watch.completionId, userId: req.uid });
+      if (entry) {
+        // An undefined review leaves things as they are; text adds or changes it
+        await applyReview(watch, entry, { review, spoiler });
+        await refreshSummary(entry);
+      }
+    }
+  } else {
+    await EpisodeLog.updateOne(
+      {
+        userId: req.uid,
+        completionId: prompt.completionId,
+        seasonNumber: prompt.seasonNumber,
+        episodeNumber: prompt.episodeNumber,
+      },
+      { $set: { rating } }
+    );
+  }
+
+  prompt.status = 'done';
+  await prompt.save();
+  res.json({ ok: true });
+});
+
+// POST /api/plex/queue/:id/skip
+router.post('/queue/:id/skip', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  const result = await PlayPrompt.updateOne(
+    { _id: req.params.id, userId: req.uid, status: 'pending' },
+    { $set: { status: 'skipped' } }
+  );
+  if (result.matchedCount === 0) return res.status(404).json({ error: 'Not found' });
+  res.json({ ok: true });
 });
 
 export default router;

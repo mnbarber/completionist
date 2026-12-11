@@ -5,6 +5,7 @@ import { environment } from '../environments/environment';
 import { CompletionApi } from './completion-api';
 import { PlexServer, PlexStatus, SyncBatch, SyncResult } from './models/plex';
 import { Toast } from './toast';
+import { PlayPrompt } from './models/plex';
 
 const AUTO_SYNC_EVERY = 30 * 60 * 1000;
 const MAX_BATCHES = 400;
@@ -20,6 +21,9 @@ export class PlexSync {
   readonly running = signal(false);
   readonly readSoFar = signal(0);
   readonly lastResult = signal<SyncResult | null>(null);
+  readonly queue = signal<PlayPrompt[]>([]);
+  readonly queueCount = signal(0);
+  readonly modalOpen = signal(false);
 
   async refresh() {
     try {
@@ -30,17 +34,22 @@ export class PlexSync {
   }
 
   // Called after login: load the status, and sync quietly if it has been a while
+  // Called after login: load the status, sync quietly if it has been a while, then show any cards
   async init() {
     await this.refresh();
     const s = this.status();
-    if (!s?.connected || !s.serverId || !s.autoSync) return;
+    if (!s?.connected || !s.serverId) return;
 
     const last = s.lastSyncAt ? new Date(s.lastSyncAt).getTime() : 0;
-    if (Date.now() - last < AUTO_SYNC_EVERY) return;
+    let count = 0;
+    if (s.autoSync && Date.now() - last >= AUTO_SYNC_EVERY) {
+      const result = await this.run();
+      count = (result?.movies ?? 0) + (result?.episodes ?? 0);
+    }
 
-    const result = await this.run();
-    const count = (result?.movies ?? 0) + (result?.episodes ?? 0);
-    if (count > 0) {
+    // Anything from this sync, or from an earlier one you haven't answered yet
+    await this.openQueueIfAny();
+    if (!this.modalOpen() && count > 0) {
       this.toast.show(`Synced ${count} ${count === 1 ? 'play' : 'plays'} from Plex.`);
     }
   }
@@ -48,6 +57,9 @@ export class PlexSync {
   reset() {
     this.status.set(null);
     this.lastResult.set(null);
+    this.queue.set([]);
+    this.queueCount.set(0);
+    this.modalOpen.set(false);
   }
 
   startSignIn() {
@@ -80,6 +92,86 @@ export class PlexSync {
     await firstValueFrom(this.http.post(`${this.base}/retry-unmatched`, {}));
     this.lastResult.set(null);
     await this.refresh();
+  }
+
+  async loadQueue() {
+    try {
+      const r = await firstValueFrom(
+        this.http.get<{ items: PlayPrompt[]; count: number }>(`${this.base}/queue`)
+      );
+      this.queue.set(r.items);
+      this.queueCount.set(r.count);
+    } catch {
+      // The deck is a nice extra, so a failure here stays quiet
+    }
+  }
+
+  async openQueueIfAny() {
+    await this.loadQueue();
+    if (this.queue().length > 0) this.modalOpen.set(true);
+  }
+
+  // The Plex page's sync button: sync, then show whatever is waiting
+  async syncAndReview(startFrom?: number) {
+    const result = await this.run(startFrom);
+    await this.openQueueIfAny();
+    return result;
+  }
+
+  async backfillQueue() {
+    try {
+      await firstValueFrom(this.http.post(`${this.base}/queue/backfill`, {}));
+      await this.openQueueIfAny();
+      if (!this.modalOpen()) this.toast.show('Nothing recent is waiting to be rated.');
+    } catch {
+      this.toast.show('Could not look for recent plays.', 'error');
+    }
+  }
+
+  private dropFromQueue(ids: string[]) {
+    this.queue.update((list) => list.filter((p) => !ids.includes(p.id)));
+    this.queueCount.update((n) => Math.max(0, n - ids.length));
+  }
+
+  private failed(err: unknown, fallback: string) {
+    const e = err as { error?: { error?: string } };
+    this.toast.show(e.error?.error ?? fallback, 'error');
+    return false;
+  }
+
+  async ratePrompt(p: PlayPrompt, input: { rating: number; review?: string; spoiler?: boolean }) {
+    try {
+      await firstValueFrom(this.http.post(`${this.base}/queue/${p.id}/rate`, input));
+      this.dropFromQueue([p.id]);
+      return true;
+    } catch (err) {
+      return this.failed(err, 'Could not save that rating.');
+    }
+  }
+
+  async skipPrompt(p: PlayPrompt) {
+    try {
+      await firstValueFrom(this.http.post(`${this.base}/queue/${p.id}/skip`, {}));
+      this.dropFromQueue([p.id]);
+      return true;
+    } catch (err) {
+      return this.failed(err, 'Could not skip that one.');
+    }
+  }
+
+  async skipShow(p: PlayPrompt) {
+    try {
+      await firstValueFrom(
+        this.http.post(`${this.base}/queue/skip-show`, { completionId: p.completionId })
+      );
+      const ids = this.queue()
+        .filter((q) => q.kind === 'episode' && q.completionId === p.completionId)
+        .map((q) => q.id);
+      this.dropFromQueue(ids);
+      return true;
+    } catch (err) {
+      return this.failed(err, 'Could not skip that show.');
+    }
   }
 
   async disconnect() {

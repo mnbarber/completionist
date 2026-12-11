@@ -20,10 +20,11 @@ import { PeopleApi } from '../people-api';
 import { EpisodeGrids } from '../models/episode';
 import { WatchHistory } from '../watch-history/watch-history';
 import { LogAgain } from '../log-again/log-again';
+import { ModalDialog } from '../modal-dialog/modal-dialog';
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain],
+  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog],
   templateUrl: './library.html',
 })
 export class Library {
@@ -84,6 +85,29 @@ export class Library {
       creator: c.creator ?? null,
     };
   });
+
+  // The entry whose watch history is open, if any
+  protected readonly historyEntry = computed(
+    () => this.api.completions().find((c) => c.id === this.historyId()) ?? null
+  );
+
+  // One popup serves all four flows, so it's open whenever any of them is active
+  protected readonly modalOpen = computed(
+    () => !!(this.rewatching() || this.finishing() || this.selected() || this.historyEntry())
+  );
+
+  protected readonly modalLabel = computed(() => {
+    if (this.historyEntry()) return 'Watch history';
+    if (this.finishing()) return 'Mark as finished';
+    return 'Log it';
+  });
+
+  protected closeModal() {
+    this.rewatching.set(null);
+    this.finishing.set(null);
+    this.selected.set(null);
+    this.historyId.set(null);
+  }
 
   protected switchStatus(status: Status) {
     this.chosen.set(status);

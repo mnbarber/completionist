@@ -6,13 +6,13 @@ import { Auth } from './auth';
 import { Login } from './login/login';
 import { UsernameSetup } from './username-setup/username-setup';
 import { Theme } from './theme';
-import { MEDIA_TABS } from './models/completion';
 import { Toasts } from './toasts/toasts';
 import { PlexSync } from './plex-sync';
+import { NewPlays } from './new-plays/new-plays';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -22,7 +22,6 @@ export class App {
   protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
   protected readonly plexSync = inject(PlexSync);
-  protected readonly mediaTabs = MEDIA_TABS;
 
   constructor() {
     effect(() => {

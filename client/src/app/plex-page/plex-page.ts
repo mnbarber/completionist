@@ -85,7 +85,11 @@ export class PlexPage implements OnInit, OnDestroy {
   protected sync(sinceDate: string) {
     // A date from the date box, as the start of that day, in seconds
     const startFrom = sinceDate ? Math.floor(new Date(`${sinceDate}T00:00:00`).getTime() / 1000) : undefined;
-    void this.plex.run(startFrom);
+    void this.plex.syncAndReview(startFrom);
+  }
+
+  protected reviewRecent() {
+    void this.plex.backfillQueue();
   }
 
   protected async retry() {

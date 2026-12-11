@@ -1,0 +1,81 @@
+<dialog #dlg class="modal" aria-label="Rate what you watched" (close)="onClosed()" (keydown)="onKey($event)">
+  @if (current(); as card) {
+    <header class="top">
+      <span class="muted">{{ position() }} of {{ startCount() }}</span>
+      <button type="button" class="ghost" (click)="close()">Later</button>
+    </header>
+
+    <div class="deck">
+      @if (next()) {
+        <div class="behind"></div>
+      }
+
+      <article
+        class="card"
+        [class.nudge]="nudge()"
+        [style.transform]="'translateX(' + dragX() + 'px) rotate(' + dragX() / 25 + 'deg)'"
+        [style.transition]="dragging() || instant() ? 'none' : 'transform 0.18s ease-out'"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp()"
+        (pointercancel)="onPointerUp()"
+      >
+        <span class="stamp save" [style.opacity]="saveHint()">SAVE</span>
+        <span class="stamp skip" [style.opacity]="skipHint()">SKIP</span>
+
+        @if (card.posterUrl) {
+          <img [src]="card.posterUrl" [alt]="card.title + ' poster'" draggable="false" />
+        } @else {
+          <div class="no-poster"></div>
+        }
+
+        <h3>{{ card.title }}</h3>
+        @if (card.subtitle) {
+          <p class="sub">{{ card.subtitle }}</p>
+        }
+        <p class="muted when">Watched {{ card.playedAt | date: 'MMM d' }}</p>
+
+        <app-star-rating
+          [value]="rating() || undefined"
+          [clearable]="false"
+          label="Your rating"
+          (rated)="setRating($event)"
+        />
+
+        @if (card.kind === 'movie') {
+          @if (showReview()) {
+            <textarea
+              #area
+              rows="3"
+              placeholder="Write a review (optional)"
+              [value]="review()"
+              (input)="review.set(area.value)"
+            ></textarea>
+            @if (review().trim()) {
+              <label class="check">
+                <input type="checkbox" #spoil [checked]="spoiler()" (change)="spoiler.set(spoil.checked)" />
+                Contains spoilers
+              </label>
+            }
+          } @else {
+            <button type="button" class="ghost" (click)="showReview.set(true)">Add a review</button>
+          }
+        } @else {
+          <button type="button" class="ghost" (click)="skipShow(card)">Skip the rest of this show</button>
+        }
+      </article>
+    </div>
+
+    <footer class="controls">
+      <button type="button" class="round skip" [disabled]="busy()" (click)="skip()">✕ Skip</button>
+      <button type="button" class="round save" [disabled]="busy()" (click)="save()">✓ Save</button>
+    </footer>
+    <p class="muted hint">Swipe right to save, left to skip. The arrow keys work too.</p>
+  } @else {
+    <div class="finished">
+      <h3>All caught up</h3>
+      <p class="muted">Rated {{ stats().rated }}, skipped {{ stats().skipped }}.</p>
+      <button type="button" (click)="close()">Done</button>
+    </div>
+  }
+</dialog>

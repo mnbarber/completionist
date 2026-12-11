@@ -125,6 +125,12 @@
         Disconnecting deletes our copy of your sign-in. To also remove Completionist's access on
         Plex's side, remove it from the authorized devices in your Plex account settings.
       </p>
+        <button type="button" (click)="reviewRecent()">
+          Rate recent plays
+          @if (plex.queueCount() > 0) {
+            ({{ plex.queueCount() }})
+          }
+        </button>
     </div>
   }
 } @else {

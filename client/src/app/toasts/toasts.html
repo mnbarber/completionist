@@ -1,4 +1,4 @@
-<div class="toasts" aria-live="polite">
+<div #host class="toasts" popover="manual" aria-live="polite">
   @for (m of toast.messages(); track m.id) {
     <div class="toast" [class.error]="m.kind === 'error'">
       <span>{{ m.message }}</span>

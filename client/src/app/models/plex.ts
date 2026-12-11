@@ -23,6 +23,16 @@ export interface SyncResult {
   earlierUnmatched: number;
 }
 
+export interface PlayPrompt {
+  id: string;
+  kind: 'movie' | 'episode';
+  completionId: string;
+  title: string;
+  subtitle?: string;
+  posterUrl?: string;
+  playedAt: string;
+}
+
 export interface SyncBatch extends SyncResult {
   done: boolean;
   nextOffset: number;

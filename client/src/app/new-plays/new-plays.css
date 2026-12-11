@@ -1,0 +1,149 @@
+.modal {
+  width: min(24rem, calc(100% - 1.5rem));
+  padding: 1rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.modal::backdrop {
+  background: rgb(10 8 28 / 0.72);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.deck {
+  position: relative;
+}
+.behind {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transform: translateY(10px) scale(0.94);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.card:active {
+  cursor: grabbing;
+}
+.card img,
+.no-poster {
+  width: 8.5rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.no-poster {
+  background: var(--lavender);
+}
+.card h3 {
+  margin: 0.4rem 0 0;
+}
+.sub {
+  margin: 0;
+  font-weight: 600;
+}
+.when {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+.card textarea {
+  width: 100%;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+}
+
+/* "SAVE" and "SKIP" fade in as you drag */
+.stamp {
+  position: absolute;
+  top: 1rem;
+  padding: 0.15rem 0.6rem;
+  border: 3px solid;
+  border-radius: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp.save {
+  left: 1rem;
+  color: var(--r5);
+  transform: rotate(-12deg);
+}
+.stamp.skip {
+  right: 1rem;
+  color: var(--r1);
+  transform: rotate(12deg);
+}
+
+.card.nudge {
+  animation: shake 0.45s;
+}
+@keyframes shake {
+  20% { translate: -8px 0; }
+  40% { translate: 8px 0; }
+  60% { translate: -6px 0; }
+  80% { translate: 6px 0; }
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.round {
+  min-width: 7rem;
+  border-radius: 999px;
+}
+.round.save {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.finished {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 0;
+}
+.finished h3,
+.finished p {
+  margin: 0;
+}
