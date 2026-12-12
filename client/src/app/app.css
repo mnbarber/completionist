@@ -12,7 +12,9 @@
 }
 .brand {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: 'Silkscreen', var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
 }
 .brand a {
   display: inline-flex;
