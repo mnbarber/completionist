@@ -62,7 +62,12 @@ export async function openServer(clientId, token, serverId) {
   for (const c of candidates) {
     try {
       await plexJson(`${c.uri}/identity`, clientId, { token: server.accessToken, timeout: 6000 });
-      return { uri: c.uri, token: server.accessToken, name: server.name };
+      return {
+        uri: c.uri,
+        token: server.accessToken,
+        name: server.name,
+        owned: Boolean(server.owned),
+      };
     } catch {
       // try the next address
     }
@@ -70,7 +75,12 @@ export async function openServer(clientId, token, serverId) {
   throw new Error('Could not reach the Plex server');
 }
 
-// Your own plays on that server, oldest first
+// On a Plex server the owner is always local account 1
+const OWNER_ACCOUNT_ID = 1;
+
+// Your own plays on that server, oldest first.
+// Shared users only ever receive their own plays, but the owner's token sees
+// everyone's, so owners have to ask for their own account explicitly.
 export async function fetchHistory(plex, clientId, { offset, size, since }) {
   const params = new URLSearchParams({
     sort: 'viewedAt:asc',
@@ -78,11 +88,20 @@ export async function fetchHistory(plex, clientId, { offset, size, since }) {
     'X-Plex-Container-Size': String(size),
   });
   if (since) params.set('viewedAt>', String(since)); // only plays at or after this time
+  if (plex.owned) params.set('accountID', String(OWNER_ACCOUNT_ID));
 
   const data = await plexJson(`${plex.uri}/status/sessions/history/all?${params}`, clientId, {
     token: plex.token,
   });
   return data.MediaContainer?.Metadata ?? [];
+}
+
+// A second safety net in case the server ignores the filter.
+// Plays with no account on them are left alone rather than dropped.
+export function isMyPlay(plex, h) {
+  if (!plex.owned) return true;
+  if (h.accountID == null) return true;
+  return Number(h.accountID) === OWNER_ACCOUNT_ID;
 }
 
 export async function fetchMetadata(plex, clientId, ratingKey) {

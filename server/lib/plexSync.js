@@ -6,7 +6,7 @@ import { tmdbGet } from './tmdb.js';
 import { mapMovie, mapTv, toYear } from './media.js';
 import { addWatches } from './watches.js';
 import { cached } from './cache.js';
-import { fetchHistory, fetchMetadata } from './plex.js';
+import { fetchHistory, fetchMetadata, isMyPlay } from './plex.js';
 import PlayPrompt from '../models/PlayPrompt.js';
 
 const PAGE = 25;
@@ -317,6 +317,9 @@ export async function syncBatch({ uid, conn, plex, offset, since }) {
     PlexPlay.updateOne(ledger, { $setOnInsert: { title: label, outcome } }, { upsert: true });
 
   for (const h of history) {
+    // Never touch another person's plays, and never record them in the ledger
+    if (!isMyPlay(plex, h)) continue;
+
     const ledger = {
       userId: uid,
       serverId: conn.serverId,
