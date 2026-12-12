@@ -79,11 +79,16 @@
         <div class="actions">
           <button type="button" (click)="addTo('want')">{{ label(d.mediaType, 'want') }}</button>
           @if (d.mediaType !== 'movie') {
-            <button type="button" (click)="addTo('current')">
-              {{ label(d.mediaType, 'current') }}
-            </button>
+          <button type="button" (click)="addTo('current')">
+            {{ label(d.mediaType, 'current') }}
+          </button>
           }
           <button type="button" (click)="logging.set(true)">{{ label(d.mediaType, 'done') }}</button>
+          @if (asResult(); as r) {
+          <div class="actions">
+            <app-add-to-list [item]="r" />
+          </div>
+          }
         </div>
       }
     </div>

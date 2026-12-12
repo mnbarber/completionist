@@ -9,6 +9,9 @@ export class BrowseApi {
   private http = inject(HttpClient);
 
   list(type: MediaType, list: string) {
+    if (list === 'foryou') {
+      return this.http.get<SearchResult[]>(`${environment.apiUrl}/api/recommendations/${type}`);
+    }
     return this.http.get<SearchResult[]>(`${environment.apiUrl}/api/browse`, {
       params: { type, list },
     });

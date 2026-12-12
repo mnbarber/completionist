@@ -9,10 +9,11 @@ import { DetailsApi } from '../details-api';
 import { MovieForm } from '../movie-form/movie-form';
 import { LogAgain } from '../log-again/log-again';
 import { Reviews } from '../reviews/reviews';
+import { AddToList } from '../add-to-list/add-to-list';
 
 @Component({
   selector: 'app-details',
-  imports: [RouterLink, MovieForm, LogAgain, Reviews],
+  imports: [RouterLink, MovieForm, LogAgain, Reviews, AddToList],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })

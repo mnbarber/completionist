@@ -60,6 +60,10 @@
   }
 }
 
+@media (max-width: 700px) {
+  app-nav-search { order: 10; flex-basis: 100%; }
+}
+
 main {
   max-width: 44rem;
   margin: 0 auto;

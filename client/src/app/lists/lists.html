@@ -1,0 +1,46 @@
+<div class="top">
+  <div>
+    <h2>Lists</h2>
+    <p class="muted">Collections of movies, shows, books, and games made by people here.</p>
+  </div>
+  <button type="button" (click)="creating.set(true)">New list</button>
+</div>
+
+<div class="type-tabs">
+  @for (s of scopes; track s.id) {
+    <button type="button" [class.active]="scope() === s.id" (click)="scope.set(s.id)">
+      {{ s.label }}
+    </button>
+  }
+</div>
+
+@if (scope() !== 'mine') {
+  <div class="tabs">
+    <button type="button" [class.active]="sort() === 'popular'" (click)="sort.set('popular')">Popular</button>
+    <button type="button" [class.active]="sort() === 'newest'" (click)="sort.set('newest')">Newest</button>
+  </div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (lists().length === 0) {
+  <p class="muted">
+    @switch (scope()) {
+      @case ('discover') { No public lists from other people yet. }
+      @case ('following') { Nobody you follow has shared a list yet. }
+      @case ('mine') { You have not made any lists yet. Hit "New list" to start one. }
+    }
+  </p>
+} @else {
+  <ul class="grid">
+    @for (list of lists(); track list.id) {
+      <li><app-list-card [list]="list" /></li>
+    }
+  </ul>
+}
+
+<app-modal [open]="creating()" label="New list" (closed)="creating.set(false)">
+  <app-list-form (saved)="create($event)" (cancelled)="creating.set(false)" />
+</app-modal>

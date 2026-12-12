@@ -104,6 +104,31 @@ export async function popularBooks(queries) {
   return books;
 }
 
+// Books like this one: more by the same author, and more in the same category
+export async function similarBooks(volumeId) {
+  const volume = await getVolume(volumeId);
+  const info = volume.volumeInfo ?? {};
+
+  // "Fiction / Science Fiction / General" becomes "Science Fiction"
+  const parts = (info.categories?.[0] ?? '').split(' / ').filter((p) => p && p !== 'General');
+  const category = parts[1] ?? parts[0];
+  const author = info.authors?.[0];
+
+  const queries = [];
+  if (author) queries.push(`inauthor:"${author.replace(/"/g, '')}"`);
+  if (category) queries.push(`subject:"${category.replace(/"/g, '')}"`);
+
+  const volumes = (await Promise.all(queries.map((q) => listVolumes(q, 0).catch(() => [])))).flat();
+
+  const usable = volumes
+    .filter((v) => v.id !== volumeId && v.volumeInfo?.title && v.volumeInfo.imageLinks)
+    .sort((a, b) => (b.volumeInfo.ratingsCount ?? 0) - (a.volumeInfo.ratingsCount ?? 0));
+
+  return dedupe(usable.map(mapVolume))
+    .filter((b) => b.title !== info.title)
+    .slice(0, 15);
+}
+
 // Find the Google Books volume for a title and author, such as one from a chart or an import
 export async function bookByTitle(title, author = '') {
   // Drop subtitles and series info like ": A Novel" or "(Dune, #1)", and stray quotes

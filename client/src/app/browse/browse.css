@@ -24,6 +24,12 @@
 .no-poster {
   background: var(--lavender);
 }
+.reason {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--primary-hover);
+}
 .info {
   display: flex;
   flex: 1;

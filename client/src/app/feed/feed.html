@@ -1,4 +1,9 @@
-<h2>Following</h2>
+<header class="welcome">
+  <h2>
+    Welcome back@if (name()) {, <span class="name">{{ name() }}</span>}.
+  </h2>
+  <p class="muted">Here is what the people you follow have finished lately.</p>
+</header>
 
 @if (loading()) {
   <p class="muted">Loading...</p>

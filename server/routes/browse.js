@@ -4,6 +4,7 @@ import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { cached, HOUR } from '../lib/cache.js';
 import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
+import { hardcoverBooks } from '../lib/hardcover.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -70,13 +71,13 @@ const lists = {
     new: tmdbList('/tv/on_the_air', mapTv),
   },
   book: {
+    'hc-week': () => hardcoverBooks({ duration: 'week' }),
+    'hc-month': () => hardcoverBooks({ duration: 'month' }),
+    'hc-year': () => hardcoverBooks({ duration: 'one_year' }),
+    'hc-all': () => hardcoverBooks({ duration: 'all' }),
+    'hc-fiction': () => hardcoverBooks({ duration: 'month', kind: 1 }),
+    'hc-nonfiction': () => hardcoverBooks({ duration: 'month', kind: 2 }),
     bestsellers: appleBestsellers,
-    fiction: () => popularBooks(subjects('fiction', 'literary fiction', 'historical fiction')),
-    nonfiction: () =>
-      popularBooks(subjects('biography', 'history', 'self-help', 'science', 'business')),
-    thriller: () => popularBooks(subjects('thriller', 'mystery', 'suspense', 'crime')),
-    fantasy: () => popularBooks(subjects('fantasy', 'science fiction')),
-    romance: () => popularBooks(subjects('romance', 'contemporary romance')),
   },
   game: {
     trending: () => rawgGames({ ordering: '-added' }),

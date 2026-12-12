@@ -1,0 +1,35 @@
+<form class="form modal-panel" [formGroup]="form" (ngSubmit)="submit()">
+  <h3>{{ heading() }}</h3>
+
+  <label>
+    Title
+    <input type="text" formControlName="title" maxlength="80" placeholder="Best movies for a rainy day" />
+  </label>
+
+  <label>
+    Description (optional)
+    <textarea formControlName="description" rows="3" maxlength="500"></textarea>
+  </label>
+
+  <fieldset>
+    <legend>Who can see it?</legend>
+    <label class="choice">
+      <input type="radio" formControlName="visibility" value="public" />
+      <span><strong>Public</strong> Anyone on Completionist can find and read it.</span>
+    </label>
+    <label class="choice">
+      <input type="radio" formControlName="visibility" value="private" />
+      <span><strong>Private</strong> Only you can see it.</span>
+    </label>
+  </fieldset>
+
+  <label class="choice">
+    <input type="checkbox" formControlName="ranked" />
+    <span><strong>Ranked</strong> Show numbers (1, 2, 3...) next to each item.</span>
+  </label>
+
+  <div class="buttons">
+    <button type="submit" [disabled]="form.invalid">{{ submitLabel() }}</button>
+    <button type="button" class="ghost" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

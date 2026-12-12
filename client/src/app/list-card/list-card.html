@@ -1,0 +1,28 @@
+<article class="card">
+  <a class="covers" [routerLink]="['/lists', list().id]" tabindex="-1" aria-hidden="true">
+    @for (url of list().previews; track $index) {
+      <img [src]="url" alt="" loading="lazy" />
+    } @empty {
+      <span class="blank"></span>
+    }
+  </a>
+
+  <div class="body">
+    <a class="title" [routerLink]="['/lists', list().id]">{{ list().title }}</a>
+    <p class="meta">
+      <a [routerLink]="['/u', list().author.username]">&#64;{{ list().author.username }}</a>
+      · {{ list().itemCount }} {{ list().itemCount === 1 ? 'item' : 'items' }}
+    </p>
+    <p class="tags">
+      @if (list().visibility === 'private') {
+        <span class="badge">🔒 Private</span>
+      }
+      @if (list().ranked) {
+        <span class="badge">Ranked</span>
+      }
+      @if (list().likeCount > 0) {
+        <span class="likes">♥ {{ list().likeCount }}</span>
+      }
+    </p>
+  </div>
+</article>

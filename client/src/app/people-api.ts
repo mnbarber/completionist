@@ -12,28 +12,32 @@ export class PeopleApi {
   private baseUrl = `${environment.apiUrl}/api/users`;
 
   readonly username = signal<string | null>(null);
+  readonly displayName = signal<string | null>(null);
   readonly profileLoaded = signal(false);
 
-  loadProfile() {
-    this.http.get<{ username: string }>(`${this.baseUrl}/me`).subscribe({
-      next: (p) => {
-        this.username.set(p.username);
+loadProfile() {
+  this.http.get<{ username: string; displayName?: string }>(`${this.baseUrl}/me`).subscribe({
+    next: (p) => {
+      this.username.set(p.username);
+      this.displayName.set(p.displayName || null);
+      this.profileLoaded.set(true);
+    },
+    error: (err) => {
+      if (err.status === 404) {
+        // Logged in, but no username chosen yet
+        this.username.set(null);
+        this.displayName.set(null);
         this.profileLoaded.set(true);
-      },
-      error: (err) => {
-        if (err.status === 404) {
-          // Logged in, but no username chosen yet
-          this.username.set(null);
-          this.profileLoaded.set(true);
-        } else {
-          console.error('Failed to load profile', err);
-        }
-      },
-    });
-  }
+      } else {
+        console.error('Failed to load profile', err);
+      }
+    },
+  });
+}
 
   clearProfile() {
     this.username.set(null);
+    this.displayName.set(null);
     this.profileLoaded.set(false);
   }
 
@@ -44,10 +48,12 @@ export class PeopleApi {
   }
 
   updateProfile(displayName: string, bio: string) {
-    return this.http.patch<{ username: string; displayName: string; bio: string }>(
-      `${this.baseUrl}/me`,
-      { displayName, bio }
-    );
+  return this.http
+    .patch<{ username: string; displayName: string; bio: string }>(`${this.baseUrl}/me`, {
+      displayName,
+      bio,
+    })
+    .pipe(tap((p) => this.displayName.set(p.displayName || null)));
   }
 
   search(q: string) {

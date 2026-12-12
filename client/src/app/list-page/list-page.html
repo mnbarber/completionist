@@ -1,0 +1,108 @@
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (notFound()) {
+  <p class="muted">That list does not exist, or it is private.</p>
+  <a routerLink="/lists">Back to lists</a>
+} @else if (list(); as l) {
+  <a class="back" routerLink="/lists">← Lists</a>
+
+  <header class="head">
+    <div class="text">
+      <h2>{{ l.title }}</h2>
+      <p class="meta">
+        by <a [routerLink]="['/u', l.author.username]">&#64;{{ l.author.username }}</a>
+        · {{ l.itemCount }} {{ l.itemCount === 1 ? 'item' : 'items' }}
+        @if (l.visibility === 'private') {
+          · <span class="badge">🔒 Private</span>
+        }
+      </p>
+      @if (l.description) {
+        <p class="desc">{{ l.description }}</p>
+      }
+    </div>
+
+    <div class="actions">
+      @if (l.isMine) {
+        <button type="button" (click)="adding.set(true)">Add something</button>
+        <button type="button" class="ghost" (click)="editing.set(true)">Edit</button>
+        <button type="button" class="ghost danger" (click)="deleteList()">Delete</button>
+      } @else {
+        <button type="button" [class.ghost]="!l.likedByMe" (click)="toggleLike()">
+          {{ l.likedByMe ? '♥ Liked' : '♡ Like' }} · {{ l.likeCount }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (l.items.length === 0) {
+    <p class="muted">
+      @if (l.isMine) {
+        Nothing here yet. Use "Add something", or the "Add to list" button on any details page.
+      } @else {
+        This list is empty.
+      }
+    </p>
+  }
+
+  <ol class="items">
+    @for (item of l.items; track item.mediaType + item.externalId; let i = $index) {
+      <li>
+        @if (l.ranked) {
+          <span class="rank">{{ i + 1 }}</span>
+        }
+
+        <a class="cover" [routerLink]="detailLink(item.mediaType, item.externalId)">
+          @if (item.posterUrl) {
+            <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
+          } @else {
+            <span class="blank"></span>
+          }
+        </a>
+
+        <div class="info">
+          <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">{{ item.title }}</a>
+          <p class="sub">
+            {{ kind(item.mediaType) }}
+            @if (item.year) { · {{ item.year }} }
+            @if (item.creator) { · {{ item.creator }} }
+          </p>
+        </div>
+
+        @if (l.isMine) {
+          <div class="controls">
+            <button type="button" class="ghost" aria-label="Move up" [disabled]="i === 0" (click)="move(i, -1)">↑</button>
+            <button type="button" class="ghost" aria-label="Move down" [disabled]="i === l.items.length - 1" (click)="move(i, 1)">↓</button>
+            <button type="button" class="ghost" aria-label="Remove from list" (click)="removeItem(item)">✕</button>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+
+  <app-modal [open]="editing()" label="Edit list" (closed)="editing.set(false)">
+    <app-list-form
+      heading="Edit list"
+      submitLabel="Save"
+      [initial]="asInput(l)"
+      (saved)="saveEdit($event)"
+      (cancelled)="editing.set(false)"
+    />
+  </app-modal>
+
+  <app-modal [open]="adding()" label="Add to this list" (closed)="adding.set(false)">
+    <section class="adder modal-panel">
+      <header class="adder-top">
+        <h3>Add something</h3>
+        <button type="button" class="ghost" (click)="adding.set(false)">Done</button>
+      </header>
+      <div class="tabs">
+        @for (t of typeTabs; track t.type) {
+          <button type="button" [class.active]="addType() === t.type" (click)="addType.set(t.type)">
+            {{ t.label }}
+          </button>
+        }
+      </div>
+      <app-movie-search [mediaType]="addType()" (picked)="addResult($event)" />
+    </section>
+  </app-modal>
+}

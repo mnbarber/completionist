@@ -9,24 +9,29 @@ export const MEDIA_TABS: { type: MediaType; label: string; slug: string }[] = [
 
 export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = {
   movie: [
+    { id: 'foryou', label: 'For you' },
     { id: 'trending', label: 'Trending this week' },
     { id: 'top', label: 'Top rated' },
     { id: 'new', label: 'In theaters' },
   ],
   tv: [
+    { id: 'foryou', label: 'For you' },
     { id: 'trending', label: 'Trending this week' },
     { id: 'top', label: 'Top rated' },
     { id: 'new', label: 'On the air' },
   ],
   book: [
+    { id: 'foryou', label: 'For you' },
+    { id: 'hc-week', label: 'Trending this week' },
+    { id: 'hc-month', label: 'Trending this month' },
+    { id: 'hc-year', label: 'Most read this year' },
+    { id: 'hc-all', label: 'All-time most read' },
+    { id: 'hc-fiction', label: 'Fiction this month' },
+    { id: 'hc-nonfiction', label: 'Nonfiction this month' },
     { id: 'bestsellers', label: 'Bestsellers' },
-    { id: 'fiction', label: 'Popular fiction' },
-    { id: 'nonfiction', label: 'Popular nonfiction' },
-    { id: 'thriller', label: 'Mystery & thriller' },
-    { id: 'fantasy', label: 'Fantasy & sci-fi' },
-    { id: 'romance', label: 'Romance' },
   ],
   game: [
+    { id: 'foryou', label: 'For you' },
     { id: 'trending', label: 'Popular' },
     { id: 'top', label: 'Top rated' },
     { id: 'new', label: 'New releases' },

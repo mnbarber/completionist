@@ -1,0 +1,10 @@
+.welcome {
+  margin-bottom: 1.5rem;
+}
+.welcome h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+}
+.name {
+  color: var(--lavender);
+}

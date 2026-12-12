@@ -14,10 +14,11 @@ import { BrowseApi } from '../browse-api';
 import { CompletionApi } from '../completion-api';
 import { MovieForm } from '../movie-form/movie-form';
 import { LogAgain } from '../log-again/log-again';
+import { ModalDialog } from '../modal-dialog/modal-dialog';
 
 @Component({
   selector: 'app-browse',
-  imports: [MovieForm, RouterLink, LogAgain],
+  imports: [MovieForm, RouterLink, LogAgain, ModalDialog],
   templateUrl: './browse.html',
   styleUrl: './browse.css',
 })
@@ -39,6 +40,14 @@ export class Browse {
 
   protected readonly noun = watchNoun;
   protected readonly relog = signal<Completion | null>(null);
+
+  protected readonly modalOpen = computed(() => !!(this.relog() || this.selected()));
+  protected readonly modalLabel = computed(() => (this.relog() ? 'Log another' : 'Log it'));
+
+  protected closeModal() {
+    this.relog.set(null);
+    this.selected.set(null);
+  }
 
   protected beginRelog(item: SearchResult) {
     this.relog.set(this.library.entryFor(item.mediaType, item.externalId) ?? null);

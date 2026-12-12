@@ -1,0 +1,47 @@
+<button type="button" class="ghost" (click)="show()">+ Add to list</button>
+
+<app-modal [open]="open()" label="Add to a list" (closed)="open.set(false)">
+  @if (creating()) {
+    <app-list-form
+      heading="New list"
+      submitLabel="Create and add"
+      (saved)="create($event)"
+      (cancelled)="creating.set(false)"
+    />
+  } @else {
+    <section class="panel modal-panel">
+      <header class="top">
+        <h3>Add "{{ item().title }}" to a list</h3>
+        <button type="button" class="ghost" (click)="open.set(false)">Done</button>
+      </header>
+
+      @if (lists(); as ls) {
+        @if (ls.length === 0) {
+          <p class="muted">You do not have any lists yet.</p>
+        }
+        <ul>
+          @for (l of ls; track l.id) {
+            <li>
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="l.contains"
+                  [disabled]="busyId() === l.id"
+                  (change)="toggle(l)"
+                />
+                <span>{{ l.title }}</span>
+                @if (l.visibility === 'private') {
+                  <span class="badge">🔒</span>
+                }
+              </label>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Loading...</p>
+      }
+
+      <button type="button" (click)="creating.set(true)">New list</button>
+    </section>
+  }
+</app-modal>

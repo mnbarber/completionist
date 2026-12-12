@@ -12,6 +12,8 @@ import { PlexPage } from './plex-page/plex-page';
 import { Profile } from './profile/profile';
 import { ShowDetail } from './show-detail/show-detail';
 import { Stats } from './stats/stats';
+import { Lists } from './lists/lists';
+import { ListPage } from './list-page/list-page';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -47,5 +49,7 @@ export const routes: Routes = [
   { path: 'u/:username', component: Profile },
   { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },
   { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
+  { path: 'lists', component: Lists },
+  { path: 'lists/:id', component: ListPage },
   { path: '**', redirectTo: '' },
 ];

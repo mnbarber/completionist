@@ -1,97 +1,108 @@
 <h2>Browse</h2>
 <p class="muted">See what's popular, then add it to your lists.</p>
 
-@if (relog(); as entry) {
-  <app-log-again [entry]="entry" (closed)="relog.set(null)" />
-} @else if (selected(); as item) {
-  <app-movie-form
-    [item]="item"
-    (added)="addCompleted($event)"
-    (cancelled)="selected.set(null)"
-  />
-} @else {
-  <div class="type-tabs">
-    @for (t of typeTabs; track t.type) {
+<div class="type-tabs">
+  @for (t of typeTabs; track t.type) {
+    <button
+      type="button"
+      [class.active]="activeType() === t.type"
+      (click)="switchType(t.type)"
+    >
+      {{ t.label }}
+    </button>
+  }
+</div>
+
+@if (lists().length > 1) {
+  <div class="tabs">
+    @for (l of lists(); track l.id) {
       <button
         type="button"
-        [class.active]="activeType() === t.type"
-        (click)="switchType(t.type)"
+        [class.active]="activeList() === l.id"
+        (click)="chosenList.set(l.id)"
       >
-        {{ t.label }}
+        {{ l.label }}
       </button>
     }
   </div>
-
-  @if (lists().length > 1) {
-    <div class="tabs">
-      @for (l of lists(); track l.id) {
-        <button
-          type="button"
-          [class.active]="activeList() === l.id"
-          (click)="chosenList.set(l.id)"
-        >
-          {{ l.label }}
-        </button>
-      }
-    </div>
-  }
-
-  @if (loading()) {
-    <p class="muted">Loading...</p>
-  } @else if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
-
-  <ul class="grid">
-    @for (item of items(); track item.externalId) {
-            <li class="tile">
-        <a class="cover-link" [routerLink]="detailLink(item.mediaType, item.externalId)">
-          @if (item.posterUrl) {
-            <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
-          } @else {
-            <div class="no-poster"></div>
-          }
-        </a>
-
-        <div class="info">
-          <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">
-            {{ item.title }}
-          </a>
-          <p class="sub">
-            @if (item.year) {
-              <span>{{ item.year }}</span>
-            }
-            @if (item.creator) {
-              <span>by {{ item.creator }}</span>
-            }
-          </p>
-
-                    @if (statusOf(item); as status) {
-            <div class="actions">
-              <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
-              @if (status === 'done') {
-                <button type="button" (click)="beginRelog(item)">
-                  Log another {{ noun(item.mediaType) }}
-                </button>
-              }
-            </div>
-          } @else {
-            <div class="actions">
-              <button type="button" (click)="addTo(item, 'want')">
-                {{ label(item.mediaType, 'want') }}
-              </button>
-              @if (item.mediaType !== 'movie') {
-                <button type="button" (click)="addTo(item, 'current')">
-                  {{ label(item.mediaType, 'current') }}
-                </button>
-              }
-              <button type="button" (click)="selected.set(item)">
-                {{ label(item.mediaType, 'done') }}
-              </button>
-            </div>
-          }
-        </div>
-      </li>
-    }
-  </ul>
 }
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (!loading() && !error() && items().length === 0) {
+  <p class="muted">
+    @if (activeList() === 'foryou') {
+      Finish and rate a few things here and your recommendations will show up.
+    } @else {
+      Nothing to show.
+    }
+  </p>
+}
+
+<ul class="grid">
+  @for (item of items(); track item.externalId) {
+    <li class="tile">
+      <a class="cover-link" [routerLink]="detailLink(item.mediaType, item.externalId)">
+        @if (item.posterUrl) {
+          <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
+        } @else {
+          <div class="no-poster"></div>
+        }
+      </a>
+
+      <div class="info">
+        <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">
+          {{ item.title }}
+        </a>
+        <p class="sub">
+          @if (item.year) {
+            <span>{{ item.year }}</span>
+          }
+          @if (item.creator) {
+            <span>by {{ item.creator }}</span>
+          }
+        </p>
+        @if (item.reason) {
+          <p class="reason">Because you liked {{ item.reason }}</p>
+        }
+
+        @if (statusOf(item); as status) {
+          <div class="actions">
+            <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
+            @if (status === 'done') {
+              <button type="button" (click)="beginRelog(item)">
+                Log another {{ noun(item.mediaType) }}
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="actions">
+            <button type="button" (click)="addTo(item, 'want')">
+              {{ label(item.mediaType, 'want') }}
+            </button>
+            @if (item.mediaType !== 'movie') {
+              <button type="button" (click)="addTo(item, 'current')">
+                {{ label(item.mediaType, 'current') }}
+              </button>
+            }
+            <button type="button" (click)="selected.set(item)">
+              {{ label(item.mediaType, 'done') }}
+            </button>
+          </div>
+        }
+      </div>
+    </li>
+  }
+</ul>
+
+<app-modal [open]="modalOpen()" [label]="modalLabel()" (closed)="closeModal()">
+  @if (relog(); as entry) {
+    <app-log-again [entry]="entry" (closed)="closeModal()" />
+  } @else if (selected(); as item) {
+    <app-movie-form [item]="item" (added)="addCompleted($event)" (cancelled)="closeModal()" />
+  }
+</app-modal>

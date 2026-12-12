@@ -7,4 +7,5 @@ export interface SearchResult {
   year: number | null;
   posterUrl: string | null;
   creator: string | null;
+  reason?: string | null;
 }

@@ -9,10 +9,11 @@ import { Theme } from './theme';
 import { Toasts } from './toasts/toasts';
 import { PlexSync } from './plex-sync';
 import { NewPlays } from './new-plays/new-plays';
+import { NavSearch } from './nav-search/nav-search';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

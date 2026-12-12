@@ -1,0 +1,47 @@
+<div class="search">
+  <input
+    type="search"
+    placeholder="Search everything"
+    aria-label="Search movies, shows, books, and games"
+    autocomplete="off"
+    [value]="query()"
+    (input)="onInput($event)"
+    (focus)="open.set(true)"
+    (keydown.enter)="onEnter()"
+    (keydown.escape)="open.set(false)"
+  />
+
+  @if (open() && query().length >= 2) {
+    <div class="results" role="listbox">
+      @if (loading()) {
+        <p class="note">Searching...</p>
+      } @else if (groups().length === 0) {
+        <p class="note">No results for "{{ query() }}".</p>
+      } @else {
+        @for (g of groups(); track g.type) {
+          <h4>{{ g.label }}</h4>
+          <ul>
+            @for (r of g.items; track r.externalId) {
+              <li>
+                <a [routerLink]="detailLink(r.mediaType, r.externalId)" (click)="close()">
+                  @if (r.posterUrl) {
+                    <img [src]="r.posterUrl" alt="" loading="lazy" />
+                  } @else {
+                    <span class="blank"></span>
+                  }
+                  <span class="text">
+                    <span class="title">{{ r.title }}</span>
+                    <span class="sub">
+                      @if (r.year) { {{ r.year }} }
+                      @if (r.creator) { · {{ r.creator }} }
+                    </span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  }
+</div>
