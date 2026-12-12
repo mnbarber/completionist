@@ -1,5 +1,12 @@
 <header class="topbar">
-  <h1 class="brand"><a routerLink="/">completionist</a></h1>
+  <h1 class="brand">
+    <a routerLink="/">
+      <span class="word">completionist</span>
+      <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </a>
+  </h1>
 
   @if (people.username()) {
     <nav class="primary" aria-label="Main">

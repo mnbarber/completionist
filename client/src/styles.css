@@ -270,3 +270,9 @@ dialog:has(.modal-panel.wide) {
     transition: none !important;
   }
 }
+/* Lets the title's progress fill animate smoothly (see .brand in app.css) */
+@property --fill {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 55%;
+}

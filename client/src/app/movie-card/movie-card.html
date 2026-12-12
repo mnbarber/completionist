@@ -60,18 +60,18 @@
         @if (completion().status !== 'done') {
           <button type="button" (click)="finished.emit(completion().id)">Mark finished</button>
         }
-        @if (episodeCells(); as cells) {
-          @if (completion().status !== 'want' && cells.length > 0) {
-            <app-episode-grid class="grid" [cells]="cells" />
-          }
-        }
-                @if (completion().status === 'done') {
-                    <button type="button" (click)="history.emit(completion().id)">
+        @if (completion().status === 'done') {
+          <button type="button" (click)="history.emit(completion().id)">
             {{ historyLabel(completion().mediaType) }}
           </button>
         }
         <button type="button" class="danger" (click)="remove.emit(completion().id)">Delete</button>
       </div>
+      @if (episodeCells(); as cells) {
+        @if (completion().status !== 'want' && cells.length > 0) {
+          <app-episode-grid class="grid" [cells]="cells" />
+        }
+      }
     }
   </div>
 </article>

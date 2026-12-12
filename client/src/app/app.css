@@ -15,8 +15,71 @@
   font-size: 1.35rem;
 }
 .brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   color: var(--primary);
   text-decoration: none;
+}
+
+/* The name is a progress bar: half done, and full on hover */
+.brand .word {
+  --fill: 55%;
+  background: linear-gradient(
+    to right,
+    var(--primary) var(--fill),
+    color-mix(in srgb, var(--primary) 45%, transparent) var(--fill)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: --fill 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.brand a:hover .word,
+.brand a:focus-visible .word {
+  --fill: 100%;
+}
+
+/* The checkmark pops in and draws itself once the bar is full */
+.brand .check {
+  width: 0.8em;
+  height: 0.8em;
+  fill: none;
+  stroke: var(--r5);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.4) rotate(-15deg);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.brand .check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.15s ease;
+}
+.brand a:hover .check,
+.brand a:focus-visible .check {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  transition:
+    opacity 0.15s ease 0.6s,
+    transform 0.4s cubic-bezier(0.34, 1.8, 0.64, 1) 0.6s;
+}
+.brand a:hover .check path,
+.brand a:focus-visible .check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s ease-out 0.65s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand .word,
+  .brand .check,
+  .brand .check path {
+    transition: none !important;
+  }
 }
 
 /* The main sections, as pills */
