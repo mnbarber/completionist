@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { MediaType } from './models/completion';
-import { LikeState, ReviewList, ReviewSort } from './models/review';
+import { LikeState, ReactionCount, ReactionKey, ReviewList, ReviewSort } from './models/review';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewsApi {
@@ -19,6 +19,14 @@ export class ReviewsApi {
 
   like(reviewId: string) {
     return this.http.post<LikeState>(`${this.base}/like/${reviewId}`, {});
+  }
+
+  react(reviewId: string, key: ReactionKey) {
+    return this.http.post<{ reactions: ReactionCount[] }>(`${this.base}/react/${reviewId}/${key}`, {});
+  }
+
+  unreact(reviewId: string, key: ReactionKey) {
+    return this.http.delete<{ reactions: ReactionCount[] }>(`${this.base}/react/${reviewId}/${key}`);
   }
 
   unlike(reviewId: string) {

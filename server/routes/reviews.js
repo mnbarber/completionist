@@ -13,7 +13,30 @@ router.use(requireAuth);
 
 const MAX_REVIEWS = 30;
 
-// The like routes come first, because "like" would otherwise be read as a media type below
+// The emoji people can react with, by name. The client maps names to the emoji themselves.
+export const REACTIONS = ['love', 'laugh', 'wow', 'sad', 'fire', 'clap', 'think', 'eyes', 'pregnant'];
+
+// Counts for each emoji used, in the palette's order, and whether the viewer picked it
+function summarize(reactions, viewerUid) {
+  return REACTIONS.map((key) => {
+    const mine = reactions.filter((r) => r.key === key);
+    return { key, count: mine.length, mine: mine.some((r) => r.userId === viewerUid) };
+  }).filter((r) => r.count > 0);
+}
+
+async function checkReaction(req, res) {
+  if (!mongoose.isValidObjectId(req.params.reviewId)) {
+    res.status(404).json({ error: 'Not found' });
+    return false;
+  }
+  if (!REACTIONS.includes(req.params.key)) {
+    res.status(400).json({ error: "That isn't one of the reactions." });
+    return false;
+  }
+  return true;
+}
+
+// The like and react routes come first, because "like" would otherwise be read as a media type below
 
 // POST /api/reviews/like/:reviewId
 router.post('/like/:reviewId', async (req, res) => {
@@ -56,6 +79,45 @@ router.delete('/like/:reviewId', async (req, res) => {
   res.json({ likeCount: existing.likeCount, likedByMe: false });
 });
 
+// POST /api/reviews/react/:reviewId/:key: add an emoji reaction
+router.post('/react/:reviewId/:key', async (req, res) => {
+  if (!(await checkReaction(req, res))) return;
+  const { reviewId, key } = req.params;
+
+  // Only adds it if this person hasn't already used this emoji here, in one write
+  const review = await Review.findOneAndUpdate(
+    {
+      _id: reviewId,
+      userId: { $ne: req.uid },
+      reactions: { $not: { $elemMatch: { key, userId: req.uid } } },
+    },
+    { $push: { reactions: { key, userId: req.uid } } },
+    { new: true }
+  );
+  if (review) return res.json({ reactions: summarize(review.reactions, req.uid) });
+
+  const existing = await Review.findById(reviewId);
+  if (!existing) return res.status(404).json({ error: 'Not found' });
+  if (existing.userId === req.uid) {
+    return res.status(400).json({ error: "You can't react to your own review." });
+  }
+  res.json({ reactions: summarize(existing.reactions, req.uid) });
+});
+
+// DELETE /api/reviews/react/:reviewId/:key: take your reaction back
+router.delete('/react/:reviewId/:key', async (req, res) => {
+  if (!(await checkReaction(req, res))) return;
+  const { reviewId, key } = req.params;
+
+  const review = await Review.findOneAndUpdate(
+    { _id: reviewId },
+    { $pull: { reactions: { key, userId: req.uid } } },
+    { new: true }
+  );
+  if (!review) return res.status(404).json({ error: 'Not found' });
+  res.json({ reactions: summarize(review.reactions, req.uid) });
+});
+
 // Attach each author's name, and the rating, date, and repeat flag of the log it belongs to
 async function describe(reviews, viewerUid) {
   const uids = [...new Set(reviews.map((r) => r.userId))];
@@ -80,6 +142,7 @@ async function describe(reviews, viewerUid) {
         createdAt: r.createdAt,
         likeCount: r.likeCount,
         likedByMe: r.likedBy.includes(viewerUid),
+        reactions: summarize(r.reactions ?? [], viewerUid),
         isMine: r.userId === viewerUid,
         author: { username: u.username, displayName: u.displayName },
         rating: w?.rating,

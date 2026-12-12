@@ -63,17 +63,17 @@
 }
 
 .cover {
+  position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 2 / 3;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
-  transition: border-color 0.15s, transform 0.15s;
+  transition: border-color 0.15s;
 }
 a.cover:hover {
   border-color: var(--primary);
-  transform: translateY(-2px);
 }
 .cover img {
   display: block;

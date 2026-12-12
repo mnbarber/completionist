@@ -1,4 +1,4 @@
-<p><a routerLink="/stuff/shows">&larr; Back to shows</a></p>
+<p><a [routerLink]="backLink()">&larr; {{ backLabel() }}</a></p>
 
 @if (loading()) {
   <p class="muted">Loading...</p>

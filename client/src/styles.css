@@ -283,3 +283,12 @@ dialog:has(.modal-panel.wide) {
   grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
   gap: 0.9rem;
 }
+
+/* The row above a list that holds the sort menu */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}

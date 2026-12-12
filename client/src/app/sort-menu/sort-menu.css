@@ -1,0 +1,50 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Small caps label, like the home page row headings */
+.label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+select {
+  font-size: 0.88rem;
+  padding: 0.35rem 0.6rem;
+}
+
+.flip {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.35rem;
+  line-height: 0;
+}
+
+.flip svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.flip.reversed svg {
+  transform: scaleY(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip svg {
+    transition: none;
+  }
+}

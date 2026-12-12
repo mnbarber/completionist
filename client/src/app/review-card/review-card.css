@@ -50,3 +50,101 @@ button.on {
   color: var(--primary);
   border-color: var(--primary);
 }
+/* Emoji reactions: a chip per emoji used, plus a button to add one */
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.chip .emoji {
+  font-size: 0.95rem;
+}
+.chip.on {
+  background: var(--lavender);
+  color: var(--primary-hover);
+  border-color: var(--primary);
+}
+/* Your own review's chips are just counts */
+.chip:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.chip.add {
+  padding: 0.2rem 0.45rem;
+  color: var(--text-muted);
+}
+.chip.add:hover {
+  color: var(--text);
+}
+.chip.add svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.chip.add .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.picker-wrap {
+  position: relative;
+}
+.picker {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  gap: 0.1rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+  animation: pop 0.12s ease-out;
+}
+.picker button {
+  padding: 0.2rem 0.3rem;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform 0.1s;
+}
+.picker button:hover {
+  background: var(--surface-2);
+  transform: scale(1.2);
+}
+.picker button.on {
+  background: var(--lavender);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker,
+  .picker button {
+    animation: none;
+    transition: none;
+  }
+}

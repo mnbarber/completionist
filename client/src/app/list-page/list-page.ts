@@ -1,4 +1,5 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { TypeBadge } from '../type-badge/type-badge';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { ListForm } from '../list-form/list-form';
 import { ListsApi } from '../lists-api';
@@ -8,12 +9,16 @@ import { MEDIA_TABS, MediaType, detailLink } from '../models/completion';
 import { ListDetail, ListInput, ListItem, itemKey } from '../models/list';
 import { SearchResult } from '../models/search-result';
 import { Toast } from '../toast';
+import { SortMenu } from '../sort-menu/sort-menu';
+import { RatingsApi } from '../ratings-api';
+import { CompletionApi } from '../completion-api';
+import { SortOption, SortState, sortItems } from '../models/sort';
 
 const KIND: Record<MediaType, string> = { movie: 'Movie', tv: 'Show', book: 'Book', game: 'Game' };
 
 @Component({
   selector: 'app-list-page',
-  imports: [RouterLink, ListForm, ModalDialog, MovieSearch],
+  imports: [TypeBadge, RouterLink, ListForm, ModalDialog, MovieSearch, SortMenu],
   templateUrl: './list-page.html',
   styleUrl: './list-page.css',
 })
@@ -21,6 +26,8 @@ export class ListPage {
   private readonly api = inject(ListsApi);
   private readonly router = inject(Router);
   private readonly toast = inject(Toast);
+  private readonly ratings = inject(RatingsApi);
+  private readonly library = inject(CompletionApi);
 
   // From the route: /lists/:id
   readonly id = input.required<string>();
@@ -36,7 +43,47 @@ export class ListPage {
   protected readonly detailLink = detailLink;
   protected readonly kind = (t: MediaType) => KIND[t];
 
+  protected readonly sortOptions = computed<SortOption[]>(() => [
+    { key: 'default', label: this.list()?.ranked ? 'Ranking' : 'List order' },
+    { key: 'mine', label: 'My rating' },
+    { key: 'all', label: 'All ratings' },
+    { key: 'release', label: 'Release date' },
+    { key: 'title', label: 'Title' },
+  ]);
+
+  // A list's own order is the point of it, so every list opens that way
+  protected readonly sort = linkedSignal<string, SortState>({
+    source: () => this.id(),
+    computation: () => ({ key: 'default', dir: 'asc' }),
+  });
+
+  // Ranks and the move buttons only make sense in the author's order
+  protected readonly inListOrder = computed(() => {
+    const s = this.sort();
+    return s.key === 'default' && s.dir === 'asc';
+  });
+
+  protected readonly shown = computed(() => {
+    const items = this.list()?.items ?? [];
+    const sort = this.sort();
+    return sortItems(items, sort, (i) => {
+      if (sort.key === 'mine') return this.library.myRatingOf(i.mediaType, i.externalId);
+      if (sort.key === 'all') return this.ratings.averageOf(i);
+      if (sort.key === 'release') return i.year;
+      return null;
+    });
+  });
+
+  // Position in the author's order, for the rank badge when the list is flipped or sorted
+  protected rankOf(item: ListItem): number {
+    return (this.list()?.items.findIndex((i) => itemKey(i) === itemKey(item)) ?? 0) + 1;
+  }
+
   constructor() {
+    effect(() => {
+      if (this.sort().key === 'all') this.ratings.load(this.list()?.items ?? []);
+    });
+
     effect((onCleanup) => {
       this.loading.set(true);
       this.notFound.set(false);

@@ -25,6 +25,20 @@ export class CompletionApi {
       )
   );
 
+  // Your rating for each title, keyed like statuses, so other people's lists can sort by it
+  private readonly ratings = computed(
+    () =>
+      new Map(
+        this.completions()
+          .filter((c) => c.rating)
+          .map((c) => [this.key(c.mediaType, c.externalId), c.rating!] as const)
+      )
+  );
+
+  myRatingOf(type: MediaType, externalId?: string | null): number | null {
+    return externalId ? (this.ratings().get(this.key(type, externalId)) ?? null) : null;
+  }
+
   load() {
     this.http.get<Completion[]>(this.baseUrl).subscribe({
       next: (data) => this.completions.set(data),

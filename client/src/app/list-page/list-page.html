@@ -44,14 +44,21 @@
     </p>
   }
 
+  @if (l.items.length > 1) {
+    <div class="toolbar">
+      <app-sort-menu [options]="sortOptions()" [(state)]="sort" />
+    </div>
+  }
+
   <ol class="items">
-    @for (item of l.items; track item.mediaType + item.externalId; let i = $index) {
+    @for (item of shown(); track item.mediaType + item.externalId; let i = $index) {
       <li>
         @if (l.ranked) {
-          <span class="rank">{{ i + 1 }}</span>
+          <span class="rank">{{ inListOrder() ? i + 1 : rankOf(item) }}</span>
         }
 
         <a class="cover" [routerLink]="detailLink(item.mediaType, item.externalId)">
+          <app-type-badge class="small" [type]="item.mediaType" />
           @if (item.posterUrl) {
             <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
           } @else {
@@ -70,8 +77,10 @@
 
         @if (l.isMine) {
           <div class="controls">
-            <button type="button" class="ghost" aria-label="Move up" [disabled]="i === 0" (click)="move(i, -1)">↑</button>
-            <button type="button" class="ghost" aria-label="Move down" [disabled]="i === l.items.length - 1" (click)="move(i, 1)">↓</button>
+            @if (inListOrder()) {
+              <button type="button" class="ghost" aria-label="Move up" [disabled]="i === 0" (click)="move(i, -1)">↑</button>
+              <button type="button" class="ghost" aria-label="Move down" [disabled]="i === l.items.length - 1" (click)="move(i, 1)">↓</button>
+            }
             <button type="button" class="ghost" aria-label="Remove from list" (click)="removeItem(item)">✕</button>
           </div>
         }

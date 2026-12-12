@@ -1,16 +1,85 @@
 <h2>Find people</h2>
 
 <form (ngSubmit)="search()">
-  <input [(ngModel)]="query" name="query" placeholder="Search usernames..." autocomplete="off" />
+  <input
+    [(ngModel)]="query"
+    (ngModelChange)="queryChanged($event)"
+    name="query"
+    type="search"
+    placeholder="Search usernames..."
+    autocomplete="off"
+  />
   <button type="submit" [disabled]="loading()">Search</button>
 </form>
 
-@if (searched() && !loading() && results().length === 0) {
-  <p class="muted">No one found.</p>
+@if (searched()) {
+  <section class="group">
+    <h3>Results</h3>
+    @if (!loading() && results().length === 0) {
+      <p class="muted">No one found.</p>
+    }
+    <ul>
+      @for (p of results(); track p.username) {
+        <li><app-person-row [person]="p" /></li>
+      }
+    </ul>
+  </section>
 }
 
-<ul>
-  @for (p of results(); track p.username) {
-    <li><app-person-row [person]="p" /></li>
-  }
-</ul>
+@if (overviewLoading()) {
+  <p class="muted">Loading...</p>
+} @else if (overviewError()) {
+  <p class="error">{{ overviewError() }}</p>
+} @else if (overview(); as o) {
+  <section class="group">
+    <div class="group-head">
+      <h3>Following · {{ o.following.length }}</h3>
+      @if (moreFollowing()) {
+        <button type="button" class="more" (click)="showAllFollowing.set(!showAllFollowing())">
+          {{ showAllFollowing() ? 'Show less' : 'Show all' }}
+        </button>
+      }
+    </div>
+    @if (o.following.length === 0) {
+      <p class="muted">You aren't following anyone yet. Search above, or try someone below.</p>
+    }
+    <ul>
+      @for (p of following(); track p.username) {
+        <li><app-person-row [person]="p" /></li>
+      }
+    </ul>
+  </section>
+
+  <section class="group">
+    <h3>You may also know</h3>
+    @if (o.mayKnow.length === 0) {
+      <p class="muted">
+        @if (o.following.length === 0) {
+          Follow a few people and their friends will show up here.
+        } @else {
+          No one new yet. As the people you follow follow others, they'll show up here.
+        }
+      </p>
+    }
+    <ul>
+      @for (p of o.mayKnow; track p.username) {
+        <li><app-person-row [person]="p" /></li>
+      }
+    </ul>
+  </section>
+
+  <section class="group">
+    <h3>Similar taste</h3>
+    @if (o.similar.length === 0) {
+      <p class="muted">
+        No matches yet. The more you finish and rate, the better this gets. You could
+        <a routerLink="/import">import your history</a> to start.
+      </p>
+    }
+    <ul>
+      @for (p of o.similar; track p.username) {
+        <li><app-person-row [person]="p" /></li>
+      }
+    </ul>
+  </section>
+}

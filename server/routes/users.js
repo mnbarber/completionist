@@ -24,26 +24,32 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Turn a list of uids into the people the viewer sees, keeping the order given
 async function describePeople(viewerUid, uids) {
-  if (uids.length === 0) return [];
+  const byUid = await peopleByUid(viewerUid, uids);
+  return uids.map((uid) => byUid.get(uid)).filter(Boolean);
+}
+
+// The same, as a uid -> person lookup. Deleted accounts are simply missing.
+async function peopleByUid(viewerUid, uids) {
+  if (uids.length === 0) return new Map();
 
   const [users, mine] = await Promise.all([
     User.find({ uid: { $in: uids } }),
     Follow.find({ followerId: viewerUid, followingId: { $in: uids } }),
   ]);
 
-  const byUid = new Map(users.map((u) => [u.uid, u]));
   const followed = new Set(mine.map((f) => f.followingId));
-
-  return uids
-    .map((uid) => byUid.get(uid))
-    .filter(Boolean)
-    .map((u) => ({
-      username: u.username,
-      displayName: u.displayName,
-      bio: u.bio,
-      isMe: u.uid === viewerUid,
-      isFollowing: followed.has(u.uid),
-    }));
+  return new Map(
+    users.map((u) => [
+      u.uid,
+      {
+        username: u.username,
+        displayName: u.displayName,
+        bio: u.bio,
+        isMe: u.uid === viewerUid,
+        isFollowing: followed.has(u.uid),
+      },
+    ])
+  );
 }
 
 // GET /api/users/me: my profile, or 404 if I haven't picked a username yet
@@ -51,6 +57,118 @@ router.get('/me', async (req, res) => {
   const user = await User.findOne({ uid: req.uid });
   if (!user) return res.status(404).json({ error: 'No profile yet' });
   res.json({ username: user.username, displayName: user.displayName, bio: user.bio });
+});
+
+const SUGGESTIONS = 10;
+
+// Names people go by in a suggestion's reason, like "@sam"
+const handle = (u) => '@' + u.username;
+
+function joinNames(names, total) {
+  if (total <= 1) return names[0];
+  if (total === 2) return `${names[0]} and ${names[1]}`;
+  return `${names[0]} and ${total - 1} others`;
+}
+
+// People followed by the people I follow, most shared connections first
+async function friendsOfFriends(uid, following, exclude) {
+  if (following.length === 0) return [];
+
+  const rows = await Follow.aggregate([
+    { $match: { followerId: { $in: following }, followingId: { $nin: [...exclude] } } },
+    { $group: { _id: '$followingId', via: { $push: '$followerId' }, count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: SUGGESTIONS },
+  ]);
+  if (rows.length === 0) return [];
+
+  const viaIds = [...new Set(rows.flatMap((r) => r.via.slice(0, 2)))];
+  const viaUsers = await User.find({ uid: { $in: viaIds } });
+  const viaName = new Map(viaUsers.map((u) => [u.uid, handle(u)]));
+
+  const people = await peopleByUid(uid, rows.map((r) => r._id));
+
+  return rows
+    .map((r) => {
+      const person = people.get(r._id);
+      if (!person) return null;
+      const names = r.via.map((id) => viaName.get(id)).filter(Boolean);
+      return { uid: r._id, person: { ...person, reason: `Followed by ${joinNames(names, r.count)}` } };
+    })
+    .filter(Boolean);
+}
+
+// People who finished a lot of the same things, and rated them about the same
+async function similarTaste(uid, exclude) {
+  const mine = await Completion.find(
+    { userId: uid, status: { $ne: 'want' }, externalId: { $type: 'string' } },
+    { mediaType: 1, externalId: 1, rating: 1, title: 1 }
+  ).lean();
+  if (mine.length === 0) return [];
+
+  const myEntry = new Map(mine.map((c) => [`${c.mediaType}:${c.externalId}`, c]));
+  const theirs = await Completion.find(
+    {
+      externalId: { $in: [...new Set(mine.map((c) => c.externalId))] },
+      status: { $ne: 'want' },
+      userId: { $nin: [...exclude] },
+    },
+    { userId: 1, mediaType: 1, externalId: 1, rating: 1 }
+  )
+    .limit(50000)
+    .lean();
+
+  const tally = new Map();
+  for (const c of theirs) {
+    const own = myEntry.get(`${c.mediaType}:${c.externalId}`);
+    if (!own) continue; // same id, different kind of thing
+    const t = tally.get(c.userId) ?? { shared: 0, diffs: [], titles: [] };
+    t.shared++;
+    if (own.rating && c.rating) {
+      t.diffs.push(Math.abs(own.rating - c.rating));
+      // Titles you both loved make the best example
+      if (own.rating >= 4 && c.rating >= 4 && t.titles.length < 2) t.titles.push(own.title);
+    }
+    tally.set(c.userId, t);
+  }
+
+  // Overlap matters most; ratings that agree (out of a 4.5 star spread) count it up to double
+  const scored = [...tally.entries()]
+    .filter(([, t]) => t.shared >= 2)
+    .map(([id, t]) => {
+      const agreement =
+        t.diffs.length >= 3 ? 1 - t.diffs.reduce((a, b) => a + b, 0) / t.diffs.length / 4.5 : 0.5;
+      return { id, t, score: t.shared * (1 + agreement) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, SUGGESTIONS);
+  if (scored.length === 0) return [];
+
+  const people = await peopleByUid(uid, scored.map((s) => s.id));
+  return scored
+    .filter(({ id }) => people.has(id))
+    .map(({ id, t }) => {
+      const loved = t.titles.length ? ` · you both loved ${t.titles.join(' and ')}` : '';
+      return { ...people.get(id), reason: `${t.shared} in common${loved}` };
+    });
+}
+
+// GET /api/users/me/people: who I follow, plus people I might want to
+router.get('/me/people', async (req, res) => {
+  const follows = await Follow.find({ followerId: req.uid }).sort({ createdAt: -1 }).limit(200);
+  const followingIds = follows.map((f) => f.followingId);
+  const exclude = new Set([req.uid, ...followingIds]);
+
+  const [following, mayKnow] = await Promise.all([
+    describePeople(req.uid, followingIds),
+    friendsOfFriends(req.uid, followingIds, exclude),
+  ]);
+
+  // Someone already suggested as a friend of a friend isn't repeated below
+  for (const m of mayKnow) exclude.add(m.uid);
+  const similar = await similarTaste(req.uid, exclude);
+
+  res.json({ following, mayKnow: mayKnow.map((m) => m.person), similar });
 });
 
 // PATCH /api/users/me: edit my display name and bio

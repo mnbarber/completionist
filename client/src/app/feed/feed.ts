@@ -1,3 +1,4 @@
+import { TypeBadge } from '../type-badge/type-badge';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
@@ -7,7 +8,7 @@ import { detailLink, ratingColor, rewatchTag } from '../models/completion';
 
 @Component({
   selector: 'app-feed',
-  imports: [RouterLink],
+  imports: [TypeBadge, RouterLink],
   templateUrl: './feed.html',
   styleUrl: './feed.css',
 })

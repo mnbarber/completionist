@@ -119,6 +119,26 @@
   border-radius: 10px;
   background: var(--lavender);
 }
+/* The photo and name together link to the person's page */
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.person img,
+.person .avatar {
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.person:hover img,
+.person:hover .avatar {
+  border-color: var(--primary);
+}
+.person:hover strong {
+  text-decoration: underline;
+}
 .cast .muted {
   font-size: 0.8rem;
 }

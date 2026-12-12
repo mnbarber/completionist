@@ -106,12 +106,23 @@
     <ul class="cast">
       @for (c of d.cast; track $index) {
         <li>
-          @if (c.photoUrl) {
-            <img [src]="c.photoUrl" [alt]="c.name" loading="lazy" />
+          @if (c.id) {
+            <a class="person" [routerLink]="['/person', c.id]">
+              @if (c.photoUrl) {
+                <img [src]="c.photoUrl" [alt]="c.name" loading="lazy" />
+              } @else {
+                <div class="avatar"></div>
+              }
+              <strong>{{ c.name }}</strong>
+            </a>
           } @else {
-            <div class="avatar"></div>
+            @if (c.photoUrl) {
+              <img [src]="c.photoUrl" [alt]="c.name" loading="lazy" />
+            } @else {
+              <div class="avatar"></div>
+            }
+            <strong>{{ c.name }}</strong>
           }
-          <strong>{{ c.name }}</strong>
           @if (c.role) {
             <span class="muted">{{ c.role }}</span>
           }

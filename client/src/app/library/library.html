@@ -13,7 +13,13 @@
 </div>
 
 <p class="muted">{{ hint() }}</p>
-<app-movie-search class="search" [mediaType]="mediaType()" (picked)="pick($event)" />
+<app-movie-search class="search" [overlay]="true" [mediaType]="mediaType()" (picked)="pick($event)" />
+
+@if (visible().length > 1) {
+  <div class="toolbar">
+    <app-sort-menu [options]="sortOptions()" [(state)]="sort" />
+  </div>
+}
 
 @if (visible().length === 0) {
   <p class="muted">Nothing here yet.</p>

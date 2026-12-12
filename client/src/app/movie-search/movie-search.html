@@ -1,37 +1,47 @@
 <form (ngSubmit)="search()">
-  <input [(ngModel)]="query" name="query" placeholder="Search by title..." autocomplete="off" />
+  <input
+    [(ngModel)]="query"
+    name="query"
+    placeholder="Search by title..."
+    autocomplete="off"
+    (focus)="open.set(true)"
+  />
   <button type="submit" [disabled]="loading()">Search</button>
 </form>
 
-@if (loading()) {
-  <p>Searching...</p>
-}
-@if (error()) {
-  <p class="error">{{ error() }}</p>
-}
-@if (searched() && !loading() && results().length === 0) {
-  <p>No results found.</p>
-}
+@if (showPanel()) {
+  <div class="panel">
+    @if (loading()) {
+      <p class="status">Searching...</p>
+    }
+    @if (error()) {
+      <p class="status error">{{ error() }}</p>
+    }
+    @if (searched() && !loading() && results().length === 0) {
+      <p class="status">No results found.</p>
+    }
 
-<ul class="results">
-  @for (m of results(); track m.externalId) {
-    <li>
-      <button type="button" (click)="picked.emit(m)">
-        @if (m.posterUrl) {
-          <img [src]="m.posterUrl" [alt]="m.title + ' cover'" />
-        } @else {
-          <div class="no-poster"></div>
-        }
-        <span>
-          {{ m.title }}
-          @if (m.year) {
-            ({{ m.year }})
-          }
-          @if (m.creator) {
-            <br /><small>by {{ m.creator }}</small>
-          }
-        </span>
-      </button>
-    </li>
-  }
-</ul>
+    <ul class="results">
+      @for (m of results(); track m.externalId) {
+        <li>
+          <button type="button" (click)="choose(m)">
+            @if (m.posterUrl) {
+              <img [src]="m.posterUrl" [alt]="m.title + ' cover'" />
+            } @else {
+              <div class="no-poster"></div>
+            }
+            <span>
+              {{ m.title }}
+              @if (m.year) {
+                ({{ m.year }})
+              }
+              @if (m.creator) {
+                <br /><small>by {{ m.creator }}</small>
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+}

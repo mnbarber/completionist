@@ -6,6 +6,9 @@
     } @else {
       <strong>&#64;{{ person().username }}</strong>
     }
+    @if (person().reason) {
+      <span class="reason">{{ person().reason }}</span>
+    }
     @if (person().bio) {
       <span class="bio">{{ person().bio }}</span>
     }

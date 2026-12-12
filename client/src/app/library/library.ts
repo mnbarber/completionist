@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, effect } from '@angular/core';
+import { Component, computed, inject, input, signal, effect, linkedSignal } from '@angular/core';
 import {
   Completion,
   EntryChanges,
@@ -21,16 +21,20 @@ import { EpisodeGrids } from '../models/episode';
 import { WatchHistory } from '../watch-history/watch-history';
 import { LogAgain } from '../log-again/log-again';
 import { ModalDialog } from '../modal-dialog/modal-dialog';
+import { SortMenu } from '../sort-menu/sort-menu';
+import { RatingsApi } from '../ratings-api';
+import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../models/sort';
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog],
+  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog, SortMenu],
   templateUrl: './library.html',
   styleUrl: './library.css',
 })
 export class Library {
   private api = inject(CompletionApi);
   private toast = inject(Toast);
+  private ratings = inject(RatingsApi);
 
   mediaType = input.required<MediaType>();
 
@@ -62,9 +66,29 @@ export class Library {
     }))
   );
 
-  protected readonly visible = computed(() =>
-    this.mine().filter((c) => c.status === this.activeStatus())
+  protected readonly sortOptions = computed<SortOption[]>(() => [
+    { key: 'default', label: 'Recently added' },
+    { key: 'mine', label: 'My rating' },
+    { key: 'all', label: 'All ratings' },
+    { key: 'release', label: releaseLabel(this.mediaType()) },
+    { key: 'title', label: 'Title' },
+  ]);
+
+  // Each media page remembers its own sort
+  protected readonly sort = linkedSignal(() =>
+    loadSort(`library:${this.mediaType()}`, this.sortOptions())
   );
+
+  protected readonly visible = computed(() => {
+    const here = this.mine().filter((c) => c.status === this.activeStatus());
+    const sort = this.sort();
+    return sortItems(here, sort, (c) => {
+      if (sort.key === 'mine') return c.rating;
+      if (sort.key === 'all') return this.ratings.averageOf(c);
+      if (sort.key === 'release') return c.year;
+      return null;
+    });
+  });
 
   protected readonly hint = computed(() => {
     const type = this.mediaType();
@@ -193,6 +217,13 @@ export class Library {
   protected readonly grids = signal<EpisodeGrids>({});
 
   constructor() {
+    effect(() => saveSort(`library:${this.mediaType()}`, this.sort()));
+
+    // Everyone's ratings are only fetched once someone sorts by them
+    effect(() => {
+      if (this.sort().key === 'all') this.ratings.load(this.mine());
+    });
+
     effect((onCleanup) => {
       const name = this.people.username();
 

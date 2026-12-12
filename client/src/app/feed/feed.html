@@ -30,6 +30,7 @@
         <li>
           @if (item.externalId; as ext) {
             <a class="cover" [routerLink]="detailLink(item.mediaType, ext)" [title]="item.title">
+              <app-type-badge [type]="item.mediaType" />
               @if (item.posterUrl) {
                 <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
               } @else {
@@ -38,6 +39,7 @@
             </a>
           } @else {
             <span class="cover" [title]="item.title">
+              <app-type-badge [type]="item.mediaType" />
               @if (item.posterUrl) {
                 <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
               } @else {
@@ -84,6 +86,7 @@
       @for (item of popular(); track item.mediaType + item.externalId) {
         <li>
           <a class="cover" [routerLink]="detailLink(item.mediaType, item.externalId)" [title]="item.title">
+            <app-type-badge [type]="item.mediaType" />
             @if (item.posterUrl) {
               <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
             } @else {

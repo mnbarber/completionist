@@ -21,6 +21,8 @@ import { migrateReviews } from './lib/migrateReviews.js';
 import plexRouter from './routes/plex.js';
 import recommendationsRouter from './routes/recommendations.js';
 import listsRouter from './routes/lists.js';
+import ratingsRouter from './routes/ratings.js';
+import personRouter from './routes/person.js';
 
 const app = express();
 
@@ -43,6 +45,8 @@ app.use('/api/reviews', reviewsRouter);
 app.use('/api/plex', plexRouter);
 app.use('/api/recommendations', recommendationsRouter);
 app.use('/api/lists', listsRouter);
+app.use('/api/ratings', ratingsRouter);
+app.use('/api/person', personRouter);
 
 const PORT = process.env.PORT || 3000;
 

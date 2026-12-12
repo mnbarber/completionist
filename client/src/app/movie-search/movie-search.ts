@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MovieSearchApi } from '../movie-search-api';
@@ -10,19 +10,36 @@ import { SearchResult } from '../models/search-result';
   imports: [FormsModule],
   templateUrl: './movie-search.html',
   styleUrl: './movie-search.css',
+  host: {
+    '[class.overlay]': 'overlay()',
+    '(document:click)': 'onDocumentClick($event)',
+    '(keydown.escape)': 'open.set(false)',
+  },
 })
 export class MovieSearch {
   private api = inject(MovieSearchApi);
   private sub?: Subscription;
 
+  private host = inject(ElementRef<HTMLElement>);
+
   mediaType = input.required<MediaType>();
   picked = output<SearchResult>();
+
+  // Show results in a dropdown over the page instead of pushing it down
+  overlay = input(false);
 
   query = '';
   results = signal<SearchResult[]>([]);
   loading = signal(false);
   searched = signal(false);
   error = signal('');
+
+  // Whether the dropdown is showing; results are kept so clicking back in reopens them
+  readonly open = signal(true);
+  protected readonly hasPanel = computed(
+    () => this.loading() || !!this.error() || this.searched() || this.results().length > 0
+  );
+  protected readonly showPanel = computed(() => this.hasPanel() && (!this.overlay() || this.open()));
 
   constructor() {
     // Start fresh whenever the tab changes
@@ -43,6 +60,7 @@ export class MovieSearch {
 
     this.loading.set(true);
     this.error.set('');
+    this.open.set(true);
 
     this.sub?.unsubscribe();
     this.sub = this.api.search(this.mediaType(), q).subscribe({
@@ -56,5 +74,16 @@ export class MovieSearch {
         this.loading.set(false);
       },
     });
+  }
+
+  protected choose(result: SearchResult) {
+    if (this.overlay()) this.open.set(false);
+    this.picked.emit(result);
+  }
+
+  protected onDocumentClick(event: MouseEvent) {
+    if (this.overlay() && !this.host.nativeElement.contains(event.target as Node)) {
+      this.open.set(false);
+    }
   }
 }

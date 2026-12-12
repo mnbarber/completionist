@@ -45,6 +45,7 @@
           <li>
             @if (f.externalId; as ext) {
               <a class="cover" [routerLink]="detailLink(f.mediaType, ext)" [title]="f.title">
+                <app-type-badge [type]="f.mediaType" />
                 @if (f.posterUrl) {
                   <img [src]="f.posterUrl" [alt]="f.title" />
                 } @else {
@@ -53,6 +54,7 @@
               </a>
             } @else {
               <span class="cover" [title]="f.title">
+                <app-type-badge [type]="f.mediaType" />
                 @if (f.posterUrl) {
                   <img [src]="f.posterUrl" [alt]="f.title" />
                 } @else {
@@ -95,6 +97,10 @@
 
   @if (visible().length === 0) {
     <p class="muted">Nothing here yet.</p>
+  } @else if (visible().length > 1) {
+    <div class="toolbar">
+      <app-sort-menu [options]="sortOptions()" [(state)]="sort" />
+    </div>
   }
 
   <div class="card-grid">

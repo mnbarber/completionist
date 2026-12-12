@@ -14,6 +14,7 @@ import { ShowDetail } from './show-detail/show-detail';
 import { Stats } from './stats/stats';
 import { Lists } from './lists/lists';
 import { ListPage } from './list-page/list-page';
+import { PersonPage } from './person-page/person-page';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -43,6 +44,7 @@ export const routes: Routes = [
   { path: 'browse', component: Browse },
   { path: 'details/:type/:id', component: Details },
   { path: 'people', component: People },
+  { path: 'person/:id', component: PersonPage },
   { path: 'stats', component: Stats },
   { path: 'import', component: DataImport },
   { path: 'plex', component: PlexPage },

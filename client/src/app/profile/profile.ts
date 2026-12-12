@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { TypeBadge } from '../type-badge/type-badge';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
@@ -16,16 +17,22 @@ import { MovieCard } from '../movie-card/movie-card';
 import { ProfileEdit } from '../profile-edit/profile-edit';
 import { EpisodeApi } from '../episode-api';
 import { EpisodeGrids } from '../models/episode';
+import { SortMenu } from '../sort-menu/sort-menu';
+import { RatingsApi } from '../ratings-api';
+import { CompletionApi } from '../completion-api';
+import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../models/sort';
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, MovieCard, ProfileEdit],
+  imports: [TypeBadge, RouterLink, MovieCard, ProfileEdit, SortMenu],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
 export class Profile {
   private api = inject(PeopleApi);
   private episodeApi = inject(EpisodeApi);
+  private ratings = inject(RatingsApi);
+  private library = inject(CompletionApi);
   protected readonly grids = signal<EpisodeGrids>({});
 
   username = input.required<string>();
@@ -68,12 +75,45 @@ export class Profile {
     return picked && statusesFor(this.activeType()).includes(picked) ? picked : 'done';
   });
 
-  protected readonly visible = computed(() =>
-    this.ofType().filter((c) => c.status === this.activeStatus())
+  // On someone else's profile you can sort by their ratings or by yours
+  protected readonly sortOptions = computed<SortOption[]>(() => {
+    const p = this.profile();
+    const options: SortOption[] = [{ key: 'default', label: 'Recently added' }];
+    if (p && !p.isMe) options.push({ key: 'theirs', label: `${p.displayName || '@' + p.username}'s rating` });
+    options.push(
+      { key: 'mine', label: 'My rating' },
+      { key: 'all', label: 'All ratings' },
+      { key: 'release', label: releaseLabel(this.activeType()) },
+      { key: 'title', label: 'Title' }
+    );
+    return options;
+  });
+
+  protected readonly sort = linkedSignal(() =>
+    loadSort(`profile:${this.activeType()}`, this.sortOptions())
   );
 
+  protected readonly visible = computed(() => {
+    const here = this.ofType().filter((c) => c.status === this.activeStatus());
+    const sort = this.sort();
+    const isMe = this.profile()?.isMe;
+    return sortItems(here, sort, (c) => {
+      if (sort.key === 'theirs') return c.rating;
+      if (sort.key === 'mine') return isMe ? c.rating : this.library.myRatingOf(c.mediaType, c.externalId);
+      if (sort.key === 'all') return this.ratings.averageOf(c);
+      if (sort.key === 'release') return c.year;
+      return null;
+    });
+  });
+
   constructor() {
-        effect((onCleanup) => {
+    effect(() => saveSort(`profile:${this.activeType()}`, this.sort()));
+
+    effect(() => {
+      if (this.sort().key === 'all') this.ratings.load(this.ofType());
+    });
+
+    effect((onCleanup) => {
       const name = this.username();
       this.loading.set(true);
       this.notFound.set(false);

@@ -1,0 +1,90 @@
+<button type="button" class="ghost back" (click)="back()">&larr; Back</button>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (person(); as p) {
+  <div class="hero">
+    @if (p.photoUrl) {
+      <img class="photo" [src]="p.photoUrl" [alt]="p.name" />
+    } @else {
+      <div class="photo empty"></div>
+    }
+
+    <div class="summary">
+      <h2>{{ p.name }}</h2>
+      @if (facts().length) {
+        <p class="facts">{{ facts().join(' · ') }}</p>
+      }
+      @if (p.bio) {
+        <p class="bio" [class.open]="bioOpen()">{{ p.bio }}</p>
+        @if (p.bio.length > 400) {
+          <button type="button" class="more" (click)="bioOpen.set(!bioOpen())">
+            {{ bioOpen() ? 'Less' : 'More' }}
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="bar">
+    @if (counts().movie && counts().tv) {
+      <div class="tabs">
+        <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">
+          All ({{ counts().all }})
+        </button>
+        <button type="button" [class.active]="filter() === 'movie'" (click)="filter.set('movie')">
+          Movies ({{ counts().movie }})
+        </button>
+        <button type="button" [class.active]="filter() === 'tv'" (click)="filter.set('tv')">
+          Shows ({{ counts().tv }})
+        </button>
+      </div>
+    } @else {
+      <h3>{{ counts().all }} {{ counts().all === 1 ? 'credit' : 'credits' }}</h3>
+    }
+    @if (counts().all > 1) {
+      <app-sort-menu [options]="sortOptions" [(state)]="sort" />
+    }
+  </div>
+
+  @if (counts().all === 0) {
+    <p class="muted">TMDB doesn't list any movies or shows for {{ p.name }} yet.</p>
+  }
+
+  <ul class="posters">
+    @for (c of visible(); track c.mediaType + c.externalId) {
+      <li>
+        <a class="cover" [routerLink]="detailLink(c.mediaType, c.externalId)" [title]="c.title">
+          <app-type-badge [type]="c.mediaType" />
+          @if (c.posterUrl) {
+            <img [src]="c.posterUrl" [alt]="c.title" loading="lazy" />
+          } @else {
+            <span class="blank">{{ c.title }}</span>
+          }
+        </a>
+        <a class="title" [routerLink]="detailLink(c.mediaType, c.externalId)">{{ c.title }}</a>
+        <p class="meta">
+          @if (c.year) { {{ c.year }} }
+          @if (c.year && c.episodes > 1) { · }
+          @if (c.episodes > 1) { {{ c.episodes }} episodes }
+        </p>
+        @if (c.role) {
+          <p class="role" [title]="c.role">{{ c.role }}</p>
+        }
+        @if (myRating(c); as r) {
+          <p class="mine" [style.color]="ratingColor(r)" title="Your rating">{{ stars(r) }}</p>
+        } @else if (seen(c)) {
+          <p class="mine seen" title="You've finished this">✓ Seen</p>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (hasMore()) {
+    <div class="load-more">
+      <button type="button" class="ghost" (click)="showMore()">Show more</button>
+    </div>
+  }
+}

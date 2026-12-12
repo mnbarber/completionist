@@ -31,6 +31,7 @@ const prettyDate = (iso) =>
 
 const topCast = (cast) =>
   (cast ?? []).slice(0, 8).map((c) => ({
+    id: c.id, // TMDB person id, for their page
     name: c.name,
     role: c.character || null,
     photoUrl: tmdbImage(c.profile_path, 'w185'),

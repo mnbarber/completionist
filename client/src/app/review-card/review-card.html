@@ -31,6 +31,63 @@
     <p class="text">{{ review().text }}</p>
   }
 
+  @if (chips().length || !review().isMine) {
+    <div class="reactions">
+      @for (c of chips(); track c.key) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="c.mine"
+          [disabled]="review().isMine"
+          [attr.aria-pressed]="c.mine"
+          [title]="c.title"
+          [attr.aria-label]="c.title"
+          (click)="toggleReaction(c.key)"
+        >
+          <span class="emoji">{{ c.emoji }}</span> {{ c.count }}
+        </button>
+      }
+
+      @if (!review().isMine) {
+        <div class="picker-wrap">
+          <button
+            type="button"
+            class="chip add"
+            aria-label="Add a reaction"
+            title="Add a reaction"
+            [attr.aria-expanded]="pickerOpen()"
+            (click)="pickerOpen.set(!pickerOpen())"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="13" r="8" />
+              <path d="M8 15.5c1.6 1.6 4.4 1.6 6 0" />
+              <circle class="dot" cx="8.5" cy="11" r="1" />
+              <circle class="dot" cx="13.5" cy="11" r="1" />
+              <path d="M19.5 2.5v5M17 5h5" />
+            </svg>
+          </button>
+          @if (pickerOpen()) {
+            <div class="picker" role="menu" aria-label="Reactions">
+              @for (p of palette; track p.key) {
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  [class.on]="isMineReaction(p.key)"
+                  [attr.aria-checked]="isMineReaction(p.key)"
+                  [attr.aria-label]="p.label"
+                  [title]="p.label"
+                  (click)="toggleReaction(p.key)"
+                >
+                  {{ p.emoji }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
   <footer class="actions">
     @if (review().isMine) {
       <span class="muted">

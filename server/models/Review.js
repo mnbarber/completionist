@@ -13,6 +13,11 @@ const reviewSchema = new mongoose.Schema(
     spoiler: { type: Boolean, default: false },
     likedBy: { type: [String], default: [] },
     likeCount: { type: Number, default: 0 },
+    // Emoji reactions from other people, by name ('love', 'laugh', ...). One of each per person.
+    reactions: {
+      type: [{ _id: false, key: { type: String, required: true }, userId: { type: String, required: true } }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

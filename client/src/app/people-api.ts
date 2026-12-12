@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
-import { Person } from './models/person';
+import { PeopleOverview, Person } from './models/person';
 import { ProfileData } from './models/profile-data';
 import { FeedItem } from './models/feed-item';
 import { PopularItem } from './models/popular-item';
@@ -76,6 +76,11 @@ loadProfile() {
 
   profile(username: string) {
     return this.http.get<ProfileData>(`${this.baseUrl}/${encodeURIComponent(username)}`);
+  }
+
+  // Who I follow, friends of friends, and people with similar taste
+  overview() {
+    return this.http.get<PeopleOverview>(`${this.baseUrl}/me/people`);
   }
 
   connections(username: string, kind: 'followers' | 'following') {

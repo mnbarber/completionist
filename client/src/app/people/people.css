@@ -14,3 +14,47 @@ ul {
   padding: 0;
   list-style: none;
 }
+.group {
+  margin: 1.75rem 0;
+}
+
+/* Small caps headings, like the rows on the home page */
+.group h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.group-head h3 {
+  margin: 0;
+}
+.group > h3 {
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.more {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.more:hover:not(:disabled) {
+  background: none;
+  color: var(--text);
+}

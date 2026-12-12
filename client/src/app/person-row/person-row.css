@@ -24,6 +24,7 @@
   font-size: 0.9rem;
   color: var(--text-muted);
 }
+.reason,
 .bio {
   flex-basis: 100%;
   overflow: hidden;
@@ -34,4 +35,9 @@
 }
 button {
   flex-shrink: 0;
+}
+/* The reason someone is suggested, in the accent color so it reads apart from the bio */
+.reason {
+  font-size: 0.82rem;
+  color: var(--primary);
 }

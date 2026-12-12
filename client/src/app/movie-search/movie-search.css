@@ -37,3 +37,36 @@ form input {
 .no-poster {
   background: var(--lavender);
 }
+/* Dropdown mode: results float over the cards below instead of pushing them */
+:host.overlay {
+  position: relative;
+  z-index: 5; /* over the cards, but under the sticky top bar (10) */
+}
+:host.overlay form {
+  margin-bottom: 0;
+}
+:host.overlay .panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  max-height: min(28rem, 60vh);
+  overflow-y: auto;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+:host.overlay .results {
+  gap: 0.2rem;
+}
+:host.overlay .results button {
+  border-color: transparent;
+}
+:host.overlay .results button:hover {
+  background: var(--surface-2);
+}
+:host.overlay .status {
+  margin: 0.4rem 0.5rem;
+}

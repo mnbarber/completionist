@@ -6,6 +6,8 @@ import { EpisodeApi } from '../episode-api';
 import { Episode, EpisodeLog, SeasonData, ShowInfo } from '../models/episode';
 import { EpisodeGrid } from '../episode-grid/episode-grid';
 import { StarRating } from '../star-rating/star-rating';
+import { CompletionApi } from '../completion-api';
+import { detailLink } from '../models/completion';
 
 @Component({
   selector: 'app-show-detail',
@@ -15,9 +17,22 @@ import { StarRating } from '../star-rating/star-rating';
 })
 export class ShowDetail {
   private api = inject(EpisodeApi);
+  private library = inject(CompletionApi);
   private seasonSub?: Subscription;
 
   completionId = input.required<string>();
+
+  // Back goes to the show's own page; until the library loads (or for an old
+  // entry with no TMDB id) it falls back to the Shows list
+  protected readonly backLink = computed(() => {
+    const entry = this.library.completions().find((c) => c.id === this.completionId());
+    return entry?.externalId ? detailLink('tv', entry.externalId) : ['/stuff/shows'];
+  });
+
+  protected readonly backLabel = computed(() => {
+    const entry = this.library.completions().find((c) => c.id === this.completionId());
+    return entry?.externalId ? `Back to ${entry.title}` : 'Back to shows';
+  });
 
   protected readonly show = signal<ShowInfo | null>(null);
   protected readonly logs = signal<EpisodeLog[]>([]);
