@@ -52,6 +52,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
+  overflow: visible;
+}
+/* A dark outline behind the stroke, like game text */
+.brand .check .outline {
+  stroke: color-mix(in srgb, var(--r5) 25%, black);
+  stroke-width: 6.4;
 }
 .brand a:hover .check,
 .brand a:focus-visible .check {
@@ -72,11 +78,20 @@
   }
   55% {
     opacity: 1;
-    transform: translateY(-0.45em) scale(1);
+    transform: translate(0.05em, -0.45em) rotate(0deg);
+  }
+  /* A gentle sway side to side as it rises */
+  70% {
+    opacity: 0.85;
+    transform: translate(-0.12em, -0.85em) rotate(-7deg);
+  }
+  85% {
+    opacity: 0.45;
+    transform: translate(0.12em, -1.25em) rotate(6deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(-1.6em) scale(0.9);
+    transform: translate(0, -1.6em) rotate(0deg) scale(0.9);
   }
 }
 
