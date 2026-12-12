@@ -6,6 +6,7 @@ import Follow from '../models/Follow.js';
 import User from '../models/User.js';
 import Watch from '../models/Watch.js';
 import { requireAuth } from '../middleware/auth.js';
+import { notify, unnotify } from '../lib/notify.js';
 import { ID_FORMAT, toExternalId } from '../lib/ids.js';
 
 const router = Router();
@@ -50,7 +51,10 @@ router.post('/like/:reviewId', async (req, res) => {
     { $addToSet: { likedBy: req.uid }, $inc: { likeCount: 1 } },
     { new: true }
   );
-  if (review) return res.json({ likeCount: review.likeCount, likedByMe: true });
+  if (review) {
+    await notify({ userId: review.userId, actorId: req.uid, type: 'like', reviewId: review.id });
+    return res.json({ likeCount: review.likeCount, likedByMe: true });
+  }
 
   // No change was made: it doesn't exist, it's yours, or you already liked it
   const existing = await Review.findById(req.params.reviewId);
@@ -72,7 +76,10 @@ router.delete('/like/:reviewId', async (req, res) => {
     { $pull: { likedBy: req.uid }, $inc: { likeCount: -1 } },
     { new: true }
   );
-  if (review) return res.json({ likeCount: review.likeCount, likedByMe: false });
+  if (review) {
+    await unnotify({ userId: review.userId, actorId: req.uid, type: 'like', reviewId: review.id });
+    return res.json({ likeCount: review.likeCount, likedByMe: false });
+  }
 
   const existing = await Review.findById(req.params.reviewId);
   if (!existing) return res.status(404).json({ error: 'Not found' });
@@ -94,7 +101,10 @@ router.post('/react/:reviewId/:key', async (req, res) => {
     { $push: { reactions: { key, userId: req.uid } } },
     { new: true }
   );
-  if (review) return res.json({ reactions: summarize(review.reactions, req.uid) });
+  if (review) {
+    await notify({ userId: review.userId, actorId: req.uid, type: 'reaction', reviewId, reactionKey: key });
+    return res.json({ reactions: summarize(review.reactions, req.uid) });
+  }
 
   const existing = await Review.findById(reviewId);
   if (!existing) return res.status(404).json({ error: 'Not found' });
@@ -115,6 +125,7 @@ router.delete('/react/:reviewId/:key', async (req, res) => {
     { new: true }
   );
   if (!review) return res.status(404).json({ error: 'Not found' });
+  await unnotify({ userId: review.userId, actorId: req.uid, type: 'reaction', reviewId, reactionKey: key });
   res.json({ reactions: summarize(review.reactions, req.uid) });
 });
 

@@ -76,3 +76,14 @@ app-star-rating {
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
+/* Stars on Want cards: rating one marks it finished */
+.quick-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+}
+.quick-rate .hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

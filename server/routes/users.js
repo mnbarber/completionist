@@ -4,6 +4,7 @@ import Follow from '../models/Follow.js';
 import { requireAuth } from '../middleware/auth.js';
 import Completion from '../models/Completion.js';
 import mongoose from 'mongoose';
+import { notify, unnotify } from '../lib/notify.js';
 
 const MAX_FAVORITES = 5;
 
@@ -332,6 +333,7 @@ router.post('/:username/follow', async (req, res) => {
     // 11000 means "already following", which is fine
     if (err.code !== 11000) return res.status(500).json({ error: 'Could not follow.' });
   }
+  await notify({ userId: target.uid, actorId: req.uid, type: 'follow' });
   res.status(204).end();
 });
 
@@ -341,6 +343,7 @@ router.delete('/:username/follow', async (req, res) => {
   if (!target) return res.status(404).json({ error: 'User not found' });
 
   await Follow.deleteOne({ followerId: req.uid, followingId: target.uid });
+  await unnotify({ userId: target.uid, actorId: req.uid, type: 'follow' });
   res.status(204).end();
 });
 

@@ -44,6 +44,17 @@
         }
       </p>
     }
+    @if (completion().status !== 'done' && editable()) {
+      <!-- Rating something on Want or Currently marks it finished today -->
+      <div class="quick-rate">
+        <app-star-rating
+          [clearable]="false"
+          [label]="'Rate ' + completion().title + ' to mark it finished'"
+          (rated)="onRated($event)"
+        />
+        <span class="hint">Rate to finish</span>
+      </div>
+    }
     @if (completion().spoiler) {
       <p class="notes muted">Has a review with spoilers</p>
     } @else if (completion().review) {

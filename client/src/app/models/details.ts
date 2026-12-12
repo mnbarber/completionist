@@ -29,7 +29,15 @@ export interface MediaDetails {
   credits: CreditGroup[];
   cast: CastMember[];
   facts: Fact[];
+  // Outside scores for movies and shows, when OMDb has them
+  scores?: OutsideScores | null;
 }
+export interface OutsideScores {
+  rottenTomatoes: { score: number; url: string } | null; // percent
+  imdb: { score: number; votes: number | null; url: string } | null; // out of 10
+  metacritic: { score: number; url: string } | null; // out of 100
+}
+
 // Something a person was in, from their TMDB page
 export interface PersonCredit {
   mediaType: 'movie' | 'tv';

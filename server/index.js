@@ -23,6 +23,7 @@ import recommendationsRouter from './routes/recommendations.js';
 import listsRouter from './routes/lists.js';
 import ratingsRouter from './routes/ratings.js';
 import personRouter from './routes/person.js';
+import notificationsRouter from './routes/notifications.js';
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use('/api/recommendations', recommendationsRouter);
 app.use('/api/lists', listsRouter);
 app.use('/api/ratings', ratingsRouter);
 app.use('/api/person', personRouter);
+app.use('/api/notifications', notificationsRouter);
 
 const PORT = process.env.PORT || 3000;
 

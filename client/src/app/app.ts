@@ -10,10 +10,12 @@ import { Toasts } from './toasts/toasts';
 import { PlexSync } from './plex-sync';
 import { NewPlays } from './new-plays/new-plays';
 import { NavSearch } from './nav-search/nav-search';
+import { NotificationBell } from './notification-bell/notification-bell';
+import { Notifications } from './notifications';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -23,8 +25,15 @@ export class App {
   protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
   protected readonly plexSync = inject(PlexSync);
+  private notifications = inject(Notifications);
 
   constructor() {
+    // The bell only checks once you have a username, since that's when it shows
+    effect(() => {
+      if (this.people.username()) this.notifications.start();
+      else this.notifications.stop();
+    });
+
     effect(() => {
       if (this.auth.user()) {
         this.api.load();

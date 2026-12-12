@@ -1,0 +1,46 @@
+<button
+  type="button"
+  class="bell"
+  [class.has-unread]="notes.unread() > 0"
+  [attr.aria-label]="notes.unread() ? 'Notifications, ' + notes.unread() + ' new' : 'Notifications'"
+  [attr.aria-expanded]="isOpen()"
+  title="Notifications"
+  (click)="toggle()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 2.5 7H3.5c.7-1 2.5-2.5 2.5-7z" />
+    <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
+  </svg>
+  @if (notes.unread() > 0) {
+    <span class="badge" aria-hidden="true">{{ notes.unread() > 9 ? '9+' : notes.unread() }}</span>
+  }
+</button>
+
+@if (isOpen()) {
+  <div class="panel" role="dialog" aria-label="Notifications">
+    <h3>Notifications</h3>
+    @if (notes.loading() && notes.items().length === 0) {
+      <p class="status">Loading...</p>
+    } @else if (notes.error()) {
+      <p class="status error">{{ notes.error() }}</p>
+    } @else if (notes.items().length === 0) {
+      <p class="status">
+        Nothing yet. When someone follows you or reacts to one of your reviews, it'll show up here.
+      </p>
+    } @else {
+      <ul>
+        @for (n of notes.items(); track n.id) {
+          <li>
+            <a [routerLink]="link(n)" [class.unread]="!n.read" (click)="close()">
+              <span class="avatar" aria-hidden="true">{{ n.actor.username.charAt(0).toUpperCase() }}</span>
+              <span class="text">
+                <strong>{{ name(n) }}</strong> {{ action(n) }}
+                <span class="when">{{ ago(n.at) }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

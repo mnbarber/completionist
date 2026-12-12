@@ -154,3 +154,73 @@
     max-width: none;
   }
 }
+/* Outside scores (Rotten Tomatoes, IMDb, Metacritic), each linking out to its site */
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.score span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.tomato:hover {
+  border-color: #fa320a;
+}
+.tomato.rotten:hover {
+  border-color: #0ac855;
+}
+.tomato svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.imdb:hover {
+  border-color: #f5c518;
+}
+.imdb .mark {
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: #f5c518;
+  color: #000;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.metacritic:hover {
+  border-color: #66cc33;
+}
+/* Metacritic's own colors: green 61+, yellow 40-60, red under 40 */
+.metacritic .box {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.4rem;
+  padding: 0 0.2rem;
+  border-radius: 4px;
+  background: #66cc33;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.metacritic .box.mixed {
+  background: #ffcc33;
+  color: #000;
+}
+.metacritic .box.bad {
+  background: #ff0000;
+}

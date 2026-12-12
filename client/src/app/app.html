@@ -26,6 +26,7 @@
       </button>
     }
     @if (people.username(); as name) {
+      <app-notification-bell />
       <a class="me" [routerLink]="['/u', name]">&#64;{{ name }}</a>
       <button type="button" class="ghost" (click)="auth.signOut()">Log out</button>
     }

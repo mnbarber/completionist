@@ -3,6 +3,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { toYear, tmdbImage } from '../lib/media.js';
 import { cached } from '../lib/cache.js';
+import { outsideScores } from '../lib/omdb.js';
 import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
 import { ID_FORMAT, OPEN_LIBRARY_ID, toExternalId } from '../lib/ids.js';
 
@@ -108,7 +109,9 @@ const providers = {
   async movie(id) {
     const m = await tmdbGet(`/movie/${id}?append_to_response=credits`);
     const directors = m.credits.crew.filter((p) => p.job === 'Director').map((p) => p.name);
+    const scores = await outsideScores(m.imdb_id, m.title);
     return {
+      scores,
       title: m.title,
       year: toYear(m.release_date),
       tagline: m.tagline || null,
@@ -125,9 +128,11 @@ const providers = {
   },
 
   async tv(id) {
-    const s = await tmdbGet(`/tv/${id}?append_to_response=credits`);
+    const s = await tmdbGet(`/tv/${id}?append_to_response=credits,external_ids`);
     const creators = (s.created_by ?? []).map((p) => p.name);
+    const scores = await outsideScores(s.external_ids?.imdb_id, s.name);
     return {
+      scores,
       title: s.name,
       year: toYear(s.first_air_date),
       tagline: s.tagline || null,

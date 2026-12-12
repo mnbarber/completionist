@@ -242,6 +242,16 @@ export class Library {
   }
 
   protected rate(id: string, rating: number) {
+    const entry = this.api.completions().find((c) => c.id === id);
+    if (entry && entry.status !== 'done') {
+      // Rating straight from Want or Currently counts as finishing it today
+      this.api.update(
+        id,
+        { status: 'done', rating, finishedOn: new Date().toLocaleDateString('en-CA') },
+        `Rated "${entry.title}" and moved it to Completed.`
+      );
+      return;
+    }
     this.api.update(id, { rating });
   }
 
