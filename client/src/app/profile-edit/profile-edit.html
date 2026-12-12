@@ -10,6 +10,104 @@
     <small>{{ form.controls.bio.value.length }}/160</small>
   </label>
 
+  <fieldset class="favorites">
+    <legend>Favorites</legend>
+    <small>Pick up to 5 things you love. Drag them, or use the arrows, to change the order.</small>
+
+    <ol class="slots">
+      @for (slot of slots(); track $index; let i = $index) {
+        <li
+          [class.over]="dragOver() === i"
+          (dragover)="onDragOver(i, $event)"
+          (dragleave)="dragOver.set(null)"
+          (drop)="onDrop(i, $event)"
+        >
+          @if (slot) {
+            <div
+              class="poster"
+              draggable="true"
+              [title]="slot.title"
+              (dragstart)="onDragStart(i, $event)"
+              (dragend)="onDragEnd()"
+            >
+              @if (slot.posterUrl) {
+                <img [src]="slot.posterUrl" [alt]="slot.title" draggable="false" />
+              } @else {
+                <span class="blank">{{ slot.title }}</span>
+              }
+              <button
+                type="button"
+                class="remove"
+                [attr.aria-label]="'Remove ' + slot.title"
+                (click)="removeAt(i)"
+              >
+                ×
+              </button>
+            </div>
+            <div class="order">
+              <button
+                type="button"
+                [disabled]="i === 0"
+                [attr.aria-label]="'Move ' + slot.title + ' earlier'"
+                (click)="move(i, i - 1)"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                [disabled]="i === picks().length - 1"
+                [attr.aria-label]="'Move ' + slot.title + ' later'"
+                (click)="move(i, i + 1)"
+              >
+                ›
+              </button>
+            </div>
+          } @else {
+            <button type="button" class="empty" aria-label="Add a favorite" (click)="openPicker()">
+              +
+            </button>
+          }
+        </li>
+      }
+    </ol>
+
+    @if (pickerOpen() && !full()) {
+      <div class="picker">
+        <div class="picker-head">
+          <input
+            type="search"
+            placeholder="Search your library..."
+            aria-label="Search your library for a favorite"
+            autocomplete="off"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            (keydown.enter)="$event.preventDefault()"
+          />
+          <button type="button" class="ghost" (click)="pickerOpen.set(false)">Done</button>
+        </div>
+
+        @if (choices().length === 0) {
+          <p class="muted">Nothing matches. Favorites come from things you've started or finished.</p>
+        } @else {
+          <ul class="choices">
+            @for (c of choices(); track c.id) {
+              <li>
+                <button type="button" [title]="c.title" (click)="add(c)">
+                  @if (c.posterUrl) {
+                    <img [src]="c.posterUrl" [alt]="c.title" loading="lazy" />
+                  } @else {
+                    <span class="blank">{{ c.title }}</span>
+                  }
+                  <span class="kind">{{ typeLabel(c.mediaType) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </fieldset>
+
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }

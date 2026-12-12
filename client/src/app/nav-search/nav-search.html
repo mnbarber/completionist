@@ -1,6 +1,9 @@
-<div class="search">
+<div class="search" [class.expanded]="expanded()" (focusout)="onFocusOut($event)">
   <input
+    #field
     type="search"
+    [attr.tabindex]="expanded() ? null : -1"
+    [attr.aria-hidden]="!expanded()"
     placeholder="Search everything"
     aria-label="Search movies, shows, books, and games"
     autocomplete="off"
@@ -8,8 +11,27 @@
     (input)="onInput($event)"
     (focus)="open.set(true)"
     (keydown.enter)="onEnter()"
-    (keydown.escape)="open.set(false)"
+    (keydown.escape)="close()"
   />
+  <!-- mousedown is cancelled so clicking the X doesn't blur the field first -->
+  <button
+    type="button"
+    class="toggle"
+    [attr.aria-label]="expanded() ? 'Close search' : 'Search'"
+    [attr.aria-expanded]="expanded()"
+    [title]="expanded() ? 'Close search' : 'Search'"
+    (mousedown)="$event.preventDefault()"
+    (click)="toggle()"
+  >
+    @if (expanded()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6" />
+        <path d="M15 15l5 5" />
+      </svg>
+    }
+  </button>
 
   @if (open() && query().length >= 2) {
     <div class="results" role="listbox">

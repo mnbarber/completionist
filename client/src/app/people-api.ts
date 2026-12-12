@@ -4,6 +4,8 @@ import { tap } from 'rxjs';
 import { Person } from './models/person';
 import { ProfileData } from './models/profile-data';
 import { FeedItem } from './models/feed-item';
+import { PopularItem } from './models/popular-item';
+import { Completion } from './models/completion';
 import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -62,6 +64,14 @@ loadProfile() {
 
   feed() {
     return this.http.get<FeedItem[]>(`${environment.apiUrl}/api/feed`);
+  }
+
+  saveFavorites(ids: string[]) {
+    return this.http.put<Completion[]>(`${this.baseUrl}/me/favorites`, { ids });
+  }
+
+  popular() {
+    return this.http.get<PopularItem[]>(`${environment.apiUrl}/api/feed/popular`);
   }
 
   profile(username: string) {

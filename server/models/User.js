@@ -22,6 +22,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 160,
       default: ''
+    },
+    // Up to five library entries (by id) shown at the top of the profile, in order
+    favorites: {
+      type: [String],
+      default: [],
+      validate: { validator: (v) => v.length <= 5, message: 'You can pick up to 5 favorites.' },
     }
   },
   { timestamps: true }

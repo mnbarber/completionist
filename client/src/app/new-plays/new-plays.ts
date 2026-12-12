@@ -24,6 +24,7 @@ export class NewPlays {
   protected readonly review = signal('');
   protected readonly spoiler = signal(false);
   protected readonly showReview = signal(false);
+  protected readonly showOverview = signal(false);
 
   // Swiping
   protected readonly dragX = signal(0);
@@ -75,6 +76,7 @@ export class NewPlays {
     this.review.set('');
     this.spoiler.set(false);
     this.showReview.set(false);
+    this.showOverview.set(false);
   }
 
   protected setRating(rating: number | null) {

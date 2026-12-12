@@ -18,9 +18,8 @@
       <a routerLink="/stats" routerLinkActive="active">Stats</a>
     </nav>
   }
-  <app-nav-search />
-
   <div class="actions">
+    <app-nav-search />
     @if (plexSync.queueCount() > 0 && !plexSync.modalOpen()) {
       <button type="button" (click)="plexSync.modalOpen.set(true)">
         Rate {{ plexSync.queueCount() }} new
@@ -30,8 +29,27 @@
       <a class="me" [routerLink]="['/u', name]">&#64;{{ name }}</a>
       <button type="button" class="ghost" (click)="auth.signOut()">Log out</button>
     }
-    <button type="button" class="ghost" (click)="theme.toggle()">
-      {{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}
+    <button
+      type="button"
+      class="theme-toggle"
+      role="switch"
+      aria-label="Dark mode"
+      [attr.aria-checked]="theme.mode() === 'dark'"
+      [class.dark]="theme.mode() === 'dark'"
+      [title]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      (click)="theme.toggle()"
+    >
+      <span class="knob" aria-hidden="true">
+        <svg class="sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4.5" />
+          <path
+            d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+          />
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </span>
     </button>
   </div>
 </header>

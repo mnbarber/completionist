@@ -2,20 +2,99 @@
   <h2>
     Welcome back@if (name()) {, <span class="name">{{ name() }}</span>}.
   </h2>
-  <p class="muted">Here is what the people you follow have finished lately.</p>
+  <p class="muted">Here's what your friends and everyone else have been finishing.</p>
 </header>
 
-@if (loading()) {
-  <p class="muted">Loading...</p>
-} @else if (error()) {
-  <p class="error">{{ error() }}</p>
-} @else if (items().length === 0) {
-  <p class="muted">
-    Nothing here yet. Follow people from the <a routerLink="/people">People</a> page, or log
-    something of your own in your library.
-  </p>
-}
+<section class="row">
+  <div class="row-head">
+    <h3>New from friends</h3>
+    @if (items().length > 0) {
+      <button type="button" class="more" (click)="friendsOpen.set(!friendsOpen())">
+        {{ friendsOpen() ? 'Show less' : 'Show more' }}
+      </button>
+    }
+  </div>
 
-@for (item of items(); track item.id) {
-  <app-movie-card [completion]="item" [username]="item.username" [editable]="false" />
-}
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (items().length === 0) {
+    <p class="muted">
+      Nothing here yet. Follow people from the <a routerLink="/people">People</a> page to see
+      what they finish.
+    </p>
+  } @else {
+    <ul class="posters" [class.open]="friendsOpen()">
+      @for (item of items(); track item.id) {
+        <li>
+          @if (item.externalId; as ext) {
+            <a class="cover" [routerLink]="detailLink(item.mediaType, ext)" [title]="item.title">
+              @if (item.posterUrl) {
+                <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+              } @else {
+                <span class="blank">{{ item.title }}</span>
+              }
+            </a>
+          } @else {
+            <span class="cover" [title]="item.title">
+              @if (item.posterUrl) {
+                <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+              } @else {
+                <span class="blank">{{ item.title }}</span>
+              }
+            </span>
+          }
+          <a class="who" [routerLink]="['/u', item.username]">&#64;{{ item.username }}</a>
+          <p class="meta">
+            @if (item.rating) {
+              <span class="stars" [style.color]="ratingColor(item.rating)">{{ stars(item.rating) }}</span>
+            }
+            @if (item.rewatch) {
+              <span class="icon" [title]="rewatchTag(item.mediaType)">↻</span>
+            }
+            @if (item.review || item.spoiler) {
+              <span class="icon" title="Has a review">≡</span>
+            }
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="row">
+  <div class="row-head">
+    <h3>Popular on completionist</h3>
+    @if (popular().length > 0) {
+      <button type="button" class="more" (click)="popularOpen.set(!popularOpen())">
+        {{ popularOpen() ? 'Show less' : 'Show more' }}
+      </button>
+    }
+  </div>
+
+  @if (popularLoading()) {
+    <p class="muted">Loading...</p>
+  } @else if (popularError()) {
+    <p class="error">{{ popularError() }}</p>
+  } @else if (popular().length === 0) {
+    <p class="muted">Nothing yet. Finish something and it could show up here!</p>
+  } @else {
+    <ul class="posters" [class.open]="popularOpen()">
+      @for (item of popular(); track item.mediaType + item.externalId) {
+        <li>
+          <a class="cover" [routerLink]="detailLink(item.mediaType, item.externalId)" [title]="item.title">
+            @if (item.posterUrl) {
+              <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+            } @else {
+              <span class="blank">{{ item.title }}</span>
+            }
+          </a>
+          <p class="meta">
+            {{ item.people }} {{ item.people === 1 ? 'person' : 'people' }}
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</section>

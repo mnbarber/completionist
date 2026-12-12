@@ -20,6 +20,7 @@
       <app-profile-edit
         [displayName]="p.displayName"
         [bio]="p.bio"
+        [favorites]="p.favorites"
         (saved)="onSaved($event)"
         (cancelled)="editing.set(false)"
       />
@@ -34,6 +35,38 @@
     <button type="button" (click)="toggleFollow()">
       {{ p.isFollowing ? 'Unfollow' : 'Follow' }}
     </button>
+  }
+
+  @if (p.favorites.length > 0) {
+    <section class="favorites">
+      <h3>Favorites</h3>
+      <ol>
+        @for (f of p.favorites; track f.id) {
+          <li>
+            @if (f.externalId; as ext) {
+              <a class="cover" [routerLink]="detailLink(f.mediaType, ext)" [title]="f.title">
+                @if (f.posterUrl) {
+                  <img [src]="f.posterUrl" [alt]="f.title" />
+                } @else {
+                  <span class="blank">{{ f.title }}</span>
+                }
+              </a>
+            } @else {
+              <span class="cover" [title]="f.title">
+                @if (f.posterUrl) {
+                  <img [src]="f.posterUrl" [alt]="f.title" />
+                } @else {
+                  <span class="blank">{{ f.title }}</span>
+                }
+              </span>
+            }
+            <span class="kind">{{ typeLabel(f.mediaType) }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+  } @else if (p.isMe && !editing()) {
+    <p class="muted hint">Show off your favorites: pick up to 5 in Edit profile.</p>
   }
 
   <div class="type-tabs">
@@ -64,7 +97,9 @@
     <p class="muted">Nothing here yet.</p>
   }
 
-  @for (c of visible(); track c.id) {
-    <app-movie-card [completion]="c" [editable]="false" [episodeCells]="grids()[c.id]" />
-  }
+  <div class="card-grid">
+    @for (c of visible(); track c.id) {
+      <app-movie-card [completion]="c" [editable]="false" [episodeCells]="grids()[c.id]" />
+    }
+  </div>
 }

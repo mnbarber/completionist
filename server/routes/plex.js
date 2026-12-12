@@ -12,7 +12,9 @@ import Watch from '../models/Watch.js';
 import PlayPrompt from '../models/PlayPrompt.js';
 import { isValidRating } from '../lib/rating.js';
 import { applyReview, refreshSummary } from '../lib/watches.js';
-import { PROMPT_WINDOW, syncBatch } from '../lib/plexSync.js';
+import { PROMPT_WINDOW, seasonOf, syncBatch } from '../lib/plexSync.js';
+import { tmdbImage } from '../lib/media.js';
+import { mapLimit } from '../lib/async.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -170,7 +172,7 @@ router.delete('/', async (req, res) => {
   res.status(204).end();
 });
 
-const describePrompt = (p) => ({
+const describePrompt = (p, extra) => ({
   id: p.id,
   kind: p.kind,
   completionId: p.completionId,
@@ -178,7 +180,52 @@ const describePrompt = (p) => ({
   subtitle: p.subtitle,
   posterUrl: p.posterUrl,
   playedAt: p.playedAt,
+  stillUrl: extra?.stillUrl ?? null,
+  overview: extra?.overview ?? '',
 });
+
+// The episode's still and synopsis from TMDB, so you can remember which one you're rating.
+// Seasons are cached (the sync already loaded most of them), and any failure just leaves them out.
+async function episodeExtras(uid, prompts) {
+  const extras = new Map();
+  const episodes = prompts.filter((p) => p.kind === 'episode');
+  if (episodes.length === 0) return extras;
+
+  const ids = [...new Set(episodes.map((p) => p.completionId))].filter((id) =>
+    mongoose.isValidObjectId(id)
+  );
+  const shows = await Completion.find({ _id: { $in: ids }, userId: uid }).select('externalId');
+  const tmdbByEntry = new Map(
+    shows.filter((s) => /^\d+$/.test(s.externalId ?? '')).map((s) => [s.id, s.externalId])
+  );
+
+  // One TMDB request per show season, a few at a time
+  const seasonKeys = [
+    ...new Set(
+      episodes
+        .filter((p) => tmdbByEntry.has(p.completionId))
+        .map((p) => `${tmdbByEntry.get(p.completionId)}:${p.seasonNumber}`)
+    ),
+  ];
+  const seasons = new Map();
+  await mapLimit(seasonKeys, 4, async (key) => {
+    const [tmdbId, number] = key.split(':');
+    try {
+      seasons.set(key, await seasonOf(tmdbId, Number(number)));
+    } catch (err) {
+      console.error(`Could not load season ${key} for the deck:`, err.message);
+    }
+  });
+
+  for (const p of episodes) {
+    const season = seasons.get(`${tmdbByEntry.get(p.completionId)}:${p.seasonNumber}`);
+    const ep = season?.episodes?.find((e) => e.episode_number === p.episodeNumber);
+    if (ep) {
+      extras.set(p.id, { stillUrl: tmdbImage(ep.still_path, 'w500'), overview: ep.overview ?? '' });
+    }
+  }
+  return extras;
+}
 
 // GET /api/plex/queue: the cards waiting for you, oldest first
 router.get('/queue', async (req, res) => {
@@ -187,7 +234,13 @@ router.get('/queue', async (req, res) => {
     PlayPrompt.find(filter).sort({ playedAt: 1 }).limit(100),
     PlayPrompt.countDocuments(filter),
   ]);
-  res.json({ items: items.map(describePrompt), count });
+  let extras = new Map();
+  try {
+    extras = await episodeExtras(req.uid, items);
+  } catch (err) {
+    console.error('Could not add episode details to the deck:', err.message);
+  }
+  res.json({ items: items.map((p) => describePrompt(p, extras.get(p.id))), count });
 });
 
 // POST /api/plex/queue/backfill: queue the last two weeks of plays you haven't rated yet

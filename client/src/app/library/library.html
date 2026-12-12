@@ -13,23 +13,25 @@
 </div>
 
 <p class="muted">{{ hint() }}</p>
-<app-movie-search [mediaType]="mediaType()" (picked)="pick($event)" />
+<app-movie-search class="search" [mediaType]="mediaType()" (picked)="pick($event)" />
 
 @if (visible().length === 0) {
   <p class="muted">Nothing here yet.</p>
 }
 
-@for (c of visible(); track c.id) {
-  <app-movie-card
-    [completion]="c"
-    [episodeCells]="grids()[c.id]"
-    (remove)="removeCompletion($event)"
-    (started)="start($event)"
-    (finished)="beginFinish($event)"
-    (rated)="rate(c.id, $event)"
-    (history)="historyId.set($event)"
-  />
-}
+<div class="card-grid">
+  @for (c of visible(); track c.id) {
+    <app-movie-card
+      [completion]="c"
+      [episodeCells]="grids()[c.id]"
+      (remove)="removeCompletion($event)"
+      (started)="start($event)"
+      (finished)="beginFinish($event)"
+      (rated)="rate(c.id, $event)"
+      (history)="historyId.set($event)"
+    />
+  }
+</div>
 
 <app-modal [open]="modalOpen()" [label]="modalLabel()" (closed)="closeModal()">
   @if (rewatching(); as entry) {

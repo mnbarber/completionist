@@ -86,6 +86,11 @@ const NOUN: Record<MediaType, { one: string; many: string }> = {
   game: { one: 'play', many: 'plays' },
 };
 
+// "Movie", "Show", "Book", "Game", for small labels
+export function typeLabel(type: MediaType): string {
+  return { movie: 'Movie', tv: 'Show', book: 'Book', game: 'Game' }[type];
+}
+
 export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // "watch", "read", "play"

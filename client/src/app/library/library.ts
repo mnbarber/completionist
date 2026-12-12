@@ -26,6 +26,7 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
   selector: 'app-library',
   imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog],
   templateUrl: './library.html',
+  styleUrl: './library.css',
 })
 export class Library {
   private api = inject(CompletionApi);

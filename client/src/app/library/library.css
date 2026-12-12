@@ -1,0 +1,5 @@
+/* The search box stays a comfortable width even on a wide page */
+.search {
+  display: block;
+  max-width: 40rem;
+}

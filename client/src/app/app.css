@@ -111,18 +111,16 @@
 /* The main sections, as pills */
 .primary {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.1rem;
 }
 .primary a {
-  padding: 0.4rem 0.85rem;
+  padding: 0.4rem 0.6rem;
   color: var(--text-muted);
-  font-weight: 600;
   text-decoration: none;
   border-radius: 999px;
 }
 .primary a:hover {
   color: var(--text);
-  background: var(--lavender);
 }
 .primary a.active {
   color: var(--on-primary);
@@ -137,7 +135,25 @@
 }
 .me {
   margin-right: 0.5rem;
-  font-weight: 600;
+}
+
+/* Log out is plain clickable text too, with no bubble on hover */
+.actions > button.ghost:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+
+/* Navbar text: small, regular weight, all caps (the username keeps its own case) */
+.primary a,
+.actions > button:not(.theme-toggle),
+.me {
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.primary a,
+.actions > button:not(.theme-toggle) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 /* On a phone the sections drop to their own row under the title */
@@ -149,20 +165,78 @@
   }
 }
 
-@media (max-width: 700px) {
-  app-nav-search { order: 10; flex-basis: 100%; }
-}
-
 main {
-  max-width: 44rem;
+  max-width: 80rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 2rem;
 }
 
 footer {
-  max-width: 44rem;
+  max-width: 80rem;
   margin: 0 auto;
   padding: 1rem 1.25rem 2.5rem;
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+/* Light/dark switch: the knob slides across and swaps sun for moon */
+.theme-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.9rem;
+  height: 1.6rem;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.theme-toggle:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.theme-toggle .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: calc(1.6rem - 6px);
+  height: calc(1.6rem - 6px);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.theme-toggle.dark .knob {
+  transform: translateX(1.3rem);
+}
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s ease;
+}
+.theme-toggle .moon {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.theme-toggle.dark .sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.theme-toggle.dark .moon {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .knob,
+  .theme-toggle svg {
+    transition: none;
+  }
 }

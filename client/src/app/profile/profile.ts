@@ -2,7 +2,16 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
-import { MEDIA_TABS, MediaType, Status, statusLabel, statusesFor } from '../models/completion';
+import {
+  Completion,
+  MEDIA_TABS,
+  MediaType,
+  Status,
+  detailLink,
+  statusLabel,
+  statusesFor,
+  typeLabel,
+} from '../models/completion';
 import { MovieCard } from '../movie-card/movie-card';
 import { ProfileEdit } from '../profile-edit/profile-edit';
 import { EpisodeApi } from '../episode-api';
@@ -27,6 +36,8 @@ export class Profile {
   editing = signal(false);
 
   protected readonly typeTabs = MEDIA_TABS;
+  protected readonly detailLink = detailLink;
+  protected readonly typeLabel = typeLabel;
   protected readonly activeType = signal<MediaType>('movie');
   private readonly chosenStatus = signal<Status | null>(null);
 
@@ -73,7 +84,8 @@ export class Profile {
 
       const sub = this.api.profile(name).subscribe({
         next: (data) => {
-          this.profile.set(data);
+          // An older server may not send favorites yet, so treat that as none
+          this.profile.set({ ...data, favorites: data.favorites ?? [] });
           this.loading.set(false);
         },
         error: () => {
@@ -120,7 +132,7 @@ export class Profile {
     });
   }
 
-  onSaved(values: { displayName: string; bio: string }) {
+  onSaved(values: { displayName: string; bio: string; favorites: Completion[] }) {
     const p = this.profile();
     if (p) this.profile.set({ ...p, ...values });
     this.editing.set(false);

@@ -3,6 +3,18 @@ import User from '../models/User.js';
 import Follow from '../models/Follow.js';
 import { requireAuth } from '../middleware/auth.js';
 import Completion from '../models/Completion.js';
+import mongoose from 'mongoose';
+
+const MAX_FAVORITES = 5;
+
+// A person's favorites, in the order they chose. Entries deleted since then are left out.
+async function favoritesOf(user) {
+  const ids = (user.favorites ?? []).filter((id) => mongoose.isValidObjectId(id));
+  if (ids.length === 0) return [];
+  const entries = await Completion.find({ _id: { $in: ids }, userId: user.uid });
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+}
 
 const router = Router();
 router.use(requireAuth);
@@ -61,6 +73,37 @@ router.patch('/me', async (req, res) => {
   if (!user) return res.status(404).json({ error: 'No profile yet' });
 
   res.json({ username: user.username, displayName: user.displayName, bio: user.bio });
+});
+
+// PUT /api/users/me/favorites with { ids: [...] }: choose up to 5 favorites, in order
+router.put('/me/favorites', async (req, res) => {
+  const ids = req.body?.ids;
+  const valid =
+    Array.isArray(ids) &&
+    ids.length <= MAX_FAVORITES &&
+    ids.every((id) => typeof id === 'string' && mongoose.isValidObjectId(id)) &&
+    new Set(ids).size === ids.length;
+  if (!valid) {
+    return res.status(400).json({ error: `Pick up to ${MAX_FAVORITES} different favorites.` });
+  }
+
+  // Only things in your own library that you've started or finished
+  const owned = await Completion.countDocuments({
+    _id: { $in: ids },
+    userId: req.uid,
+    status: { $in: ['current', 'done'] },
+  });
+  if (owned !== ids.length) {
+    return res.status(400).json({ error: 'Favorites must come from things in your library.' });
+  }
+
+  const user = await User.findOneAndUpdate(
+    { uid: req.uid },
+    { $set: { favorites: ids } },
+    { new: true }
+  );
+  if (!user) return res.status(404).json({ error: 'No profile yet' });
+  res.json(await favoritesOf(user));
 });
 
 // POST /api/users/me: choose a username
@@ -136,13 +179,14 @@ router.get('/:username', async (req, res) => {
   const user = await User.findOne({ username: req.params.username.toLowerCase() });
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const [completions, followerCount, followingCount, followRecord] = await Promise.all([
+  const [completions, followerCount, followingCount, followRecord, favorites] = await Promise.all([
     Completion.find({ userId: user.uid })
       .sort({ finishedOn: -1, createdAt: -1 })
       .limit(100),
     Follow.countDocuments({ followingId: user.uid }),
     Follow.countDocuments({ followerId: user.uid }),
     Follow.exists({ followerId: req.uid, followingId: user.uid }),
+    favoritesOf(user),
   ]);
 
   res.json({
@@ -153,6 +197,7 @@ router.get('/:username', async (req, res) => {
     isFollowing: Boolean(followRecord),
     followerCount,
     followingCount,
+    favorites,
     completions,
   });
 });

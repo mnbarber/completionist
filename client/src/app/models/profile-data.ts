@@ -8,5 +8,6 @@ export interface ProfileData {
   isFollowing: boolean;
   followerCount: number;
   followingCount: number;
+  favorites: Completion[];
   completions: Completion[];
 }

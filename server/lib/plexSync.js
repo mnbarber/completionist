@@ -218,7 +218,7 @@ const orNull = (promise) =>
     throw err;
   });
 
-const seasonOf = (tmdbId, number) =>
+export const seasonOf = (tmdbId, number) =>
   cached(`tmdb-season:${tmdbId}:${number}`, () => orNull(tmdbGet(`/tv/${tmdbId}/season/${number}`)));
 
 const dayDiff = (a, b) => Math.abs((Date.parse(a) - Date.parse(b)) / 86_400_000);

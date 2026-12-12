@@ -31,6 +31,8 @@ export interface PlayPrompt {
   subtitle?: string;
   posterUrl?: string;
   playedAt: string;
+  stillUrl?: string | null; // episodes: a frame from the episode
+  overview?: string; // episodes: the synopsis
 }
 
 export interface SyncBatch extends SyncResult {

@@ -276,3 +276,10 @@ dialog:has(.modal-panel.wide) {
   inherits: false;
   initial-value: 55%;
 }
+
+/* Cards fill the width: as many columns as fit, each at least 22rem wide */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: 0.9rem;
+}

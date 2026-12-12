@@ -1,7 +1,7 @@
 form {
   display: grid;
   gap: 0.9rem;
-  max-width: 28rem;
+  max-width: 40rem;
   margin: 1rem 0 1.5rem;
   padding: 1.25rem;
   background: var(--surface);
@@ -21,4 +21,188 @@ small {
 .actions {
   display: flex;
   gap: 0.5rem;
+}
+
+/* ---- Favorites ---- */
+
+.favorites {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.favorites legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.favorites > small {
+  color: var(--text-muted);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.slots li {
+  border-radius: 8px;
+  outline: 2px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.15s;
+}
+.slots li.over {
+  outline-color: var(--primary);
+}
+
+.poster,
+.empty {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.poster {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: grab;
+}
+.poster:active {
+  cursor: grabbing;
+}
+.poster img,
+.choices img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0.4rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+}
+.remove:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
+}
+
+.order {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+}
+.order button {
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+.order button:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+.order button:disabled {
+  opacity: 0.25;
+}
+
+.empty {
+  padding: 0;
+  border: 2px dashed var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+.empty:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: transparent;
+  color: var(--primary);
+}
+
+.picker {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.picker-head {
+  display: flex;
+  gap: 0.5rem;
+}
+.picker-head input {
+  flex: 1;
+  min-width: 0;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: 18rem;
+  margin: 0;
+  padding: 0.1rem;
+  overflow-y: auto;
+  list-style: none;
+}
+.choices button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.kind {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.1rem 0;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

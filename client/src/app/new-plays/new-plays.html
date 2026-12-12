@@ -23,7 +23,9 @@
         <span class="stamp save" [style.opacity]="saveHint()">SAVE</span>
         <span class="stamp skip" [style.opacity]="skipHint()">SKIP</span>
 
-        @if (card.posterUrl) {
+        @if (card.stillUrl) {
+          <img class="still" [src]="card.stillUrl" [alt]="card.subtitle || card.title" draggable="false" />
+        } @else if (card.posterUrl) {
           <img [src]="card.posterUrl" [alt]="card.title + ' poster'" draggable="false" />
         } @else {
           <div class="no-poster"></div>
@@ -32,6 +34,14 @@
         <h3>{{ card.title }}</h3>
         @if (card.subtitle) {
           <p class="sub">{{ card.subtitle }}</p>
+        }
+        @if (card.overview) {
+          <p class="overview" [class.open]="showOverview()">{{ card.overview }}</p>
+          @if (card.overview.length > 180) {
+            <button type="button" class="ghost more" (click)="showOverview.set(!showOverview())">
+              {{ showOverview() ? 'Less' : 'More' }}
+            </button>
+          }
         }
         <p class="muted when">Watched {{ card.playedAt | date: 'MMM d' }}</p>
 
