@@ -5,6 +5,9 @@ import { mapGame, mapMovie, mapTv } from './media.js';
 import { similarBooks } from './googleBooks.js';
 
 const SEEDS = 6;
+// Of the six, this many are always your newest favorites, so logging something shows up straight away.
+// The rest rotate each day through everything else you liked.
+const NEWEST = 2;
 const REMEMBER = 12 * HOUR;
 
 async function rawgSuggested(id) {
@@ -56,7 +59,34 @@ function weight(entry) {
   return 0; // you didn't love it, so it doesn't count
 }
 
-export async function recommendFor(uid, type) {
+// A tiny random number generator that gives the same sequence for the same seed,
+// so one day's picks stay put all day and change the next
+function seededRandom(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Pick `count` without repeats, where a bigger weight is more likely to be picked
+function weightedPick(items, count, random) {
+  return items
+    .map((item) => ({ item, key: Math.pow(random(), 1 / item.weight) }))
+    .sort((a, b) => b.key - a.key)
+    .slice(0, count)
+    .map((x) => x.item);
+}
+
+const isDay = (day) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+
+// day: today's date where you are ("2026-12-14"), so the picks turn over at your midnight
+export async function recommendFor(uid, type, day) {
+  const today = isDay(day) ? day : new Date().toISOString().slice(0, 10);
+
   const finished = await Completion.find({
     userId: uid,
     mediaType: type,
@@ -64,15 +94,18 @@ export async function recommendFor(uid, type) {
     externalId: { $type: 'string' },
   })
     .sort({ updatedAt: -1 })
-    .limit(80);
+    .limit(1000);
 
-  // Best-liked first; among equals, the ones you finished most recently
-  const seeds = finished
-    .map((entry) => ({ entry, weight: weight(entry) }))
-    .filter((s) => s.weight > 0)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, SEEDS);
-  if (seeds.length === 0) return [];
+  // Everything you liked, newest first
+  const liked = finished.map((entry) => ({ entry, weight: weight(entry) })).filter((s) => s.weight > 0);
+  if (liked.length === 0) return [];
+
+  // Your newest real favorites (4 stars and up) always count...
+  const newest = liked.filter((s) => s.weight >= 2).slice(0, NEWEST);
+  // ...and today's draw fills the rest, with higher ratings more likely
+  const rest = liked.filter((s) => !newest.includes(s));
+  const random = seededRandom(`${uid}:${type}:${today}`);
+  const seeds = [...newest, ...weightedPick(rest, SEEDS - newest.length, random)];
 
   const owned = new Set(
     (await Completion.find({ userId: uid, mediaType: type }).select('externalId')).map(

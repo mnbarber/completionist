@@ -10,7 +10,11 @@ export class BrowseApi {
 
   list(type: MediaType, list: string) {
     if (list === 'foryou') {
-      return this.http.get<SearchResult[]>(`${environment.apiUrl}/api/recommendations/${type}`);
+      // Your own date, so For You turns over at your midnight
+      const day = new Date().toLocaleDateString('en-CA');
+      return this.http.get<SearchResult[]>(`${environment.apiUrl}/api/recommendations/${type}`, {
+        params: { day },
+      });
     }
     return this.http.get<SearchResult[]>(`${environment.apiUrl}/api/browse`, {
       params: { type, list },
