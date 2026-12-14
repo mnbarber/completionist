@@ -1,0 +1,61 @@
+<button type="button" class="ghost back" (click)="back()">&larr; Back</button>
+
+@if (loading()) {
+  <app-spinner />
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (collection(); as c) {
+  <div class="hero" [style.--backdrop]="c.backdropUrl ? 'url(' + c.backdropUrl + ')' : null">
+    @if (c.posterUrl) {
+      <img class="poster" [src]="c.posterUrl" [alt]="c.name" />
+    }
+    <div class="summary">
+      <h2>{{ c.name }}</h2>
+      @if (c.overview) {
+        <p class="overview">{{ c.overview }}</p>
+      }
+      <app-progress-bar [progress]="progress()" verb="watched" />
+      @if (untracked().length > 1) {
+        <button type="button" class="add-rest" (click)="addRest()">
+          + Add the other {{ untracked().length }} to Want to watch
+        </button>
+      }
+    </div>
+  </div>
+
+  <ul class="parts">
+    @for (p of c.parts; track p.externalId; let i = $index) {
+      @let status = statusOf(p);
+      <li [class.upcoming]="!p.released" [class.done]="status === 'done'">
+        <a class="cover" [routerLink]="detailLink(p.mediaType, p.externalId)" [title]="p.title">
+          <span class="num">{{ i + 1 }}</span>
+          @if (p.posterUrl) {
+            <img [src]="p.posterUrl" [alt]="p.title" loading="lazy" />
+          } @else {
+            <span class="blank">{{ p.title }}</span>
+          }
+          @if (status === 'done') {
+            <span class="mark done" aria-label="Watched">✓</span>
+          }
+        </a>
+        <a class="title" [routerLink]="detailLink(p.mediaType, p.externalId)">{{ p.title }}</a>
+        <p class="meta">
+          @if (!p.released) {
+            Coming {{ p.year ?? 'soon' }}
+          } @else {
+            {{ p.year }}
+          }
+        </p>
+        @if (myRating(p); as r) {
+          <p class="mine" [style.color]="ratingColor(r)" title="Your rating">{{ stars(r) }}</p>
+        } @else if (status === 'done') {
+          <p class="mine seen">✓ Watched</p>
+        } @else if (status === 'want') {
+          <p class="mine muted">On your watchlist</p>
+        } @else if (p.released) {
+          <button type="button" class="ghost want" (click)="addToWant(p)">+ Want to watch</button>
+        }
+      </li>
+    }
+  </ul>
+}

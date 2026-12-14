@@ -161,6 +161,10 @@
     <p class="muted">No description available.</p>
   }
 
+  @if (collection(); as c) {
+    <app-collection-strip [collection]="c" [currentId]="d.externalId" />
+  }
+
   @if (d.cast.length) {
     <h3>Top cast</h3>
     <ul class="cast">

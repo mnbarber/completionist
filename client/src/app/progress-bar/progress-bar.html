@@ -1,0 +1,27 @@
+<div
+  class="track"
+  role="progressbar"
+  [attr.aria-valuenow]="progress().done"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="progress().total"
+  [attr.aria-label]="progress().done + ' of ' + progress().total + ' ' + verb()"
+>
+  @if (blocks(); as list) {
+    @for (filled of list; track $index) {
+      <span class="block" [class.on]="filled" [style.--i]="$index"></span>
+    }
+  } @else {
+    <span class="fill" [style.width.%]="progress().percent" [class.some]="progress().done"></span>
+  }
+</div>
+<p class="label">
+  @if (progress().complete) {
+    <span class="done-tag">✓ Complete!</span>
+  }
+  <span>
+    <strong>{{ progress().done }}</strong> of {{ progress().total }} {{ verb() }}
+  </span>
+  @if (!progress().complete && progress().done) {
+    <span class="pct">{{ progress().percent || '<1' }}%</span>
+  }
+</p>

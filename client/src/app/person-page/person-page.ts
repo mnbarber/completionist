@@ -10,6 +10,8 @@ import { detailLink, ratingColor } from '../models/completion';
 import { SortOption, SortState, loadSort, saveSort, sortItems } from '../models/sort';
 import { SortMenu } from '../sort-menu/sort-menu';
 import { TypeBadge } from '../type-badge/type-badge';
+import { ProgressBar } from '../progress-bar/progress-bar';
+import { progressOf } from '../models/collection';
 
 type Filter = 'all' | 'movie' | 'tv';
 
@@ -26,7 +28,7 @@ const SORT_OPTIONS: SortOption[] = [
 
 @Component({
   selector: 'app-person-page',
-  imports: [Spinner, RouterLink, SortMenu, TypeBadge],
+  imports: [Spinner, RouterLink, SortMenu, TypeBadge, ProgressBar],
   templateUrl: './person-page.html',
   styleUrl: './person-page.css',
 })
@@ -80,6 +82,13 @@ export class PersonPage {
       if (sort.key === 'release') return c.year;
       return null;
     });
+  });
+
+  // How much of their work you've seen, for whichever tab is open
+  protected readonly progress = computed(() => {
+    const f = this.filter();
+    const credits = (this.person()?.credits ?? []).filter((c) => f === 'all' || c.mediaType === f);
+    return progressOf(credits, (t, id) => this.library.statusOf(t, id));
   });
 
   protected readonly visible = computed(() => this.sorted().slice(0, this.shownCount()));

@@ -20,7 +20,7 @@
         <li>Keep Want and Currently lists, and track shows episode by episode.</li>
         <li>Follow friends, react to their reviews, and see what's popular here.</li>
         <li>Make and share lists, and pick your top five favorites for your profile.</li>
-        <li>Import your history from Letterboxd or Goodreads, and sync what you watch on Plex.</li>
+        <li>Import your history from Letterboxd or Goodreads, and sync what you watch on Plex and what you read through Hardcover.</li>
       </ul>
       <h3>Where the data comes from</h3>
       <p>
@@ -75,6 +75,16 @@
           Connect your Plex account on the <a routerLink="/plex">Plex Sync</a> page. When you finish a movie
           or an episode on Plex, it shows up here, ready for you to rate. Your Plex sign-in is stored
           encrypted, and you can disconnect at any time.
+        </p>
+      </details>
+      <details>
+        <summary>Can my books sync from Grimmory, KOReader, or another reading app?</summary>
+        <p>
+          Yes, through <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a>. Point your
+          reading app at Hardcover, then paste your Hardcover API key on the
+          <a routerLink="/hardcover">Hardcover Sync</a> page. Books you want to read, are reading, and finish
+          come across on their own, with your dates and ratings. We only read from Hardcover and never change
+          anything there.
         </p>
       </details>
       <details>
@@ -134,6 +144,7 @@
         <li><strong>What you log:</strong> your library, ratings, reviews, dates, episode progress, lists, goals, and who you follow.</li>
         <li><strong>Your activity with others:</strong> likes and emoji reactions you give, and the notifications they create.</li>
         <li><strong>Plex, if you connect it:</strong> a sign-in token (stored encrypted) and the titles you finish there, so they can be logged.</li>
+        <li><strong>Hardcover, if you connect it:</strong> your Hardcover API key (stored encrypted) and the books on your shelves, so they can be logged.</li>
         <li><strong>Imports, if you use them:</strong> the files you upload are read in your browser, and only the entries you import are saved.</li>
       </ul>
 
@@ -165,7 +176,7 @@
       <h3>Your choices</h3>
       <ul>
         <li>You can edit or delete your entries, reviews, and lists at any time.</li>
-        <li>You can disconnect Plex at any time from the Plex Sync page.</li>
+        <li>You can disconnect Plex or Hardcover at any time from their Sync pages.</li>
         <li>You can delete your account and everything in it yourself, from <strong>Edit profile</strong> on your profile. It happens right away and can't be undone.</li>
         <li>To get a copy of your data, <a routerLink="/contact">contact us</a>.</li>
       </ul>
@@ -202,8 +213,8 @@
       <h3>Other services</h3>
       <p>
         Title details, images, and scores come from other services (like TMDB, OMDb, Google Books, Open
-        Library, Hardcover, and RAWG) and belong to them and their owners. Connecting Plex is also subject
-        to Plex's own terms.
+        Library, Hardcover, and RAWG) and belong to them and their owners. Connecting Plex or Hardcover is also
+        subject to their own terms.
       </p>
 
       <h3>No guarantees</h3>

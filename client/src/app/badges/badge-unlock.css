@@ -1,0 +1,80 @@
+.unlock {
+  text-align: center;
+}
+.kicker {
+  margin: 0 0 1rem;
+  font-family: 'Silkscreen', var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--primary);
+}
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+  max-height: 55vh;
+  margin: 0;
+  padding: 0.5rem 0;
+  overflow-y: auto;
+  list-style: none;
+}
+ul.many li {
+  width: 6.5rem;
+}
+li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.35rem;
+  animation: drop 0.5s steps(5) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+ul.many .name {
+  font-size: 0.85rem;
+}
+.tier {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.desc {
+  margin: 0;
+  color: var(--text-muted);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* Badges hop in, a few frames at a time, like a sprite */
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  li {
+    animation: none;
+  }
+}

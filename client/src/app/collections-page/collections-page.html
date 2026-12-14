@@ -1,0 +1,62 @@
+@if (loading()) {
+  <app-spinner label="Finding your collections" />
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (!collections().length) {
+  <div class="empty">
+    <p><strong>No collections yet.</strong></p>
+    <p class="muted">
+      Log a movie that's part of a series, like Harry Potter, Toy Story, or The Lord of the Rings,
+      and it'll show up here with how many you have left.
+    </p>
+  </div>
+} @else {
+  <p class="summary">{{ summary() }}</p>
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab() === 'progress'" (click)="tab.set('progress')">
+      In progress ({{ groups().progress.length }})
+    </button>
+    <button type="button" [class.active]="tab() === 'complete'" (click)="tab.set('complete')">
+      Complete ({{ groups().complete.length }})
+    </button>
+    @if (groups().start.length) {
+      <button type="button" [class.active]="tab() === 'start'" (click)="tab.set('start')">
+        Not started ({{ groups().start.length }})
+      </button>
+    }
+  </div>
+
+  @if (!shown().length) {
+    <p class="muted">Nothing here yet.</p>
+  }
+
+  <ul class="grid">
+    @for (r of shown(); track r.collection.id) {
+      <li class="card" [class.complete]="r.progress.complete">
+        <a class="poster" [routerLink]="['/collections', 'movie', r.collection.id]">
+          @if (r.collection.posterUrl) {
+            <img [src]="r.collection.posterUrl" [alt]="r.collection.name" loading="lazy" />
+          } @else {
+            <span class="blank">{{ r.collection.name }}</span>
+          }
+        </a>
+        <div class="body">
+          <a class="name" [routerLink]="['/collections', 'movie', r.collection.id]">
+            {{ r.collection.name }}
+          </a>
+          <app-progress-bar [progress]="r.progress" verb="watched" size="sm" />
+          @if (r.next; as n) {
+            <p class="next">
+              Up next:
+              <a [routerLink]="['/details', 'movie', n.externalId]">{{ n.title }}</a>
+              @if (n.year) {
+                <span class="muted">&nbsp;({{ n.year }})</span>
+              }
+            </p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}

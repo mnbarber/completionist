@@ -1,0 +1,169 @@
+.back {
+  margin-bottom: 1rem;
+}
+
+/* The collection's backdrop sits faded behind the header */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 1.5rem;
+  align-items: end;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  isolation: isolate;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(90deg, var(--surface) 25%, color-mix(in oklab, var(--surface) 70%, transparent)),
+    var(--backdrop, none);
+  background-size: cover;
+  background-position: center 25%;
+}
+.poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+.summary {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.summary h2 {
+  margin: 0;
+}
+.overview {
+  margin: 0;
+  max-width: 42rem;
+  line-height: 1.55;
+}
+.add-rest {
+  justify-self: start;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1.4rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parts li {
+  min-width: 0;
+}
+
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  transition: border-color 0.15s;
+}
+.cover:hover {
+  border-color: var(--primary);
+}
+.done .cover {
+  border-color: color-mix(in oklab, var(--r5) 60%, var(--border));
+}
+.upcoming .cover img {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Order in the series, as a little pixel tab in the corner */
+.num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.35rem;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.mark {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 0 0.4rem;
+  background: var(--r5);
+  color: #0d2b1e;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.35);
+}
+
+.title {
+  display: block;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.title:hover {
+  text-decoration: underline;
+}
+.meta,
+.mine {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+}
+.meta {
+  color: var(--text-muted);
+}
+.mine {
+  letter-spacing: 0.05em;
+}
+.seen {
+  color: var(--primary);
+  letter-spacing: normal;
+}
+.want {
+  margin-top: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+}

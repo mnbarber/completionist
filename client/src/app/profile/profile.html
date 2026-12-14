@@ -29,6 +29,7 @@
           <button type="button" (click)="editing.set(true)">Edit profile</button>
           <a class="button" routerLink="/import">Import data</a>
           <a class="button" routerLink="/plex">Plex Sync</a>
+          <a class="button" routerLink="/hardcover">Hardcover Sync</a>
         </div>
     }
   } @else {
@@ -36,6 +37,8 @@
       {{ p.isFollowing ? 'Unfollow' : 'Follow' }}
     </button>
   }
+
+  <app-badge-shelf [username]="p.username" />
 
   @if (p.favorites.length > 0) {
     <section class="favorites">

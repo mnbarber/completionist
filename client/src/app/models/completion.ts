@@ -75,6 +75,9 @@ const PAST: Record<MediaType, string> = {
   game: 'played',
 };
 
+// "watched", "read", "played"
+export const pastVerb = (type: MediaType) => PAST[type];
+
 // "This is a rewatch", "This is a reread", "This is a replay"
 export function seenBeforeLabel(type: MediaType): string {
   return `This is a ${rewatchTag(type).toLowerCase()}`;

@@ -4,6 +4,7 @@ import { tmdbGet } from '../lib/tmdb.js';
 import { toYear, tmdbImage } from '../lib/media.js';
 import { cached } from '../lib/cache.js';
 import { outsideScores } from '../lib/omdb.js';
+import { rememberLink } from '../lib/collections.js';
 import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
 import { ID_FORMAT, OPEN_LIBRARY_ID, toExternalId } from '../lib/ids.js';
 
@@ -110,8 +111,12 @@ const providers = {
     const m = await tmdbGet(`/movie/${id}?append_to_response=credits`);
     const directors = m.credits.crew.filter((p) => p.job === 'Director').map((p) => p.name);
     const scores = await outsideScores(m.imdb_id, m.title);
+    const collection = m.belongs_to_collection;
+    rememberLink(String(m.id), collection?.id ?? null);
     return {
       scores,
+      // "Part of the Harry Potter Collection", when TMDB groups it with other films
+      collection: collection ? { id: String(collection.id), name: collection.name } : null,
       title: m.title,
       year: toYear(m.release_date),
       tagline: m.tagline || null,

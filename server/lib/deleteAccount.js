@@ -2,7 +2,10 @@ import { getAuth } from 'firebase-admin/auth';
 import Completion from '../models/Completion.js';
 import EpisodeLog from '../models/EpisodeLog.js';
 import Follow from '../models/Follow.js';
+import Badge from '../models/Badge.js';
 import Goal from '../models/Goal.js';
+import HardcoverBook from '../models/HardcoverBook.js';
+import HardcoverConnection from '../models/HardcoverConnection.js';
 import List from '../models/List.js';
 import Notification from '../models/Notification.js';
 import PlayPrompt from '../models/PlayPrompt.js';
@@ -35,6 +38,9 @@ export async function deleteAccount(uid) {
     PlayPrompt.deleteMany({ userId: uid }),
     PlexPlay.deleteMany({ userId: uid }),
     PlexConnection.deleteMany({ userId: uid }),
+    HardcoverConnection.deleteMany({ userId: uid }),
+    HardcoverBook.deleteMany({ userId: uid }),
+    Badge.deleteMany({ userId: uid }),
     Follow.deleteMany({ $or: [{ followerId: uid }, { followingId: uid }] }),
     Notification.deleteMany({ $or: [{ userId: uid }, { actorId: uid }] }),
   ]);

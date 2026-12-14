@@ -15,6 +15,9 @@ import { UsernameSetup } from './username-setup/username-setup';
 import { Theme } from './theme';
 import { Toasts } from './toasts/toasts';
 import { PlexSync } from './plex-sync';
+import { HardcoverSync } from './hardcover-sync';
+import { BadgeWatcher } from './badges/badge-watcher';
+import { BadgeUnlock } from './badges/badge-unlock';
 import { NewPlays } from './new-plays/new-plays';
 import { NavSearch } from './nav-search/nav-search';
 import { NotificationBell } from './notification-bell/notification-bell';
@@ -23,7 +26,7 @@ import { Tooltips } from './tooltips';
 
 @Component({
   selector: 'app-root',
-  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell],
+  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell, BadgeUnlock],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -33,6 +36,8 @@ export class App {
   protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
   protected readonly plexSync = inject(PlexSync);
+  private readonly hardcoverSync = inject(HardcoverSync);
+  private readonly badges = inject(BadgeWatcher);
   private notifications = inject(Notifications);
   private router = inject(Router);
 
@@ -57,8 +62,13 @@ export class App {
 
     // The bell only checks once you have a username, since that's when it shows
     effect(() => {
-      if (this.people.username()) this.notifications.start();
-      else this.notifications.stop();
+      if (this.people.username()) {
+        this.notifications.start();
+        this.badges.start();
+      } else {
+        this.notifications.stop();
+        this.badges.stop();
+      }
     });
 
     effect(() => {
@@ -66,10 +76,12 @@ export class App {
         this.api.load();
         this.people.loadProfile();
         void this.plexSync.init();
+        void this.hardcoverSync.init();
       } else {
         this.api.clear();
         this.people.clearProfile();
         this.plexSync.reset();
+        this.hardcoverSync.reset();
       }
     });
   }

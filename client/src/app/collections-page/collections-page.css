@@ -1,0 +1,92 @@
+.summary {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+.summary strong {
+  color: var(--text);
+}
+
+.empty {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.empty p {
+  margin: 0.3rem auto;
+  max-width: 32rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.card:hover {
+  border-color: var(--primary);
+}
+.card.complete {
+  border-color: color-mix(in oklab, var(--r5) 55%, var(--border));
+}
+
+.poster {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0.3rem;
+  font-size: 0.65rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.body {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+.name:hover {
+  color: var(--primary);
+}
+.next {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.next a {
+  color: var(--text);
+}

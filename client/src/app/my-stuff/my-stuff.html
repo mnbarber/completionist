@@ -2,6 +2,7 @@
   @for (t of tabs; track t.type) {
     <a [routerLink]="t.slug" routerLinkActive="active">{{ t.label }}</a>
   }
+  <a routerLink="collections" routerLinkActive="active">Collections</a>
 </nav>
 
 <router-outlet />

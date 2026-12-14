@@ -1,0 +1,131 @@
+<h2>Hardcover &amp; Grimmory</h2>
+<p class="muted intro">
+  Bring your reading in from <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a>.
+  If you read in Grimmory (or KOReader, or another app that talks to Hardcover), your finished
+  books go Grimmory &rarr; Hardcover &rarr; here, without any typing.
+</p>
+
+@if (hc.status(); as s) {
+  @if (!s.connected) {
+    <div class="panel">
+      <h3>Connect Hardcover</h3>
+      <ol class="steps">
+        <li>
+          Make a free account on <a href="https://hardcover.app" target="_blank" rel="noopener">hardcover.app</a>
+          if you don't have one.
+        </li>
+        <li>
+          In Grimmory, turn on Hardcover sync and give it your Hardcover API key (step 3), so your
+          reading gets sent there.
+        </li>
+        <li>
+          Copy your API key from
+          <a href="https://hardcover.app/account/api" target="_blank" rel="noopener">hardcover.app/account/api</a>
+          and paste it below.
+        </li>
+      </ol>
+
+      <label class="field">
+        Hardcover API key
+        <textarea
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Bearer eyJhbGciOi..."
+          [value]="token()"
+          (input)="token.set($any($event.target).value)"
+        ></textarea>
+      </label>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="with-spinner" [disabled]="saving() || token().trim().length < 20" (click)="connect()">
+          @if (saving()) { <app-spinner size="sm" [inline]="true" label="" /> }
+          {{ saving() ? 'Connecting' : 'Connect' }}
+        </button>
+      </div>
+      <p class="muted fine">
+        Your key is stored encrypted and only used to read your shelves. We never change anything on
+        Hardcover. Hardcover keys expire once a year; if yours does, we'll ask for a new one.
+      </p>
+    </div>
+  } @else {
+    <div class="panel">
+      <h3>Connected as {{ '@' + s.username }}</h3>
+      <p class="muted">
+        @if (s.lastSyncAt) {
+          Last synced {{ s.lastSyncAt | date: 'medium' }}.
+        } @else {
+          Not synced yet.
+        }
+      </p>
+
+      <ul class="how">
+        <li><strong>Want to Read</strong> becomes Want to read</li>
+        <li><strong>Currently Reading</strong> and <strong>Paused</strong> become Currently reading</li>
+        <li><strong>Read</strong> becomes Completed, with each finished read, its date, and your rating</li>
+      </ul>
+      <p class="muted fine">
+        Books only ever move forward, and anything you change or delete here stays the way you left
+        it. Did Not Finish books are left out.
+      </p>
+
+      <div class="actions">
+        <button type="button" class="with-spinner" [disabled]="hc.running()" (click)="hc.run()">
+          @if (hc.running()) {
+            <app-spinner size="sm" [inline]="true" label="" />
+            Syncing&hellip; {{ hc.readSoFar() }} books checked
+          } @else {
+            Sync now
+          }
+        </button>
+      </div>
+
+      @if (hc.lastResult(); as r) {
+        <ul class="results">
+          <li><strong>{{ r.added }}</strong> new {{ r.added === 1 ? 'book' : 'books' }} in your library</li>
+          <li><strong>{{ r.reads }}</strong> finished {{ r.reads === 1 ? 'read' : 'reads' }} logged</li>
+          @if (r.moved) {
+            <li><strong>{{ r.moved }}</strong> moved along (like Want to read &rarr; Reading)</li>
+          }
+          <li><strong>{{ r.unchanged }}</strong> already up to date</li>
+          @if (r.failed) {
+            <li><strong>{{ r.failed }}</strong> failed. Sync again to retry them.</li>
+          }
+        </ul>
+      }
+
+      @if (s.unmatched.length) {
+        <details>
+          <summary>{{ s.unmatched.length }} {{ s.unmatched.length === 1 ? "book" : "books" }} we couldn't find</summary>
+          <p class="muted fine">
+            These aren't in Google Books under the same name or ISBN. You can add them here by hand,
+            or try again later.
+          </p>
+          <ul class="titles">
+            @for (t of s.unmatched; track $index) {
+              <li>{{ t }}</li>
+            }
+          </ul>
+          <button type="button" [disabled]="hc.running()" (click)="retry()">Try these again</button>
+        </details>
+      }
+
+      <label class="check">
+        <input type="checkbox" #auto [checked]="s.autoSync" (change)="hc.setAutoSync(auto.checked)" />
+        Sync automatically when I open Completionist
+      </label>
+
+      <div class="actions">
+        <button type="button" class="danger" (click)="disconnect()">Disconnect</button>
+      </div>
+      <p class="muted fine">
+        Disconnecting deletes our copy of your key. To switch it off on Hardcover's side too, reset
+        your key at hardcover.app/account/api (Grimmory will then need the new one).
+      </p>
+    </div>
+  }
+} @else {
+  <app-spinner />
+}

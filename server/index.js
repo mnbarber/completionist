@@ -24,6 +24,9 @@ import listsRouter from './routes/lists.js';
 import ratingsRouter from './routes/ratings.js';
 import personRouter from './routes/person.js';
 import notificationsRouter from './routes/notifications.js';
+import collectionsRouter from './routes/collections.js';
+import hardcoverRouter from './routes/hardcover.js';
+import badgesRouter from './routes/badges.js';
 
 const app = express();
 
@@ -49,6 +52,9 @@ app.use('/api/lists', listsRouter);
 app.use('/api/ratings', ratingsRouter);
 app.use('/api/person', personRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/collections', collectionsRouter);
+app.use('/api/hardcover', hardcoverRouter);
+app.use('/api/badges', badgesRouter);
 
 const PORT = process.env.PORT || 3000;
 

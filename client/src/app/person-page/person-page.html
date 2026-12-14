@@ -49,6 +49,10 @@
     }
   </div>
 
+  @if (progress().done) {
+    <app-progress-bar class="seen-bar" [progress]="progress()" verb="seen" />
+  }
+
   @if (counts().all === 0) {
     <p class="muted">TMDB doesn't list any movies or shows for {{ p.name }} yet.</p>
   }

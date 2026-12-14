@@ -1,0 +1,42 @@
+<section class="strip">
+  <header>
+    <h3>
+      @if (collection().kind === 'movie') {
+        Part of the
+        <a [routerLink]="['/collections', 'movie', collection().id]">{{ collection().name }}</a>
+      } @else {
+        {{ collection().name }}
+      }
+    </h3>
+    <app-progress-bar [progress]="progress()" [verb]="verb()" />
+  </header>
+
+  <ul class="row">
+    @for (p of collection().parts; track p.externalId) {
+      @let status = statusOf(p);
+      <li [class.here]="p.externalId === currentId()" [class.upcoming]="!p.released">
+        <a class="cover" [routerLink]="detailLink(p.mediaType, p.externalId)" [title]="p.title">
+          @if (p.posterUrl) {
+            <img [src]="p.posterUrl" [alt]="p.title" loading="lazy" />
+          } @else {
+            <span class="blank">{{ p.title }}</span>
+          }
+          @if (status === 'done') {
+            <span class="mark done" aria-label="Finished">✓</span>
+          } @else if (status === 'current') {
+            <span class="mark now">Now</span>
+          } @else if (status === 'want') {
+            <span class="mark want">Want</span>
+          }
+        </a>
+        <p class="meta">
+          @if (!p.released) {
+            Coming {{ p.year ?? 'soon' }}
+          } @else {
+            {{ p.year }}
+          }
+        </p>
+      </li>
+    }
+  </ul>
+</section>

@@ -31,6 +31,8 @@ export interface MediaDetails {
   facts: Fact[];
   // Outside scores for movies and shows, when OMDb has them
   scores?: OutsideScores | null;
+  // The TMDB collection a movie is part of, like "Harry Potter Collection"
+  collection?: { id: string; name: string } | null;
 }
 export interface OutsideScores {
   rottenTomatoes: { score: number; url: string } | null; // percent

@@ -1,0 +1,55 @@
+<button type="button" class="ghost back" (click)="back()">&larr; Back</button>
+
+<h2>{{ isMe() ? 'Your badges' : '@' + username() + "'s badges" }}</h2>
+
+@if (loading()) {
+  <app-spinner label="Polishing badges" />
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <p class="muted summary">{{ earned().length }} of {{ badges().length }} earned</p>
+
+  <ul class="grid">
+    @for (b of earned(); track b.key) {
+      <li class="card" [class.prism]="b.tiered && b.tier === 4">
+        <app-pixel-badge [icon]="b.icon" [tier]="b.tier" [tiered]="b.tiered" [size]="72" />
+        <div class="body">
+          <p class="name">
+            {{ b.name }}
+            @if (b.tierName) {
+              <span class="tier t{{ b.tier }}">{{ b.tierName }}</span>
+            }
+          </p>
+          <p class="desc">{{ b.description }}</p>
+          @if (b.earnedAt) {
+            <p class="when">Earned {{ b.earnedAt | date: 'mediumDate' }}</p>
+          }
+          @if (isMe() && b.next; as n) {
+            <div class="next">
+              <p class="fine">Next: {{ n.goal }}</p>
+              <app-progress-bar [progress]="progress(b)!" verb="" size="sm" />
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+
+  @if (locked().length) {
+    <h3 class="section">Still to earn</h3>
+    <ul class="grid">
+      @for (b of locked(); track b.key) {
+        <li class="card locked">
+          <app-pixel-badge [icon]="b.icon" [locked]="true" [size]="72" />
+          <div class="body">
+            <p class="name">{{ b.name }}</p>
+            <p class="desc">{{ b.description }}</p>
+            @if (isMe() && b.next && b.next.target > 1) {
+              <app-progress-bar [progress]="progress(b)!" verb="" size="sm" />
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

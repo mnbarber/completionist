@@ -1,0 +1,103 @@
+.back {
+  margin-bottom: 1rem;
+}
+h2 {
+  margin-bottom: 0.25rem;
+}
+.summary {
+  margin: 0 0 1.25rem;
+}
+.section {
+  margin: 2rem 0 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card.prism {
+  border-color: color-mix(in oklab, var(--r2) 60%, var(--border));
+}
+.card.locked {
+  background: transparent;
+  border-style: dashed;
+}
+.body {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.body p {
+  margin: 0;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.locked .name,
+.locked .desc {
+  color: var(--text-muted);
+}
+.desc {
+  font-size: 0.88rem;
+}
+.when,
+.fine {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.next {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.3rem;
+}
+
+/* Tier tags, square like the pixel art */
+.tier {
+  padding: 0 0.35rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #2a1f4a;
+}
+.t1 {
+  background: #e0a46e;
+}
+.t2 {
+  background: #d5dbe5;
+}
+.t3 {
+  background: #f5c542;
+}
+.t4 {
+  background: linear-gradient(90deg, #e040b0, #a066ee, #5b8cff, #2fd0c8, #4be39a);
+  color: #fff;
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+}

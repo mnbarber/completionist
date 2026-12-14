@@ -77,6 +77,11 @@
   color: var(--text-muted);
 }
 
+.seen-bar {
+  max-width: 28rem;
+  margin: -0.25rem 0 1.25rem;
+}
+
 .posters {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));

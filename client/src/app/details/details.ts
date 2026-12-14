@@ -11,10 +11,13 @@ import { MovieForm } from '../movie-form/movie-form';
 import { LogAgain } from '../log-again/log-again';
 import { Reviews } from '../reviews/reviews';
 import { AddToList } from '../add-to-list/add-to-list';
+import { CollectionStrip } from '../collection-strip/collection-strip';
+import { CollectionsApi } from '../collections-api';
+import { Collection } from '../models/collection';
 
 @Component({
   selector: 'app-details',
-  imports: [Spinner, RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList],
+  imports: [Spinner, RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList, CollectionStrip],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })
@@ -22,6 +25,7 @@ export class Details {
   private api = inject(DetailsApi);
   private library = inject(CompletionApi);
   private location = inject(Location);
+  private collections = inject(CollectionsApi);
 
   type = input.required<string>();
   id = input.required<string>();
@@ -33,6 +37,9 @@ export class Details {
   protected readonly label = statusLabel;
   protected readonly noun = watchNoun;
   protected readonly relogging = signal(false);
+
+  // The movie collection or game series this belongs to, if any
+  protected readonly collection = signal<Collection | null>(null);
 
   protected readonly status = computed(() => {
     const d = this.details();
@@ -86,6 +93,28 @@ export class Details {
         },
       });
 
+      onCleanup(() => sub.unsubscribe());
+    });
+
+    // Once the details are in, look up the rest of the collection. It's extra, so a
+    // failure just means no collection section.
+    effect((onCleanup) => {
+      const d = this.details();
+      this.collection.set(null);
+      if (!d) return;
+
+      const request =
+        d.mediaType === 'movie' && d.collection
+          ? this.collections.movie(d.collection.id)
+          : d.mediaType === 'game'
+            ? this.collections.gameSeries(d.externalId)
+            : null;
+      if (!request) return;
+
+      const sub = request.subscribe({
+        next: (c) => this.collection.set(c && c.parts.length > 1 ? c : null),
+        error: () => this.collection.set(null),
+      });
       onCleanup(() => sub.unsubscribe());
     });
   }

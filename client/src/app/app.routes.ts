@@ -15,6 +15,10 @@ import { Stats } from './stats/stats';
 import { Lists } from './lists/lists';
 import { ListPage } from './list-page/list-page';
 import { PersonPage } from './person-page/person-page';
+import { HardcoverPage } from './hardcover-page/hardcover-page';
+import { BadgesPage } from './badges/badges-page';
+import { CollectionsPage } from './collections-page/collections-page';
+import { CollectionPage } from './collection-page/collection-page';
 import { InfoPage } from './info-page/info-page';
 
 export const routes: Routes = [
@@ -32,6 +36,7 @@ export const routes: Routes = [
         component: Library,
         data: { mediaType: t.type },
       })),
+      { path: 'collections', component: CollectionsPage },
     ],
   },
 
@@ -46,10 +51,14 @@ export const routes: Routes = [
   { path: 'details/:type/:id', component: Details },
   { path: 'people', component: People },
   { path: 'person/:id', component: PersonPage },
+  { path: 'collections', redirectTo: 'stuff/collections', pathMatch: 'full' },
+  { path: 'collections/movie/:id', component: CollectionPage },
   { path: 'stats', component: Stats },
   { path: 'import', component: DataImport },
   { path: 'plex', component: PlexPage },
+  { path: 'hardcover', component: HardcoverPage },
   { path: 'u/:username', component: Profile },
+  { path: 'u/:username/badges', component: BadgesPage },
   { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },
   { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
   { path: 'lists', component: Lists },
