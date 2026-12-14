@@ -1,5 +1,5 @@
+import { FinishedDatePipe } from '../finish-date/finished-date.pipe';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { CompletionApi } from '../completion-api';
 import { Completion, capitalize, rewatchTag, watchNoun } from '../models/completion';
 import { WatchInput, sortWatches } from '../models/watch';
@@ -8,7 +8,7 @@ import { WatchForm } from '../watch-form/watch-form';
 
 @Component({
   selector: 'app-watch-history',
-  imports: [DatePipe, StarRating, WatchForm],
+  imports: [FinishedDatePipe, StarRating, WatchForm],
   templateUrl: './watch-history.html',
   styleUrl: './watch-history.css',
 })

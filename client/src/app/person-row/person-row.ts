@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
@@ -6,7 +7,7 @@ import { Toast } from '../toast';
 
 @Component({
   selector: 'app-person-row',
-  imports: [RouterLink],
+  imports: [Spinner, RouterLink],
   templateUrl: './person-row.html',
   styleUrl: './person-row.css',
 })

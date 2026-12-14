@@ -292,3 +292,80 @@ dialog:has(.modal-panel.wide) {
   gap: 0.75rem;
   margin: 0.75rem 0;
 }
+
+/* Tooltips: a soft purple bubble with a little tail (see tooltips.ts) */
+.tip {
+  position: absolute;
+  z-index: 1000;
+  max-width: min(16rem, calc(100vw - 16px));
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--primary) 35%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.85);
+  transform-origin: var(--tail, 50%) 100%;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    visibility 0s linear 0.12s;
+}
+.tip.below {
+  transform: translateY(-4px) scale(0.85);
+  transform-origin: var(--tail, 50%) 0%;
+}
+/* A springy little pop, overshooting slightly before settling */
+.tip.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0s;
+}
+
+/* The tail: a small rotated square peeking out under (or over) the bubble */
+.tip::after {
+  content: '';
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.tip.below::after {
+  top: -4px;
+  bottom: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip,
+  .tip.below,
+  .tip.on {
+    transform: none;
+    transition: opacity 0.1s ease;
+  }
+}
+
+/* A button that shows a small spinner beside its text while it waits */
+button.with-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}

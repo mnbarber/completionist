@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { TypeBadge } from '../type-badge/type-badge';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
@@ -18,7 +19,7 @@ const KIND: Record<MediaType, string> = { movie: 'Movie', tv: 'Show', book: 'Boo
 
 @Component({
   selector: 'app-list-page',
-  imports: [TypeBadge, RouterLink, ListForm, ModalDialog, MovieSearch, SortMenu],
+  imports: [Spinner, TypeBadge, RouterLink, ListForm, ModalDialog, MovieSearch, SortMenu],
   templateUrl: './list-page.html',
   styleUrl: './list-page.css',
 })

@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, inject, input, signal } from '@angular/core';
 import { ListForm } from '../list-form/list-form';
 import { ListsApi } from '../lists-api';
@@ -8,7 +9,7 @@ import { Toast } from '../toast';
 
 @Component({
   selector: 'app-add-to-list',
-  imports: [ModalDialog, ListForm],
+  imports: [Spinner, ModalDialog, ListForm],
   templateUrl: './add-to-list.html',
   styleUrl: './add-to-list.css',
 })

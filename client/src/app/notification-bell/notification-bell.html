@@ -20,7 +20,7 @@
   <div class="panel" role="dialog" aria-label="Notifications">
     <h3>Notifications</h3>
     @if (notes.loading() && notes.items().length === 0) {
-      <p class="status">Loading...</p>
+      <app-spinner class="status" size="sm" />
     } @else if (notes.error()) {
       <p class="status error">{{ notes.error() }}</p>
     } @else if (notes.items().length === 0) {

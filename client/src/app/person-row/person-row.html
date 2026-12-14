@@ -15,7 +15,8 @@
   </a>
 
   @if (!person().isMe) {
-    <button type="button" [disabled]="busy()" (click)="toggle()">
+    <button type="button" class="with-spinner" [disabled]="busy()" (click)="toggle()">
+      @if (busy()) { <app-spinner size="sm" [inline]="true" label="" /> }
       {{ following() ? 'Unfollow' : 'Follow' }}
     </button>
   }

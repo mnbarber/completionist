@@ -1,3 +1,5 @@
+import { Spinner } from '../spinner/spinner';
+import { DeleteAccount } from '../delete-account/delete-account';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -10,7 +12,7 @@ const MAX_CHOICES = 40;
 
 @Component({
   selector: 'app-profile-edit',
-  imports: [ReactiveFormsModule],
+  imports: [Spinner, ReactiveFormsModule, DeleteAccount],
   templateUrl: './profile-edit.html',
   styleUrl: './profile-edit.css',
 })

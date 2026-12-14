@@ -1,5 +1,12 @@
-import { Component, effect, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Spinner } from './spinner/spinner';
+import { Component, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SITE } from './site-config';
+
+// Pages anyone can read, signed in or not
+const PUBLIC_PAGES = ['/about', '/faq', '/contact', '/privacy', '/terms'];
 import { CompletionApi } from './completion-api';
 import { PeopleApi } from './people-api';
 import { Auth } from './auth';
@@ -12,10 +19,11 @@ import { NewPlays } from './new-plays/new-plays';
 import { NavSearch } from './nav-search/nav-search';
 import { NotificationBell } from './notification-bell/notification-bell';
 import { Notifications } from './notifications';
+import { Tooltips } from './tooltips';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell],
+  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -26,8 +34,27 @@ export class App {
   protected readonly theme = inject(Theme);
   protected readonly plexSync = inject(PlexSync);
   private notifications = inject(Notifications);
+  private router = inject(Router);
+
+  protected readonly site = SITE;
+  protected readonly year = new Date().getFullYear();
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  // About, FAQ and the rest show even when you're signed out
+  protected readonly onPublicPage = computed(() =>
+    PUBLIC_PAGES.includes(this.url().split(/[?#]/)[0])
+  );
 
   constructor() {
+    inject(Tooltips).start();
+
     // The bell only checks once you have a username, since that's when it shows
     effect(() => {
       if (this.people.username()) this.notifications.start();

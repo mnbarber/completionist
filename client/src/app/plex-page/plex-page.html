@@ -11,7 +11,7 @@
       @if (signInUrl(); as url) {
         <p>Approve the sign-in on Plex, then come back here. This page will notice.</p>
         <a class="button" [href]="url" target="_blank" rel="noopener">Open Plex to approve</a>
-        <p class="muted">Waiting for you to approve it...</p>
+        <app-spinner label="Waiting for you to approve it" />
       } @else {
         <button type="button" (click)="connect()">Connect Plex</button>
       }
@@ -42,7 +42,7 @@
           }
         </div>
       } @else {
-        <p class="muted">Loading your servers...</p>
+        <app-spinner label="Loading your servers" />
       }
     </div>
   } @else {
@@ -134,5 +134,5 @@
     </div>
   }
 } @else {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 }

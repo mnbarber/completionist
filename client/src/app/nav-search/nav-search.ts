@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -33,7 +34,7 @@ const PER_TYPE = 4;
 
 @Component({
   selector: 'app-nav-search',
-  imports: [RouterLink],
+  imports: [Spinner, RouterLink],
   templateUrl: './nav-search.html',
   styleUrl: './nav-search.css',
 })

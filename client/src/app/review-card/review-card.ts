@@ -1,3 +1,4 @@
+import { FinishedDatePipe } from '../finish-date/finished-date.pipe';
 import { Component, ElementRef, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ import { MediaType, rewatchTag } from '../models/completion';
 
 @Component({
   selector: 'app-review-card',
-  imports: [DatePipe, RouterLink, StarRating],
+  imports: [FinishedDatePipe, DatePipe, RouterLink, StarRating],
   templateUrl: './review-card.html',
   styleUrl: './review-card.css',
   host: {

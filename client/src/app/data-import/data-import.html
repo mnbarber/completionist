@@ -100,7 +100,7 @@
   </div>
 } @else if (stage() === 'running') {
   <div class="panel">
-    <h3>Importing...</h3>
+    <h3 class="importing"><app-spinner [inline]="true" label="" /> Importing</h3>
     <div
       class="progress"
       role="progressbar"

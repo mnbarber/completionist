@@ -1,7 +1,7 @@
 <button type="button" class="ghost back" (click)="back()">&larr; Back</button>
 
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else if (person(); as p) {

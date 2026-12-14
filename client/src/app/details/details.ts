@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { AddToList } from '../add-to-list/add-to-list';
 
 @Component({
   selector: 'app-details',
-  imports: [RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList],
+  imports: [Spinner, RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })

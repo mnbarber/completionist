@@ -1,5 +1,5 @@
+import { FinishedDatePipe } from '../finish-date/finished-date.pipe';
 import { Component, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Completion, detailLink, historyLabel, rewatchTag, timesLabel } from '../models/completion';
 import { StarRating } from '../star-rating/star-rating';
@@ -8,7 +8,7 @@ import { GridCell } from '../models/episode';
 
 @Component({
   selector: 'app-movie-card',
-  imports: [DatePipe, RouterLink, StarRating, EpisodeGrid],
+  imports: [FinishedDatePipe, RouterLink, StarRating, EpisodeGrid],
   templateUrl: './movie-card.html',
   styleUrl: './movie-card.css',
 })

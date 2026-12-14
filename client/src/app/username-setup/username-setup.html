@@ -3,7 +3,10 @@
 
 <form (ngSubmit)="save()">
   <input [(ngModel)]="username" name="username" placeholder="e.g. movie_fan" autocomplete="off" />
-  <button type="submit" [disabled]="busy()">Save</button>
+  <button type="submit" class="with-spinner" [disabled]="busy()">
+    @if (busy()) { <app-spinner size="sm" [inline]="true" label="" /> }
+    Save
+  </button>
 </form>
 
 @if (error()) {

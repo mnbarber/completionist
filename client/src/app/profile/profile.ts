@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { TypeBadge } from '../type-badge/type-badge';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -24,7 +25,7 @@ import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../mode
 
 @Component({
   selector: 'app-profile',
-  imports: [TypeBadge, RouterLink, MovieCard, ProfileEdit, SortMenu],
+  imports: [Spinner, TypeBadge, RouterLink, MovieCard, ProfileEdit, SortMenu],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

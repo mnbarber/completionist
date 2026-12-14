@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ import { detailLink } from '../models/completion';
 
 @Component({
   selector: 'app-show-detail',
-  imports: [DatePipe, DecimalPipe, RouterLink, StarRating, EpisodeGrid],
+  imports: [Spinner, DatePipe, DecimalPipe, RouterLink, StarRating, EpisodeGrid],
   templateUrl: './show-detail.html',
   styleUrl: './show-detail.css',
 })

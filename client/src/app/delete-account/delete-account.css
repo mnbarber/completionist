@@ -1,0 +1,52 @@
+.danger-zone {
+  margin-top: 2rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  border-radius: var(--radius);
+}
+.danger-zone h4 {
+  margin: 0 0 0.3rem;
+  color: var(--danger);
+}
+.danger-zone p {
+  margin: 0 0 0.8rem;
+  font-size: 0.9rem;
+}
+
+.confirm {
+  display: grid;
+  gap: 0.6rem;
+}
+.confirm h3 {
+  margin: 0;
+  color: var(--danger);
+}
+.confirm p,
+.confirm ul {
+  margin: 0;
+}
+.confirm ul {
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+.confirm label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+/* A filled red button for the final step */
+button.danger.solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+button.danger.solid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, black);
+}

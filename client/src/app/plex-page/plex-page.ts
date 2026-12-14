@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { PlexServer } from '../models/plex';
@@ -6,7 +7,7 @@ import { Toast } from '../toast';
 
 @Component({
   selector: 'app-plex-page',
-  imports: [DatePipe],
+  imports: [Spinner, DatePipe],
   templateUrl: './plex-page.html',
   styleUrl: './plex-page.css',
 })

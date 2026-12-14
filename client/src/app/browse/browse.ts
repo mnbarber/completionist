@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -18,7 +19,7 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
 
 @Component({
   selector: 'app-browse',
-  imports: [MovieForm, RouterLink, LogAgain, ModalDialog],
+  imports: [Spinner, MovieForm, RouterLink, LogAgain, ModalDialog],
   templateUrl: './browse.html',
   styleUrl: './browse.css',
 })

@@ -1,0 +1,3 @@
+# Secrets that live at the top of the project (server/.env is covered by server/.gitignore)
+bluesky.env
+*.env

@@ -31,7 +31,7 @@
       />
              <p class="meta">
         @if (completion().finishedOn) {
-          Finished {{ completion().finishedOn | date: 'mediumDate' }}
+          Finished {{ completion().finishedOn | finishedDate }}
         } @else {
           Finished, no date
         }

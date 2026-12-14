@@ -1,10 +1,11 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PeopleApi } from '../people-api';
 
 @Component({
   selector: 'app-username-setup',
-  imports: [FormsModule],
+  imports: [Spinner, FormsModule],
   templateUrl: './username-setup.html',
   styleUrl: './username-setup.css',
 })

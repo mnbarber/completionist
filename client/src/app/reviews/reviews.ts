@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CompletionApi } from '../completion-api';
 import { MediaType } from '../models/completion';
@@ -11,7 +12,7 @@ import { WatchForm } from '../watch-form/watch-form';
 
 @Component({
   selector: 'app-reviews',
-  imports: [ReviewCard, WatchForm, LogAgain],
+  imports: [Spinner, ReviewCard, WatchForm, LogAgain],
   templateUrl: './reviews.html',
   styleUrl: './reviews.css',
 })

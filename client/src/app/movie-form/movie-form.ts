@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Completion, seenBeforeLabel } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 import { StarRating } from '../star-rating/star-rating';
+import { FinishDate } from '../finish-date/finish-date';
 
 @Component({
   selector: 'app-movie-form',
-  imports: [ReactiveFormsModule, StarRating],
+  imports: [ReactiveFormsModule, StarRating, FinishDate],
   templateUrl: './movie-form.html',
   styleUrl: './movie-form.css',
 })

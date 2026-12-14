@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -21,7 +22,7 @@ const CHUNK = 10;
 
 @Component({
   selector: 'app-data-import',
-  imports: [RouterLink],
+  imports: [Spinner, RouterLink],
   templateUrl: './data-import.html',
   styleUrl: './data-import.css',
 })

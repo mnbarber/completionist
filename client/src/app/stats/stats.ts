@@ -1,3 +1,5 @@
+import { Spinner } from '../spinner/spinner';
+import { monthOf } from '../models/dates';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CompletionApi } from '../completion-api';
@@ -11,7 +13,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 @Component({
   selector: 'app-stats',
-  imports: [RouterLink, BarChart, GoalsPanel],
+  imports: [Spinner, RouterLink, BarChart, GoalsPanel],
   templateUrl: './stats.html',
   styleUrl: './stats.css',
 })
@@ -21,6 +23,7 @@ export class Stats {
 
   protected readonly detailLink = detailLink;
   protected readonly thisYear = new Date().getFullYear();
+  protected readonly loaded = this.library.loaded;
   protected readonly year = signal<number | 'all'>(this.thisYear);
 
   // null until the server answers
@@ -110,7 +113,11 @@ export class Stats {
     }
 
     const months = new Array<number>(12).fill(0);
-    for (const c of items) months[Number(c.finishedOn!.slice(5, 7)) - 1]++;
+    // Dates with only a year count toward the year, but can't go in a month
+    for (const c of items) {
+      const m = monthOf(c.finishedOn);
+      if (m) months[m - 1]++;
+    }
     return MONTHS.map((label, i) => ({ label, value: months[i] }));
   });
 

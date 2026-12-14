@@ -3,7 +3,7 @@
 <h2>{{ title() }}</h2>
 
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else if (people().length === 0) {

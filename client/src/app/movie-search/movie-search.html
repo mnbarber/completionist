@@ -6,13 +6,16 @@
     autocomplete="off"
     (focus)="open.set(true)"
   />
-  <button type="submit" [disabled]="loading()">Search</button>
+  <button type="submit" class="with-spinner" [disabled]="loading()">
+    @if (loading()) { <app-spinner size="sm" [inline]="true" label="" /> }
+    Search
+  </button>
 </form>
 
 @if (showPanel()) {
   <div class="panel">
     @if (loading()) {
-      <p class="status">Searching...</p>
+      <app-spinner class="status" label="Searching" />
     }
     @if (error()) {
       <p class="status error">{{ error() }}</p>

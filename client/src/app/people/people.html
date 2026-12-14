@@ -9,7 +9,10 @@
     placeholder="Search usernames..."
     autocomplete="off"
   />
-  <button type="submit" [disabled]="loading()">Search</button>
+  <button type="submit" class="with-spinner" [disabled]="loading()">
+    @if (loading()) { <app-spinner size="sm" [inline]="true" label="" /> }
+    Search
+  </button>
 </form>
 
 @if (searched()) {
@@ -27,7 +30,7 @@
 }
 
 @if (overviewLoading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (overviewError()) {
   <p class="error">{{ overviewError() }}</p>
 } @else if (overview(); as o) {

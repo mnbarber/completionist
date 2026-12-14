@@ -1,5 +1,5 @@
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (notFound()) {
   <p>No user called &#64;{{ username() }}.</p>
 } @else if (profile(); as p) {

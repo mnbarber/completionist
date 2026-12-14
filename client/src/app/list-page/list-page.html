@@ -1,5 +1,5 @@
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (notFound()) {
   <p class="muted">That list does not exist, or it is private.</p>
   <a routerLink="/lists">Back to lists</a>

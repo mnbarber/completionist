@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { MediaType } from './models/completion';
-import { LikeState, ReactionCount, ReactionKey, ReviewList, ReviewSort } from './models/review';
+import { LikeState, ReactionCount, ReactionKey, Review, ReviewList, ReviewSort } from './models/review';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewsApi {
@@ -15,6 +15,11 @@ export class ReviewsApi {
 
   list(type: MediaType, id: string, sort: ReviewSort) {
     return this.http.get<ReviewList>(this.url(type, id), { params: { sort } });
+  }
+
+  // Every review on one person's library entry, newest first
+  forEntry(completionId: string) {
+    return this.http.get<Review[]>(`${this.base}/entry/${completionId}`);
   }
 
   like(reviewId: string) {

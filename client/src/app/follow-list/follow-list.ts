@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
@@ -6,7 +7,7 @@ import { PersonRow } from '../person-row/person-row';
 
 @Component({
   selector: 'app-follow-list',
-  imports: [RouterLink, PersonRow],
+  imports: [Spinner, RouterLink, PersonRow],
   templateUrl: './follow-list.html',
   styleUrl: './follow-list.css',
 })

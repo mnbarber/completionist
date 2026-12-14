@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -25,7 +26,7 @@ const SORT_OPTIONS: SortOption[] = [
 
 @Component({
   selector: 'app-person-page',
-  imports: [RouterLink, SortMenu, TypeBadge],
+  imports: [Spinner, RouterLink, SortMenu, TypeBadge],
   templateUrl: './person-page.html',
   styleUrl: './person-page.css',
 })

@@ -1,0 +1,52 @@
+<section class="danger-zone">
+  <h4>Delete account</h4>
+  <p class="muted">
+    Permanently delete your account and everything in it. This can't be undone.
+  </p>
+  <button type="button" class="danger" (click)="start()">Delete my account</button>
+</section>
+
+<app-modal [open]="open()" label="Delete your account" (closed)="close()">
+  <section class="modal-panel confirm">
+    <h3>Delete your account?</h3>
+    <p>This permanently deletes:</p>
+    <ul>
+      <li>Your profile, favorites, and sign-in</li>
+      <li>Your whole library: ratings, reviews, dates, and episode progress</li>
+      <li>Your lists, goals, and Plex connection</li>
+      <li>Your follows, likes, and reactions</li>
+    </ul>
+    <p><strong>This can't be undone.</strong> To confirm, type your username below.</p>
+
+    <label>
+      Username
+      <input
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        [placeholder]="username() ?? ''"
+        [value]="typed()"
+        [disabled]="busy()"
+        (input)="typed.set($any($event.target).value)"
+        (keydown.enter)="confirm()"
+      />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button
+        type="button"
+        class="danger solid with-spinner"
+        [disabled]="!matches() || busy()"
+        (click)="confirm()"
+      >
+        @if (busy()) { <app-spinner size="sm" [inline]="true" label="" /> }
+        Delete everything
+      </button>
+      <button type="button" class="ghost" [disabled]="busy()" (click)="close()">Keep my account</button>
+    </div>
+  </section>
+</app-modal>

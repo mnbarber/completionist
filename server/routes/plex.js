@@ -16,6 +16,7 @@ import { PROMPT_WINDOW, seasonOf, syncBatch } from '../lib/plexSync.js';
 import { tmdbImage } from '../lib/media.js';
 import { mapLimit } from '../lib/async.js';
 
+import { isFullDate } from '../lib/dates.js';
 const router = Router();
 router.use(requireAuth);
 
@@ -269,7 +270,7 @@ router.post('/queue/backfill', async (req, res) => {
   let queued = 0;
   for (const w of watches) {
     const entry = byId.get(w.completionId);
-    if (!entry) continue;
+    if (!entry || !isFullDate(w.finishedOn)) continue;
     const result = await PlayPrompt.updateOne(
       { userId: req.uid, watchId: w.id },
       {

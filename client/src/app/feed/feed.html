@@ -16,7 +16,7 @@
   </div>
 
   @if (loading()) {
-    <p class="muted">Loading...</p>
+    <app-spinner />
   } @else if (error()) {
     <p class="error">{{ error() }}</p>
   } @else if (items().length === 0) {
@@ -56,7 +56,14 @@
               <span class="icon" [title]="rewatchTag(item.mediaType)">↻</span>
             }
             @if (item.review || item.spoiler) {
-              <span class="icon" title="Has a review">≡</span>
+              <button
+                type="button"
+                class="review-link"
+                [title]="'Read @' + item.username + '\'s review'"
+                (click)="openReview(item)"
+              >
+                ≡ Review
+              </button>
             }
           </p>
         </li>
@@ -76,7 +83,7 @@
   </div>
 
   @if (popularLoading()) {
-    <p class="muted">Loading...</p>
+    <app-spinner />
   } @else if (popularError()) {
     <p class="error">{{ popularError() }}</p>
   } @else if (popular().length === 0) {
@@ -101,3 +108,43 @@
     </ul>
   }
 </section>
+
+<app-modal [open]="!!reading()" label="Review" (closed)="closeReview()">
+  @if (reading(); as r) {
+    <section class="review-popup modal-panel wide">
+      <header class="popup-head">
+        @if (r.posterUrl) {
+          <img [src]="r.posterUrl" [alt]="r.title" />
+        }
+        <div>
+          <h3>
+            @if (r.externalId; as ext) {
+              <a [routerLink]="detailLink(r.mediaType, ext)" (click)="closeReview()">{{ r.title }}</a>
+            } @else {
+              {{ r.title }}
+            }
+            @if (r.year) {
+              <span class="year">({{ r.year }})</span>
+            }
+          </h3>
+          <p class="muted">&#64;{{ r.username }}'s {{ readingReviews().length > 1 ? 'reviews' : 'review' }}</p>
+        </div>
+        <button type="button" class="ghost close" aria-label="Close" (click)="closeReview()">✕</button>
+      </header>
+
+      @if (readingLoading()) {
+        <app-spinner />
+      } @else if (readingError()) {
+        <p class="error">{{ readingError() }}</p>
+      } @else if (readingReviews().length === 0) {
+        <p class="muted">This review isn't available anymore.</p>
+      } @else {
+        <div class="popup-reviews">
+          @for (review of readingReviews(); track review.id) {
+            <app-review-card [review]="review" [mediaType]="r.mediaType" (liked)="toggleLike(review)" />
+          }
+        </div>
+      }
+    </section>
+  }
+</app-modal>

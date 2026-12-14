@@ -87,6 +87,11 @@ loadProfile() {
     return this.http.get<Person[]>(`${this.baseUrl}/${encodeURIComponent(username)}/${kind}`);
   }
 
+  // Deletes my account and everything in it; confirm must be my username
+  deleteAccount(confirm: string) {
+    return this.http.delete<void>(`${this.baseUrl}/me`, { body: { confirm } });
+  }
+
   follow(username: string) {
     return this.http.post<void>(`${this.baseUrl}/${username}/follow`, {});
   }

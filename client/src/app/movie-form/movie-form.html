@@ -22,7 +22,10 @@
   </label>
 
   @if (form.controls.hasDate.value) {
-    <label>Finished on <input type="date" formControlName="finishedOn" /></label>
+    <div class="field">
+      <span class="field-label">Finished</span>
+      <app-finish-date formControlName="finishedOn" />
+    </div>
   }
 
   <label class="check">

@@ -163,6 +163,17 @@ async function describe(reviews, viewerUid) {
     });
 }
 
+// GET /api/reviews/entry/:completionId: every review on one person's library entry,
+// newest first, for opening a friend's review from the feed.
+// Comes before the route below, which would otherwise read "entry" as a media type.
+router.get('/entry/:completionId', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.completionId)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const reviews = await Review.find({ completionId: req.params.completionId }).sort({ createdAt: -1 });
+  res.json(await describe(reviews, req.uid));
+});
+
 // GET /api/reviews/movie/603?sort=popular|newest|following
 router.get('/:type/:id', async (req, res) => {
   const { type, id } = req.params;

@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  gap: 0.45rem;
+}
+
+/* A small segmented switch: Day | Month | Year */
+.precision {
+  display: inline-flex;
+  justify-self: start;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.precision button {
+  padding: 0.2rem 0.75rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.precision button:hover:not(:disabled) {
+  background: none;
+  color: var(--text);
+}
+.precision button.active,
+.precision button.active:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.year {
+  width: 6.5rem;
+}

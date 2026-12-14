@@ -1,0 +1,71 @@
+/* A comfortable reading column */
+.info {
+  max-width: 44rem;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+.info h2 {
+  margin-bottom: 0.75rem;
+}
+.info h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+.info ul {
+  padding-left: 1.2rem;
+}
+.info li {
+  margin: 0.3rem 0;
+}
+.lead {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+.updated {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.contact-email {
+  font-size: 1.1rem;
+}
+
+/* FAQ: each question opens to show its answer */
+details {
+  border-bottom: 1px solid var(--border);
+}
+details:first-of-type {
+  border-top: 1px solid var(--border);
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: 1.2rem;
+  font-weight: 400;
+  transition: transform 0.2s ease;
+}
+details[open] summary::after {
+  transform: rotate(45deg);
+}
+details p {
+  margin: 0 0.2rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  summary::after {
+    transition: none;
+  }
+}

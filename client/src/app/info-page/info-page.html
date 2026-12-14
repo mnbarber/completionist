@@ -1,0 +1,222 @@
+<!--
+  Privacy and Terms are a plain-language starting point written for this site,
+  not legal advice. Have them checked before relying on them.
+-->
+<article class="info">
+  <h2>{{ title() }}</h2>
+
+  @switch (page()) {
+    @case ('about') {
+      <p class="lead">{{ site.tagline }}</p>
+      <p>
+        {{ site.name }} is a place to keep track of everything you finish, all in one spot:
+        the movies you watch, the shows you binge, the books you read, and the games you play.
+        Rate them, write about them, see what your friends are into, and watch your year fill up
+        in your stats.
+      </p>
+      <h3>What you can do</h3>
+      <ul>
+        <li>Log what you finish with a half-star rating, a review, and a date (or just a month or year).</li>
+        <li>Keep Want and Currently lists, and track shows episode by episode.</li>
+        <li>Follow friends, react to their reviews, and see what's popular here.</li>
+        <li>Make and share lists, and pick your top five favorites for your profile.</li>
+        <li>Import your history from Letterboxd or Goodreads, and sync what you watch on Plex.</li>
+      </ul>
+      <h3>Where the data comes from</h3>
+      <p>
+        Details about titles come from
+        <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> (movies and TV),
+        <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>,
+        <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, and
+        <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a> (books),
+        <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> (games), and
+        <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a> (outside scores).
+        {{ site.name }} isn't endorsed by any of them.
+      </p>
+      <p>Questions or ideas? <a routerLink="/contact">Get in touch</a>.</p>
+    }
+
+    @case ('faq') {
+      <details>
+        <summary>Is {{ site.name }} free?</summary>
+        <p>Yes.</p>
+      </details>
+      <details>
+        <summary>Who can see my ratings and reviews?</summary>
+        <p>
+          Anyone signed in to {{ site.name }} can see your profile, your library, and your reviews.
+          Reviews marked as spoilers stay hidden until someone chooses to reveal them.
+          Lists can be public or private.
+        </p>
+      </details>
+      <details>
+        <summary>I don't remember exactly when I finished something. What should I do?</summary>
+        <p>
+          When you log it, switch the date to <strong>Month</strong> or <strong>Year</strong>, or turn
+          off "I remember when I finished it" to leave the date off entirely.
+        </p>
+      </details>
+      <details>
+        <summary>How do I log a rewatch, reread, or replay?</summary>
+        <p>
+          Find it on your Completed list and pick it again, or open its page and log it again.
+          Tick "This is a rewatch" so it shows up that way. Each time gets its own rating and review.
+        </p>
+      </details>
+      <details>
+        <summary>Can I bring over my Letterboxd or Goodreads history?</summary>
+        <p>
+          Yes. Go to <a routerLink="/import">Import data</a> and follow the steps to upload your export.
+        </p>
+      </details>
+      <details>
+        <summary>How does Plex sync work?</summary>
+        <p>
+          Connect your Plex account on the <a routerLink="/plex">Plex Sync</a> page. When you finish a movie
+          or an episode on Plex, it shows up here, ready for you to rate. Your Plex sign-in is stored
+          encrypted, and you can disconnect at any time.
+        </p>
+      </details>
+      <details>
+        <summary>Where do the Rotten Tomatoes, IMDb, and Metacritic scores come from?</summary>
+        <p>They come from OMDb, and not every title has all three.</p>
+      </details>
+      <details>
+        <summary>Something's wrong with a title's details. Can you fix it?</summary>
+        <p>
+          Title details come from TMDB, Google Books, Open Library, and RAWG. Fixing them at the source
+          fixes them here. If it's something on our end, <a routerLink="/contact">let us know</a>.
+        </p>
+      </details>
+      <details>
+        <summary>How do I delete my account?</summary>
+        <p>
+          Open your profile, choose <strong>Edit profile</strong>, and use <strong>Delete my account</strong>
+          at the bottom. It deletes your account and everything in it right away, and can't be undone.
+        </p>
+      </details>
+    }
+
+    @case ('contact') {
+      <p>Found a bug, have an idea, or need help with your account? We'd love to hear from you.</p>
+      @if (site.contactEmail) {
+        <p class="contact-email">
+          Email <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>
+        </p>
+      } @else {
+        <p class="muted">A contact email is coming soon.</p>
+      }
+      @if (hasSocial) {
+        <p>You can also find us on:</p>
+        <ul class="social-list">
+          @if (site.social.x) {
+            <li><a [href]="site.social.x" target="_blank" rel="noopener">X</a></li>
+          }
+          @if (site.social.bluesky) {
+            <li><a [href]="site.social.bluesky" target="_blank" rel="noopener">Bluesky</a></li>
+          }
+        </ul>
+      }
+      <p class="muted">For account requests, write from the email you signed up with so we know it's you.</p>
+    }
+
+    @case ('privacy') {
+      <p class="updated">Last updated {{ site.legalUpdated }}</p>
+      <p>
+        This notice explains what {{ site.name }} collects, why, and what you can do about it.
+        In short: we keep what's needed to run the site, we don't sell it, and we don't run ads or trackers.
+      </p>
+
+      <h3>What we collect</h3>
+      <ul>
+        <li><strong>Account details:</strong> your email address and sign-in, handled by Google Firebase. If you sign in with Google, we receive your name and email from Google.</li>
+        <li><strong>Your profile:</strong> username, display name, bio, and favorites.</li>
+        <li><strong>What you log:</strong> your library, ratings, reviews, dates, episode progress, lists, goals, and who you follow.</li>
+        <li><strong>Your activity with others:</strong> likes and emoji reactions you give, and the notifications they create.</li>
+        <li><strong>Plex, if you connect it:</strong> a sign-in token (stored encrypted) and the titles you finish there, so they can be logged.</li>
+        <li><strong>Imports, if you use them:</strong> the files you upload are read in your browser, and only the entries you import are saved.</li>
+      </ul>
+
+      <h3>How we use it</h3>
+      <p>
+        Only to run {{ site.name }}: to show your library and profile, connect you with friends, send
+        notifications, make recommendations, and show what's popular. We don't sell your data or use it for advertising.
+      </p>
+
+      <h3>Who can see it</h3>
+      <p>
+        Your profile, library, ratings, reviews, and public lists can be seen by other signed-in people.
+        Private lists are only visible to you. Your email address is never shown to anyone.
+      </p>
+
+      <h3>Services we rely on</h3>
+      <p>
+        The site runs on Render, data is stored with MongoDB, and sign-in is handled by Google Firebase.
+        To show details about titles, we ask TMDB, OMDb, Google Books, Open Library, Hardcover, and RAWG
+        about the titles you look at. We don't send them anything about you.
+      </p>
+
+      <h3>Cookies and storage</h3>
+      <p>
+        We don't use advertising or tracking cookies. Your browser stores your sign-in session, plus small
+        preferences like dark mode and how you sort your lists.
+      </p>
+
+      <h3>Your choices</h3>
+      <ul>
+        <li>You can edit or delete your entries, reviews, and lists at any time.</li>
+        <li>You can disconnect Plex at any time from the Plex Sync page.</li>
+        <li>You can delete your account and everything in it yourself, from <strong>Edit profile</strong> on your profile. It happens right away and can't be undone.</li>
+        <li>To get a copy of your data, <a routerLink="/contact">contact us</a>.</li>
+      </ul>
+
+      <h3>Changes</h3>
+      <p>If this notice changes, we'll update the date at the top.</p>
+    }
+
+    @case ('terms') {
+      <p class="updated">Last updated {{ site.legalUpdated }}</p>
+      <p>By using {{ site.name }}, you agree to these terms. Please read them; they're short.</p>
+
+      <h3>Your account</h3>
+      <p>
+        Keep your sign-in safe, and you're responsible for what happens on your account.
+        Pick a username that isn't misleading or offensive.
+      </p>
+
+      <h3>What you post</h3>
+      <p>
+        Your reviews, lists, and other posts stay yours. By posting them, you let {{ site.name }} store and
+        show them on the site so it can work as intended. You can delete them whenever you like.
+      </p>
+
+      <h3>Be decent</h3>
+      <ul>
+        <li>No harassment, hate, threats, or posting other people's private information.</li>
+        <li>Mark spoilers as spoilers.</li>
+        <li>No spam, scraping, or trying to break or overload the site.</li>
+        <li>Don't post anything illegal, or anything you don't have the right to share.</li>
+      </ul>
+      <p>We may remove content or suspend accounts that break these rules.</p>
+
+      <h3>Other services</h3>
+      <p>
+        Title details, images, and scores come from other services (like TMDB, OMDb, Google Books, Open
+        Library, Hardcover, and RAWG) and belong to them and their owners. Connecting Plex is also subject
+        to Plex's own terms.
+      </p>
+
+      <h3>No guarantees</h3>
+      <p>
+        {{ site.name }} is provided as is. We do our best to keep it running and your data safe, but we can't
+        promise it will always be available or error-free. Keep your own copies of anything important.
+      </p>
+
+      <h3>Changes</h3>
+      <p>
+        We may update these terms. If we do, we'll change the date at the top, and continuing to use the site
+        means you accept the new terms. Questions? <a routerLink="/contact">Contact us</a>.
+      </p>
+    }
+  }
+</article>

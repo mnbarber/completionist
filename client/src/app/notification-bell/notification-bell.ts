@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Notifications } from '../notifications';
@@ -7,7 +8,7 @@ import { detailLink } from '../models/completion';
 
 @Component({
   selector: 'app-notification-bell',
-  imports: [RouterLink],
+  imports: [Spinner, RouterLink],
   templateUrl: './notification-bell.html',
   styleUrl: './notification-bell.css',
   host: {

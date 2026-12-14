@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+:host(.inline) {
+  display: inline-flex;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* A ring that fades through the rating colors, like the logo's progress bar, with a gap */
+.ring {
+  --size: 1.4rem;
+  --thickness: 3px;
+  flex-shrink: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 40deg, var(--r1), var(--r3), var(--r5));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
+  animation: spin 0.8s linear infinite;
+}
+:host(.sm) .ring {
+  --size: 0.95rem;
+  --thickness: 2px;
+}
+
+/* "Loading..." with dots that bounce one after another */
+.dots i {
+  display: inline-block;
+  font-style: normal;
+  animation: hop 1.2s ease-in-out infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Without motion: the ring gently pulses instead of spinning, and the dots stay put */
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .dots i {
+    animation: none;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}

@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, ElementRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -7,7 +8,7 @@ import { SearchResult } from '../models/search-result';
 
 @Component({
   selector: 'app-movie-search',
-  imports: [FormsModule],
+  imports: [Spinner, FormsModule],
   templateUrl: './movie-search.html',
   styleUrl: './movie-search.css',
   host: {

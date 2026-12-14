@@ -15,6 +15,7 @@ import { Stats } from './stats/stats';
 import { Lists } from './lists/lists';
 import { ListPage } from './list-page/list-page';
 import { PersonPage } from './person-page/person-page';
+import { InfoPage } from './info-page/info-page';
 
 export const routes: Routes = [
   { path: '', component: Feed },
@@ -53,5 +54,13 @@ export const routes: Routes = [
   { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
   { path: 'lists', component: Lists },
   { path: 'lists/:id', component: ListPage },
+
+  // Site info pages, which work while logged out (see PUBLIC_PAGES in app.ts)
+  { path: 'about', component: InfoPage, data: { page: 'about' } },
+  { path: 'faq', component: InfoPage, data: { page: 'faq' } },
+  { path: 'contact', component: InfoPage, data: { page: 'contact' } },
+  { path: 'privacy', component: InfoPage, data: { page: 'privacy' } },
+  { path: 'terms', component: InfoPage, data: { page: 'terms' } },
+
   { path: '**', redirectTo: '' },
 ];

@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ListCard } from '../list-card/list-card';
@@ -9,7 +10,7 @@ import { Toast } from '../toast';
 
 @Component({
   selector: 'app-lists',
-  imports: [ListCard, ListForm, ModalDialog],
+  imports: [Spinner, ListCard, ListForm, ModalDialog],
   templateUrl: './lists.html',
   styleUrl: './lists.css',
 })

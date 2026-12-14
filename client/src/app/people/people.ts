@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ const FOLLOWING_PREVIEW = 8;
 
 @Component({
   selector: 'app-people',
-  imports: [FormsModule, RouterLink, PersonRow],
+  imports: [Spinner, FormsModule, RouterLink, PersonRow],
   templateUrl: './people.html',
   styleUrl: './people.css',
 })

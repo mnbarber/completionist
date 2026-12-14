@@ -5,6 +5,7 @@ import { requireAuth } from '../middleware/auth.js';
 import Completion from '../models/Completion.js';
 import mongoose from 'mongoose';
 import { notify, unnotify } from '../lib/notify.js';
+import { deleteAccount } from '../lib/deleteAccount.js';
 
 const MAX_FAVORITES = 5;
 
@@ -170,6 +171,25 @@ router.get('/me/people', async (req, res) => {
   const similar = await similarTaste(req.uid, exclude);
 
   res.json({ following, mayKnow: mayKnow.map((m) => m.person), similar });
+});
+
+// DELETE /api/users/me with { confirm: 'myusername' }: delete my account and everything in it.
+// Typing the username is required, so a stray request can't wipe an account.
+router.delete('/me', async (req, res) => {
+  const user = await User.findOne({ uid: req.uid });
+  const typed = String(req.body?.confirm ?? '').trim().toLowerCase().replace(/^@/, '');
+
+  if (user && typed !== user.username) {
+    return res.status(400).json({ error: 'Type your username exactly to confirm.' });
+  }
+
+  try {
+    await deleteAccount(req.uid);
+    res.status(204).end();
+  } catch (err) {
+    console.error('Account deletion failed:', err.message);
+    res.status(500).json({ error: 'Something went wrong deleting your account. Please try again.' });
+  }
 });
 
 // PATCH /api/users/me: edit my display name and bio

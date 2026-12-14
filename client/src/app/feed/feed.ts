@@ -1,5 +1,11 @@
+import { Spinner } from '../spinner/spinner';
 import { TypeBadge } from '../type-badge/type-badge';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ModalDialog } from '../modal-dialog/modal-dialog';
+import { ReviewCard } from '../review-card/review-card';
+import { ReviewsApi } from '../reviews-api';
+import { Review } from '../models/review';
+import { Toast } from '../toast';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
 import { FeedItem } from '../models/feed-item';
@@ -8,12 +14,20 @@ import { detailLink, ratingColor, rewatchTag } from '../models/completion';
 
 @Component({
   selector: 'app-feed',
-  imports: [TypeBadge, RouterLink],
+  imports: [Spinner, TypeBadge, RouterLink, ModalDialog, ReviewCard],
   templateUrl: './feed.html',
   styleUrl: './feed.css',
 })
 export class Feed implements OnInit {
   private api = inject(PeopleApi);
+  private reviewsApi = inject(ReviewsApi);
+  private toast = inject(Toast);
+
+  // The friend's entry whose review is open in the popup
+  protected readonly reading = signal<FeedItem | null>(null);
+  protected readonly readingReviews = signal<Review[]>([]);
+  protected readonly readingLoading = signal(false);
+  protected readonly readingError = signal('');
 
   items = signal<FeedItem[]>([]);
   loading = signal(true);
@@ -61,5 +75,39 @@ export class Feed implements OnInit {
   // 3.5 becomes "★★★½"
   protected stars(rating: number): string {
     return '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
+  }
+
+  protected openReview(item: FeedItem) {
+    this.reading.set(item);
+    this.readingReviews.set([]);
+    this.readingError.set('');
+    this.readingLoading.set(true);
+    this.reviewsApi.forEntry(item.id).subscribe({
+      next: (reviews) => {
+        this.readingReviews.set(reviews);
+        this.readingLoading.set(false);
+      },
+      error: () => {
+        this.readingError.set('Could not load that review.');
+        this.readingLoading.set(false);
+      },
+    });
+  }
+
+  protected closeReview() {
+    this.reading.set(null);
+  }
+
+  protected toggleLike(review: Review) {
+    const request = review.likedByMe
+      ? this.reviewsApi.unlike(review.id)
+      : this.reviewsApi.like(review.id);
+    request.subscribe({
+      next: (state) =>
+        this.readingReviews.update((list) =>
+          list.map((r) => (r.id === review.id ? { ...r, ...state } : r))
+        ),
+      error: (err) => this.toast.show(err.error?.error ?? 'Could not update that like.', 'error'),
+    });
   }
 }

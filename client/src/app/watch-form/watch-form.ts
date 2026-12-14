@@ -3,12 +3,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MediaType, seenBeforeLabel } from '../models/completion';
 import { WatchInput } from '../models/watch';
 import { StarRating } from '../star-rating/star-rating';
+import { FinishDate } from '../finish-date/finish-date';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 
 @Component({
   selector: 'app-watch-form',
-  imports: [ReactiveFormsModule, StarRating],
+  imports: [ReactiveFormsModule, StarRating, FinishDate],
   templateUrl: './watch-form.html',
   styleUrl: './watch-form.css',
 })

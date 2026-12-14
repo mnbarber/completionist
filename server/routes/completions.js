@@ -4,6 +4,7 @@ import Completion from "../models/Completion.js";
 import EpisodeLog from "../models/EpisodeLog.js";
 import { requireAuth } from "../middleware/auth.js";
 import { isValidRating } from "../lib/rating.js";
+import { isFinishDate } from '../lib/dates.js';
 import Watch from '../models/Watch.js';
 import { addWatches, refreshSummary, byLatest } from '../lib/watches.js';
 import Review from '../models/Review.js';
@@ -20,14 +21,10 @@ function checkStatus(mediaType, status) {
   return null;
 }
 
-const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
-
-// Dates are optional, but if one is given it must look like 2026-12-04
+// Dates are optional, but if one is given it must be a day, a month, or a year
 function checkDate(value) {
   if (value === undefined || value === null || value === '') return null;
-  const valid =
-    typeof value === 'string' && DATE_FORMAT.test(value) && !Number.isNaN(Date.parse(value));
-  return valid ? null : 'Dates must look like 2026-12-04.';
+  return isFinishDate(value) ? null : 'Dates must look like 2026-12-04, 2026-12, or 2026.';
 }
 
 router.use(requireAuth); // everything below needs a logged-in user

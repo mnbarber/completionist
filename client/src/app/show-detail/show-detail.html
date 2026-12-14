@@ -1,7 +1,7 @@
 <p><a [routerLink]="backLink()">&larr; {{ backLabel() }}</a></p>
 
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (show(); as s) {
   <h2>{{ s.name }}</h2>
   <p class="muted">{{ logs().length }} episodes watched</p>
@@ -33,7 +33,7 @@
   }
 
   @if (seasonLoading()) {
-    <p class="muted">Loading episodes...</p>
+    <app-spinner label="Loading episodes" />
   } @else if (season(); as sn) {
     <div class="season-head">
       <h3>{{ sn.name }}</h3>

@@ -122,3 +122,65 @@ a.cover:hover {
 .icon {
   font-size: 0.85rem;
 }
+
+/* "≡ Review" under a friend's poster opens their review */
+.review-link {
+  padding: 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.review-link:hover:not(:disabled) {
+  background: var(--lavender);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.review-popup {
+  display: grid;
+  gap: 1rem;
+}
+.popup-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.popup-head img {
+  width: 3.4rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.popup-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.popup-head h3 {
+  margin: 0 0 0.2rem;
+}
+.popup-head h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.popup-head h3 a:hover {
+  text-decoration: underline;
+}
+.popup-head .year {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.popup-head p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+.close {
+  padding: 0.2rem 0.5rem;
+}
+.popup-reviews {
+  display: grid;
+  gap: 0.75rem;
+}

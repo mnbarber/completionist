@@ -14,6 +14,8 @@ export class CompletionApi {
 
   readonly completions = signal<Completion[]>([]);
   readonly watches = signal<Watch[]>([]);
+  // False until the library has come back from the server the first time
+  readonly loaded = signal(false);
 
   // Things added but not yet confirmed by the server, so the UI can react instantly
   private readonly pending = signal(new Map<string, Status>());
@@ -41,8 +43,14 @@ export class CompletionApi {
 
   load() {
     this.http.get<Completion[]>(this.baseUrl).subscribe({
-      next: (data) => this.completions.set(data),
-      error: (err) => this.fail(err, 'Could not load your library.'),
+      next: (data) => {
+        this.completions.set(data);
+        this.loaded.set(true);
+      },
+      error: (err) => {
+        this.loaded.set(true); // stop the spinner; the toast explains what went wrong
+        this.fail(err, 'Could not load your library.');
+      },
     });
     this.loadWatches();
   }
@@ -132,6 +140,7 @@ export class CompletionApi {
   }
 
   clear() {
+    this.loaded.set(false);
     this.completions.set([]);
     this.watches.set([]);
     this.pending.set(new Map());

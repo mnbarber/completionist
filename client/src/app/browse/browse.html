@@ -28,7 +28,7 @@
 }
 
 @if (loading()) {
-  <p class="muted">Loading...</p>
+  <app-spinner />
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 }

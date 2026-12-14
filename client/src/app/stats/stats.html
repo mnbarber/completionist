@@ -7,7 +7,9 @@
   }
 </div>
 
-@if (total() === 0) {
+@if (!loaded()) {
+  <app-spinner label="Crunching your stats" />
+} @else if (total() === 0) {
   <p class="muted">Nothing completed {{ year() === 'all' ? 'yet' : 'in ' + year() }}.</p>
 }
 

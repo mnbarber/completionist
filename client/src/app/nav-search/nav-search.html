@@ -36,7 +36,7 @@
   @if (open() && query().length >= 2) {
     <div class="results" role="listbox">
       @if (loading()) {
-        <p class="note">Searching...</p>
+        <app-spinner class="note" size="sm" label="Searching" />
       } @else if (groups().length === 0) {
         <p class="note">No results for "{{ query() }}".</p>
       } @else {

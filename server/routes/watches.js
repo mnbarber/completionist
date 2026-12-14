@@ -6,25 +6,19 @@ import Review from '../models/Review.js';
 import { requireAuth } from '../middleware/auth.js';
 import { isValidRating } from '../lib/rating.js';
 import { addWatches, applyReview, refreshSummary, withReviews } from '../lib/watches.js';
+import { isFinishDate } from '../lib/dates.js';
 
 const router = Router();
-const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
 // Returns an error message, or null when the fields are fine
 function checkWatchFields({ rating, finishedOn, review }) {
   if (rating !== undefined && rating !== null && !isValidRating(rating)) {
     return 'Rating must go from 0.5 to 5 in half-star steps.';
   }
+  // Optional, and can be a day, a month, or just a year
   const badDate =
-    finishedOn !== undefined &&
-    finishedOn !== null &&
-    finishedOn !== '' &&
-    !(
-      typeof finishedOn === 'string' &&
-      DATE_FORMAT.test(finishedOn) &&
-      !Number.isNaN(Date.parse(finishedOn))
-    );
-  if (badDate) return 'Dates must look like 2026-12-04.';
+    finishedOn !== undefined && finishedOn !== null && finishedOn !== '' && !isFinishDate(finishedOn);
+  if (badDate) return 'Dates must look like 2026-12-04, 2026-12, or 2026.';
   if (review !== undefined && review !== null && (typeof review !== 'string' || review.length > 5000)) {
     return 'Reviews can be up to 5000 characters.';
   }

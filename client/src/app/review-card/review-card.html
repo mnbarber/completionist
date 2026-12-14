@@ -11,7 +11,7 @@
     }
     <span class="date">
       @if (review().watchedOn) {
-        Watched {{ review().watchedOn | date: 'mediumDate' }}
+        Watched {{ review().watchedOn | finishedDate }}
       } @else {
         {{ review().createdAt | date: 'mediumDate' }}
       }

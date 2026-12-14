@@ -1,10 +1,11 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Auth } from '../auth';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [Spinner, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

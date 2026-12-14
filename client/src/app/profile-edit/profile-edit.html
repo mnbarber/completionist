@@ -113,7 +113,12 @@
   }
 
   <div class="actions">
-    <button type="submit" [disabled]="form.invalid || busy()">Save</button>
+    <button type="submit" class="with-spinner" [disabled]="form.invalid || busy()">
+      @if (busy()) { <app-spinner size="sm" [inline]="true" label="" /> }
+      Save
+    </button>
     <button type="button" (click)="cancelled.emit()">Cancel</button>
   </div>
 </form>
+
+<app-delete-account />

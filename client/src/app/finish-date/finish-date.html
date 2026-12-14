@@ -1,0 +1,65 @@
+<div class="precision" role="radiogroup" aria-label="How exact is the date">
+  @for (p of precisions; track p.id) {
+    <button
+      type="button"
+      role="radio"
+      [class.active]="precision() === p.id"
+      [attr.aria-checked]="precision() === p.id"
+      [disabled]="disabled()"
+      (click)="setPrecision(p.id)"
+    >
+      {{ p.label }}
+    </button>
+  }
+</div>
+
+<div class="inputs">
+  @switch (precision()) {
+    @case ('day') {
+      <input
+        type="date"
+        aria-label="Day finished"
+        [value]="day()"
+        [disabled]="disabled()"
+        (input)="setDay($any($event.target).value)"
+        (blur)="onTouched()"
+      />
+    }
+    @case ('month') {
+      <select
+        aria-label="Month finished"
+        [disabled]="disabled()"
+        (change)="setMonth($any($event.target).value)"
+        (blur)="onTouched()"
+      >
+        @for (name of monthNames; track name; let i = $index) {
+          <option [value]="i + 1" [selected]="month() === i + 1">{{ name }}</option>
+        }
+      </select>
+      <input
+        type="number"
+        class="year"
+        aria-label="Year finished"
+        min="1000"
+        [max]="thisYear"
+        [value]="year()"
+        [disabled]="disabled()"
+        (input)="setYear($any($event.target).value)"
+        (blur)="onTouched()"
+      />
+    }
+    @case ('year') {
+      <input
+        type="number"
+        class="year"
+        aria-label="Year finished"
+        min="1000"
+        [max]="thisYear"
+        [value]="year()"
+        [disabled]="disabled()"
+        (input)="setYear($any($event.target).value)"
+        (blur)="onTouched()"
+      />
+    }
+  }
+</div>

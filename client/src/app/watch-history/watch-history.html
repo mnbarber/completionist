@@ -31,7 +31,7 @@
           />
         } @else {
           <div class="meta">
-            <strong>{{ w.finishedOn ? (w.finishedOn | date: 'mediumDate') : 'No date' }}</strong>
+            <strong>{{ w.finishedOn ? (w.finishedOn | finishedDate) : 'No date' }}</strong>
             @if (w.rewatch) {
               <span class="tag">↻ {{ rewatchTag(entry().mediaType) }}</span>
             }

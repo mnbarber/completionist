@@ -1,3 +1,4 @@
+import { Spinner } from '../spinner/spinner';
 import { Component, computed, inject, input, signal, effect, linkedSignal } from '@angular/core';
 import {
   Completion,
@@ -27,7 +28,7 @@ import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../mode
 
 @Component({
   selector: 'app-library',
-  imports: [MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog, SortMenu],
+  imports: [Spinner, MovieCard, MovieForm, MovieSearch, WatchHistory, LogAgain, ModalDialog, SortMenu],
   templateUrl: './library.html',
   styleUrl: './library.css',
 })
@@ -43,6 +44,8 @@ export class Library {
   protected readonly finishing = signal<Completion | null>(null);
   protected readonly historyId = signal<string | null>(null);
   protected readonly rewatching = signal<Completion | null>(null);
+
+  protected readonly loaded = this.api.loaded;
 
   protected readonly label = computed(
     () => MEDIA_TABS.find((t) => t.type === this.mediaType())?.label ?? ''
