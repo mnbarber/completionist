@@ -14,10 +14,13 @@ import { AddToList } from '../add-to-list/add-to-list';
 import { CollectionStrip } from '../collection-strip/collection-strip';
 import { CollectionsApi } from '../collections-api';
 import { Collection } from '../models/collection';
+import { AchievementGrid } from '../achievement-grid/achievement-grid';
+import { GameAchievements } from '../models/steam';
+import { SteamSync } from '../steam-sync';
 
 @Component({
   selector: 'app-details',
-  imports: [Spinner, RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList, CollectionStrip],
+  imports: [Spinner, RouterLink, DecimalPipe, MovieForm, LogAgain, Reviews, AddToList, CollectionStrip, AchievementGrid],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })
@@ -26,6 +29,7 @@ export class Details {
   private library = inject(CompletionApi);
   private location = inject(Location);
   private collections = inject(CollectionsApi);
+  private steam = inject(SteamSync);
 
   type = input.required<string>();
   id = input.required<string>();
@@ -40,6 +44,9 @@ export class Details {
 
   // The movie collection or game series this belongs to, if any
   protected readonly collection = signal<Collection | null>(null);
+
+  // A game's Steam achievements, with yours lit up if you play it there
+  protected readonly achievements = signal<GameAchievements | null>(null);
 
   protected readonly status = computed(() => {
     const d = this.details();
@@ -118,6 +125,20 @@ export class Details {
       onCleanup(() => sub.unsubscribe());
     });
   }
+
+  private loadAchievements = effect((onCleanup) => {
+    const d = this.details();
+    this.steam.version(); // reload after a sync
+    this.achievements.set(null);
+    if (d?.mediaType !== 'game') return;
+
+    // Extra, like the collection: a failure just means no section
+    const sub = this.steam.gameAchievements(d.externalId).subscribe({
+      next: (a) => this.achievements.set(a && a.total > 0 ? a : null),
+      error: () => this.achievements.set(null),
+    });
+    onCleanup(() => sub.unsubscribe());
+  });
 
   protected back() {
     this.location.back();

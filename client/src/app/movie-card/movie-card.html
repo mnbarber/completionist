@@ -83,6 +83,11 @@
           <app-episode-grid class="grid" [cells]="cells" />
         }
       }
+      @if (achievements(); as set) {
+        @if (completion().status !== 'want') {
+          <app-achievement-grid class="grid" [set]="set" [limit]="63" />
+        }
+      }
     }
   </div>
 </article>

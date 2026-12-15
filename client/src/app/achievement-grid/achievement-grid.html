@@ -1,0 +1,19 @@
+@if (showCount()) {
+  <p class="count">
+    <span class="trophy" aria-hidden="true">🏆</span>
+    <span><strong>{{ set().achieved }}</strong> of {{ set().total }} achievements</span>
+    @if (set().achieved === set().total) {
+      <span class="perfect">100%</span>
+    }
+  </p>
+}
+<ul class="icons" role="img" [attr.aria-label]="label()">
+  @for (a of shown(); track a.key) {
+    <li [class.locked]="a.unlockedAt === null" [title]="tip(a)">
+      <img [src]="a.unlockedAt === null ? a.gray : a.icon" alt="" loading="lazy" decoding="async" />
+    </li>
+  }
+  @if (hiddenCount() > 0) {
+    <li class="more">+{{ hiddenCount() }}</li>
+  }
+</ul>

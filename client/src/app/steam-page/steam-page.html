@@ -1,0 +1,151 @@
+<h2>Steam</h2>
+<p class="muted intro">
+  Bring your games in from Steam. Games you're playing show up in Currently playing, games you 100%
+  are marked finished, and your achievements show on your games.
+</p>
+
+@if (busy() && !steam.status()?.connected) {
+  <app-spinner label="Connecting to Steam" />
+} @else if (steam.status(); as s) {
+  @if (!s.connected) {
+    <div class="panel">
+      <h3>Connect Steam</h3>
+      <ol class="steps">
+        <li>
+          On Steam, set <strong>Game details</strong> to <strong>Public</strong>
+          (<a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Edit Profile &rarr; Privacy Settings</a>),
+          so we can see your games.
+        </li>
+        <li>Sign in through Steam below. It's Steam's own sign-in page; we never see your password.</li>
+      </ol>
+
+      <div class="actions">
+        <button type="button" class="steam" [disabled]="busy()" (click)="signIn()">
+          Sign in through Steam
+        </button>
+      </div>
+
+      <details>
+        <summary>Or paste your profile link</summary>
+        <label class="field">
+          Steam profile
+          <input
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="https://steamcommunity.com/id/yourname"
+            [value]="profile()"
+            (input)="profile.set($any($event.target).value)"
+            (keydown.enter)="connectProfile()"
+          />
+        </label>
+        <div class="actions">
+          <button type="button" [disabled]="busy() || profile().trim().length < 2" (click)="connectProfile()">Connect</button>
+        </div>
+      </details>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      <p class="muted fine">
+        We only read your public game list, playtime and achievements. We never change anything on Steam.
+      </p>
+    </div>
+  } @else {
+    <div class="panel">
+      <div class="who">
+        @if (s.avatarUrl) {
+          <img [src]="s.avatarUrl" alt="" />
+        }
+        <div>
+          <h3>Connected as <a [href]="s.profileUrl" target="_blank" rel="noopener">{{ s.personaName || 'your Steam account' }}</a></h3>
+          <p class="muted">
+            @if (s.lastSyncAt) {
+              Last synced {{ s.lastSyncAt | date: 'medium' }}.
+            } @else {
+              Not synced yet.
+            }
+          </p>
+        </div>
+      </div>
+
+      <ul class="how">
+        <li><strong>Played in the last two weeks</strong> goes to Currently playing</li>
+        <li><strong>Every achievement unlocked</strong> means finished, dated by your last one</li>
+        <li><strong>Played a good while, then stopped</strong>: we ask whether you finished it</li>
+      </ul>
+      <p class="muted fine">
+        Games only ever move forward, and anything you change or delete here stays the way you left it.
+      </p>
+
+      <div class="actions">
+        <button type="button" class="with-spinner" [disabled]="steam.running()" (click)="steam.run()">
+          @if (steam.running()) {
+            <app-spinner size="sm" [inline]="true" label="" />
+            Syncing&hellip; {{ steam.checked() }}@if (steam.totalGames()) { of {{ steam.totalGames() }} } games checked
+          } @else {
+            Sync now
+          }
+        </button>
+        @if (steam.queueCount() > 0) {
+          <button type="submit" (click)="steam.modalOpen.set(true)">
+            Did you finish these? ({{ steam.queueCount() }})
+          </button>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (steam.lastResult(); as r) {
+        <ul class="results">
+          <li><strong>{{ r.added }}</strong> new {{ r.added === 1 ? 'game' : 'games' }} in your library</li>
+          @if (r.moved) {
+            <li><strong>{{ r.moved }}</strong> moved from Want to play to Currently playing</li>
+          }
+          @if (r.completed.length) {
+            <li>
+              <strong>{{ r.completed.length }}</strong> finished with every achievement:
+              {{ r.completed.join(', ') }}
+            </li>
+          }
+          @if (r.cards) {
+            <li><strong>{{ r.cards }}</strong> {{ r.cards === 1 ? 'game' : 'games' }} to ask you about</li>
+          }
+          <li><strong>{{ r.updated }}</strong> {{ r.updated === 1 ? 'game' : 'games' }} updated</li>
+          @if (r.failed) {
+            <li><strong>{{ r.failed }}</strong> failed. Sync again to retry them.</li>
+          }
+        </ul>
+      }
+
+      @if (s.unmatched.length) {
+        <details>
+          <summary>{{ s.unmatched.length }} {{ s.unmatched.length === 1 ? 'game' : 'games' }} we couldn't find</summary>
+          <p class="muted fine">
+            These aren't in our game database under the same name (often soundtracks, tools or demos).
+            You can add them here by hand, or try again later.
+          </p>
+          <ul class="titles">
+            @for (t of s.unmatched; track $index) {
+              <li>{{ t }}</li>
+            }
+          </ul>
+          <button type="button" [disabled]="steam.running()" (click)="retry()">Try these again</button>
+        </details>
+      }
+
+      <label class="check">
+        <input type="checkbox" #auto [checked]="s.autoSync" (change)="steam.setAutoSync(auto.checked)" />
+        Sync automatically when I open Completionist
+      </label>
+
+      <div class="actions">
+        <button type="button" class="danger" (click)="disconnect()">Disconnect</button>
+      </div>
+    </div>
+  }
+} @else {
+  <app-spinner />
+}

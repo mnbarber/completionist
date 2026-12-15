@@ -1,0 +1,107 @@
+.modal {
+  width: min(24rem, calc(100% - 1.5rem));
+  padding: 1rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.modal::backdrop {
+  background: rgb(10 8 28 / 0.72);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0 0 1rem;
+  overflow: hidden;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.cover.empty {
+  background: var(--surface-2);
+}
+.card > :not(.cover) {
+  margin-inline: 1rem;
+}
+
+h3 {
+  margin: 0.4rem 0 0;
+}
+.year {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.played,
+.ach,
+.question {
+  margin: 0;
+}
+.ach {
+  font-size: 0.85rem;
+}
+.question {
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.answers {
+  display: grid;
+  gap: 0.45rem;
+  width: calc(100% - 2rem);
+}
+.fine {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.finish {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  width: calc(100% - 2rem);
+}
+.date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.finish textarea {
+  width: 100%;
+  resize: vertical;
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.all-done {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  text-align: center;
+}
+.all-done h3,
+.all-done p {
+  margin: 0;
+}

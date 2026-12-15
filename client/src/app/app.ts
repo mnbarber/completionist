@@ -16,6 +16,8 @@ import { Theme } from './theme';
 import { Toasts } from './toasts/toasts';
 import { PlexSync } from './plex-sync';
 import { HardcoverSync } from './hardcover-sync';
+import { SteamSync } from './steam-sync';
+import { SteamDeck } from './steam-deck/steam-deck';
 import { BadgeWatcher } from './badges/badge-watcher';
 import { BadgeUnlock } from './badges/badge-unlock';
 import { NewPlays } from './new-plays/new-plays';
@@ -26,7 +28,7 @@ import { Tooltips } from './tooltips';
 
 @Component({
   selector: 'app-root',
-  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell, BadgeUnlock],
+  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell, BadgeUnlock, SteamDeck],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -37,6 +39,7 @@ export class App {
   protected readonly theme = inject(Theme);
   protected readonly plexSync = inject(PlexSync);
   private readonly hardcoverSync = inject(HardcoverSync);
+  protected readonly steamSync = inject(SteamSync);
   private readonly badges = inject(BadgeWatcher);
   private notifications = inject(Notifications);
   private router = inject(Router);
@@ -77,11 +80,13 @@ export class App {
         this.people.loadProfile();
         void this.plexSync.init();
         void this.hardcoverSync.init();
+        void this.steamSync.init();
       } else {
         this.api.clear();
         this.people.clearProfile();
         this.plexSync.reset();
         this.hardcoverSync.reset();
+        this.steamSync.reset();
       }
     });
   }

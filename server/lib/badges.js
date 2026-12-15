@@ -4,6 +4,7 @@ import EpisodeLog from '../models/EpisodeLog.js';
 import Follow from '../models/Follow.js';
 import Goal from '../models/Goal.js';
 import HardcoverConnection from '../models/HardcoverConnection.js';
+import SteamConnection from '../models/SteamConnection.js';
 import List from '../models/List.js';
 import PlexConnection from '../models/PlexConnection.js';
 import Review from '../models/Review.js';
@@ -35,7 +36,7 @@ export const BADGES = [
   { key: 'curator', name: 'Curator', icon: 'list', tiers: [10], goal: 'Make a list with {n} things on it', metric: 'biggestList' },
   { key: 'social', name: 'Social butterfly', icon: 'butterfly', tiers: [10], goal: 'Follow {n} people', metric: 'following' },
   { key: 'famous', name: 'Fan club', icon: 'crown', tiers: [10, 50, 100], goal: 'Get {n} followers', metric: 'followers' },
-  { key: 'plugged', name: 'Plugged in', icon: 'plug', tiers: [1], goal: 'Connect Plex or Hardcover', metric: 'connections' },
+  { key: 'plugged', name: 'Plugged in', icon: 'plug', tiers: [1], goal: 'Connect Plex, Hardcover or Steam', metric: 'connections' },
 ];
 
 export const TIER_NAMES = ['Bronze', 'Silver', 'Gold', 'Prismatic'];
@@ -56,7 +57,7 @@ async function completedCollections(uid, doneMovieIds) {
 
 // Everything the badges measure, worked out from what's already in the database
 export async function measure(uid) {
-  const [done, watches, reviews, topReview, bingeDays, goals, lists, following, followers, plex, hardcover] =
+  const [done, watches, reviews, topReview, bingeDays, goals, lists, following, followers, plex, hardcover, steam] =
     await Promise.all([
       Completion.find({ userId: uid, status: 'done' }).select('mediaType externalId').lean(),
       Watch.find({ userId: uid }).select('mediaType finishedOn rating rewatch').lean(),
@@ -74,6 +75,7 @@ export async function measure(uid) {
       Follow.countDocuments({ followingId: uid }),
       PlexConnection.exists({ userId: uid, token: { $type: 'string' } }),
       HardcoverConnection.exists({ userId: uid, token: { $type: 'string' } }),
+      SteamConnection.exists({ userId: uid, steamId: { $type: 'string' } }),
     ]);
 
   const byType = { movie: 0, tv: 0, book: 0, game: 0 };
@@ -117,7 +119,7 @@ export async function measure(uid) {
     biggestList: lists[0]?.n ?? 0,
     following,
     followers,
-    connections: (plex ? 1 : 0) + (hardcover ? 1 : 0),
+    connections: (plex ? 1 : 0) + (hardcover ? 1 : 0) + (steam ? 1 : 0),
   };
 }
 

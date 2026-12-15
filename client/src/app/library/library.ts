@@ -25,6 +25,8 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
 import { SortMenu } from '../sort-menu/sort-menu';
 import { RatingsApi } from '../ratings-api';
 import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../models/sort';
+import { SteamSync } from '../steam-sync';
+import { AchievementMap } from '../models/steam';
 
 @Component({
   selector: 'app-library',
@@ -218,6 +220,8 @@ export class Library {
   private people = inject(PeopleApi);
 
   protected readonly grids = signal<EpisodeGrids>({});
+  private steam = inject(SteamSync);
+  protected readonly achievements = signal<AchievementMap>({});
 
   constructor() {
     effect(() => saveSort(`library:${this.mediaType()}`, this.sort()));
@@ -239,6 +243,20 @@ export class Library {
       const sub = this.episodeApi.grids(name).subscribe({
         next: (grids) => this.grids.set(grids),
         error: () => this.grids.set({}),
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+
+    // Only the Games page has achievements. They reload after a Steam sync changes them.
+    effect((onCleanup) => {
+      this.steam.version();
+      if (this.mediaType() !== 'game') {
+        this.achievements.set({});
+        return;
+      }
+      const sub = this.steam.achievements().subscribe({
+        next: (map) => this.achievements.set(map),
+        error: () => this.achievements.set({}),
       });
       onCleanup(() => sub.unsubscribe());
     });

@@ -12,6 +12,9 @@ import PlayPrompt from '../models/PlayPrompt.js';
 import PlexConnection from '../models/PlexConnection.js';
 import PlexPlay from '../models/PlexPlay.js';
 import Review from '../models/Review.js';
+import SteamConnection from '../models/SteamConnection.js';
+import SteamGame from '../models/SteamGame.js';
+import SteamPrompt from '../models/SteamPrompt.js';
 import User from '../models/User.js';
 import Watch from '../models/Watch.js';
 
@@ -41,6 +44,9 @@ export async function deleteAccount(uid) {
     HardcoverConnection.deleteMany({ userId: uid }),
     HardcoverBook.deleteMany({ userId: uid }),
     Badge.deleteMany({ userId: uid }),
+    SteamConnection.deleteMany({ userId: uid }),
+    SteamGame.deleteMany({ userId: uid }),
+    SteamPrompt.deleteMany({ userId: uid }),
     Follow.deleteMany({ $or: [{ followerId: uid }, { followingId: uid }] }),
     Notification.deleteMany({ $or: [{ userId: uid }, { actorId: uid }] }),
   ]);

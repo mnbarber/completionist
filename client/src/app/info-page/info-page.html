@@ -20,7 +20,7 @@
         <li>Keep Want and Currently lists, and track shows episode by episode.</li>
         <li>Follow friends, react to their reviews, and see what's popular here.</li>
         <li>Make and share lists, and pick your top five favorites for your profile.</li>
-        <li>Import your history from Letterboxd or Goodreads, and sync what you watch on Plex and what you read through Hardcover.</li>
+        <li>Import your history from Letterboxd or Goodreads, and sync what you watch on Plex, what you read through Hardcover, and what you play on Steam.</li>
       </ul>
       <h3>Where the data comes from</h3>
       <p>
@@ -29,7 +29,8 @@
         <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>,
         <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, and
         <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a> (books),
-        <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> (games), and
+        <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> and
+        <a href="https://store.steampowered.com" target="_blank" rel="noopener">Steam</a> (games and achievements), and
         <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a> (outside scores).
         {{ site.name }} isn't endorsed by any of them.
       </p>
@@ -85,6 +86,16 @@
           <a routerLink="/hardcover">Hardcover Sync</a> page. Books you want to read, are reading, and finish
           come across on their own, with your dates and ratings. We only read from Hardcover and never change
           anything there.
+        </p>
+      </details>
+      <details>
+        <summary>Can my games sync from Steam?</summary>
+        <p>
+          Yes. On the <a routerLink="/steam">Steam Sync</a> page, sign in through Steam (your Steam profile's
+          Game details need to be Public). Games you've played in the last two weeks go to Currently playing,
+          and games where you've unlocked every achievement are marked finished. Steam doesn't know when you
+          finish a game, so for games you played a good while and then stopped, we ask you. Your achievements
+          show on your games too. Other stores, like Switch or PlayStation, can't sync.
         </p>
       </details>
       <details>
@@ -145,6 +156,7 @@
         <li><strong>Your activity with others:</strong> likes and emoji reactions you give, and the notifications they create.</li>
         <li><strong>Plex, if you connect it:</strong> a sign-in token (stored encrypted) and the titles you finish there, so they can be logged.</li>
         <li><strong>Hardcover, if you connect it:</strong> your Hardcover API key (stored encrypted) and the books on your shelves, so they can be logged.</li>
+        <li><strong>Steam, if you connect it:</strong> your Steam ID, Steam name and picture, and your games' playtime and achievements, so they can be logged and shown.</li>
         <li><strong>Imports, if you use them:</strong> the files you upload are read in your browser, and only the entries you import are saved.</li>
       </ul>
 
@@ -163,8 +175,9 @@
       <h3>Services we rely on</h3>
       <p>
         The site runs on Render, data is stored with MongoDB, and sign-in is handled by Google Firebase.
-        To show details about titles, we ask TMDB, OMDb, Google Books, Open Library, Hardcover, and RAWG
-        about the titles you look at. We don't send them anything about you.
+        To show details about titles, we ask TMDB, OMDb, Google Books, Open Library, Hardcover, RAWG, and
+        Steam about the titles you look at. We don't send them anything about you, except that a sync asks
+        Plex, Hardcover, or Steam for your own account's history.
       </p>
 
       <h3>Cookies and storage</h3>
@@ -176,7 +189,7 @@
       <h3>Your choices</h3>
       <ul>
         <li>You can edit or delete your entries, reviews, and lists at any time.</li>
-        <li>You can disconnect Plex or Hardcover at any time from their Sync pages.</li>
+        <li>You can disconnect Plex, Hardcover, or Steam at any time from their Sync pages.</li>
         <li>You can delete your account and everything in it yourself, from <strong>Edit profile</strong> on your profile. It happens right away and can't be undone.</li>
         <li>To get a copy of your data, <a routerLink="/contact">contact us</a>.</li>
       </ul>
@@ -213,7 +226,7 @@
       <h3>Other services</h3>
       <p>
         Title details, images, and scores come from other services (like TMDB, OMDb, Google Books, Open
-        Library, Hardcover, and RAWG) and belong to them and their owners. Connecting Plex or Hardcover is also
+        Library, Hardcover, RAWG, and Steam) and belong to them and their owners. Connecting Plex, Hardcover, or Steam is also
         subject to their own terms.
       </p>
 

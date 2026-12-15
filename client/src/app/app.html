@@ -25,6 +25,11 @@
         Rate {{ plexSync.queueCount() }} new
       </button>
     }
+    @if (steamSync.queueCount() > 0 && !steamSync.modalOpen()) {
+      <button type="button" (click)="steamSync.modalOpen.set(true)" title="Steam games you stopped playing: did you finish them?">
+        Finished? {{ steamSync.queueCount() }}
+      </button>
+    }
     @if (people.username(); as name) {
       <app-notification-bell />
       <a class="me" [routerLink]="['/u', name]">&#64;{{ name }}</a>
@@ -122,7 +127,7 @@
       <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, and the bestseller
       chart from <a href="https://books.apple.com" target="_blank" rel="noopener">Apple Books</a>. Book
       popularity from <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a>. Game data
-      from <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>. Scores from
+      from <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>. Achievements from <a href="https://store.steampowered.com" target="_blank" rel="noopener">Steam</a>. Scores from
       <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>.
     </p>
     <p>© {{ year }} {{ site.name }}</p>
@@ -132,3 +137,4 @@
 <app-toasts />
 <app-badge-unlock />
 <app-new-plays />
+<app-steam-deck />

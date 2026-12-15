@@ -1,0 +1,73 @@
+<dialog #dlg class="modal" aria-label="Did you finish these games?" (close)="close()">
+  @if (current(); as card) {
+    <header class="top">
+      <span class="muted">{{ position() }} of {{ startCount() }}</span>
+      <button type="button" class="ghost" (click)="close()">Later</button>
+    </header>
+
+    <article class="card">
+      @if (card.posterUrl) {
+        <img class="cover" [src]="card.posterUrl" [alt]="card.title + ' cover'" />
+      } @else {
+        <div class="cover empty"></div>
+      }
+
+      <h3>
+        {{ card.title }}
+        @if (card.year) {
+          <span class="year">({{ card.year }})</span>
+        }
+      </h3>
+      <p class="played">
+        You played for <strong>{{ playtime(card.playtime) }}</strong>
+        @if (card.lastPlayed) {
+          <br /><span class="muted">last on {{ card.lastPlayed | date: 'MMM d, y' }}</span>
+        }
+      </p>
+      @if (card.total > 0) {
+        <p class="muted ach">🏆 {{ card.achieved }} of {{ card.total }} achievements</p>
+      }
+
+      @if (finishing()) {
+        <div class="finish">
+          <app-star-rating
+            [value]="rating() || undefined"
+            [clearable]="true"
+            label="Your rating"
+            (rated)="setRating($event)"
+          />
+          <label class="date">
+            Finished on
+            <input type="date" [max]="today" [value]="finishedOn()" (input)="finishedOn.set($any($event.target).value)" />
+          </label>
+          <textarea
+            rows="2"
+            placeholder="Write a review (optional)"
+            [value]="review()"
+            (input)="review.set($any($event.target).value)"
+          ></textarea>
+          <div class="buttons">
+            <button type="button" class="ghost" [disabled]="busy()" (click)="finishing.set(false)">Back</button>
+            <button type="submit" [disabled]="busy()" (click)="save(card)">Save as finished</button>
+          </div>
+        </div>
+      } @else {
+        <p class="question">Did you finish it?</p>
+        <div class="answers">
+          <button type="submit" [disabled]="busy()" (click)="finishing.set(true)">✓ Yes, I finished it</button>
+          <button type="button" [disabled]="busy()" (click)="later(card)">Not yet</button>
+          <button type="button" class="ghost" [disabled]="busy()" (click)="dnf(card)">Didn't finish</button>
+        </div>
+        <p class="muted fine">"Not yet" asks again if you pick it back up. "Didn't finish" stops asking.</p>
+      }
+    </article>
+  } @else {
+    <div class="all-done">
+      <h3>All caught up</h3>
+      <p class="muted">
+        Finished {{ stats().finished }}, not yet {{ stats().later }}, didn't finish {{ stats().dnf }}.
+      </p>
+      <button type="button" (click)="close()">Done</button>
+    </div>
+  }
+</dialog>

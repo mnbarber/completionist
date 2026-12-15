@@ -16,6 +16,7 @@ import { Lists } from './lists/lists';
 import { ListPage } from './list-page/list-page';
 import { PersonPage } from './person-page/person-page';
 import { HardcoverPage } from './hardcover-page/hardcover-page';
+import { SteamPage } from './steam-page/steam-page';
 import { BadgesPage } from './badges/badges-page';
 import { CollectionsPage } from './collections-page/collections-page';
 import { CollectionPage } from './collection-page/collection-page';
@@ -57,6 +58,7 @@ export const routes: Routes = [
   { path: 'import', component: DataImport },
   { path: 'plex', component: PlexPage },
   { path: 'hardcover', component: HardcoverPage },
+  { path: 'steam', component: SteamPage },
   { path: 'u/:username', component: Profile },
   { path: 'u/:username/badges', component: BadgesPage },
   { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },

@@ -5,10 +5,12 @@ import { Completion, detailLink, historyLabel, rewatchTag, timesLabel } from '..
 import { StarRating } from '../star-rating/star-rating';
 import { EpisodeGrid } from '../episode-grid/episode-grid';
 import { GridCell } from '../models/episode';
+import { AchievementGrid } from '../achievement-grid/achievement-grid';
+import { AchievementSet } from '../models/steam';
 
 @Component({
   selector: 'app-movie-card',
-  imports: [FinishedDatePipe, RouterLink, StarRating, EpisodeGrid],
+  imports: [FinishedDatePipe, RouterLink, StarRating, EpisodeGrid, AchievementGrid],
   templateUrl: './movie-card.html',
   styleUrl: './movie-card.css',
 })
@@ -17,6 +19,7 @@ export class MovieCard {
   username = input<string>();
   editable = input(true);
   episodeCells = input<GridCell[]>();
+  achievements = input<AchievementSet>(); // Steam games you're playing or finished
   remove = output<string>();
   started = output<string>();
   finished = output<string>();

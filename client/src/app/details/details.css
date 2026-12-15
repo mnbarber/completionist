@@ -224,3 +224,11 @@
 .metacritic .box.bad {
   background: #ff0000;
 }
+
+.achievements {
+  margin: 1.5rem 0;
+}
+.achievements .note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}

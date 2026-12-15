@@ -9,3 +9,7 @@ export async function cached(key, loader, ttl = HOUR) {
   store.set(key, { at: Date.now(), data });
   return data;
 }
+// Drop a remembered result, so the next call loads it fresh
+export function forget(key) {
+  store.delete(key);
+}

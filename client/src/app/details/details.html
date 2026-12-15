@@ -165,6 +165,23 @@
     <app-collection-strip [collection]="c" [currentId]="d.externalId" />
   }
 
+  @if (achievements(); as a) {
+    <section class="achievements">
+      <h3>Achievements</h3>
+      <app-achievement-grid [set]="a" size="lg" [showCount]="a.played" />
+      @if (!a.played) {
+        <p class="muted note">
+          {{ a.total }} achievements on Steam.
+          @if (!a.connected) {
+            <a routerLink="/steam">Connect Steam</a> to light up the ones you have.
+          } @else {
+            Yours show up here once you've played it and synced.
+          }
+        </p>
+      }
+    </section>
+  }
+
   @if (d.cast.length) {
     <h3>Top cast</h3>
     <ul class="cast">
