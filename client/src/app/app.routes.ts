@@ -18,7 +18,6 @@ import { PersonPage } from './person-page/person-page';
 import { HardcoverPage } from './hardcover-page/hardcover-page';
 import { SteamPage } from './steam-page/steam-page';
 import { Login } from './login/login';
-import { RecapPage } from './recap-page/recap-page';
 import { BadgesPage } from './badges/badges-page';
 import { CollectionsPage } from './collections-page/collections-page';
 import { CollectionPage } from './collection-page/collection-page';
@@ -63,7 +62,11 @@ export const routes: Routes = [
   { path: 'steam', component: SteamPage },
   { path: 'u/:username', component: Profile },
   { path: 'u/:username/badges', component: BadgesPage },
-  { path: 'u/:username/recap/:year', component: RecapPage },
+  // Only downloaded when someone opens a recap, so it doesn't slow down everything else
+  {
+    path: 'u/:username/recap/:year',
+    loadComponent: () => import('./recap-page/recap-page').then((m) => m.RecapPage),
+  },
   { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },
   { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
   { path: 'lists', component: Lists },
