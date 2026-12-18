@@ -8,6 +8,10 @@ import { Review } from '../models/review';
 import { Toast } from '../toast';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
+import { Auth } from '../auth';
+import { SITE } from '../site-config';
+import { RecapApi } from '../recap-api';
+import { isRecapSeason, recapYear } from '../models/recap';
 import { FeedItem } from '../models/feed-item';
 import { PopularItem } from '../models/popular-item';
 import { detailLink, ratingColor, rewatchTag } from '../models/completion';
@@ -22,6 +26,17 @@ export class Feed implements OnInit {
   private api = inject(PeopleApi);
   private reviewsApi = inject(ReviewsApi);
   private toast = inject(Toast);
+  private auth = inject(Auth);
+
+  // Signed out: a welcome and the popular row, with no friends row
+  protected readonly guest = computed(() => !this.auth.user());
+  protected readonly site = SITE;
+
+  // December and January: a banner for your yearly recap, once there's enough for one
+  private recapApi = inject(RecapApi);
+  protected readonly recapYear = recapYear();
+  protected readonly recapReady = signal(false);
+  protected readonly username = computed(() => this.api.username());
 
   // The friend's entry whose review is open in the popup
   protected readonly reading = signal<FeedItem | null>(null);
@@ -49,7 +64,17 @@ export class Feed implements OnInit {
   protected readonly name = computed(() => this.api.displayName() || this.api.username() || '');
 
   ngOnInit() {
-    this.api.feed().subscribe({
+    const me = this.api.username();
+    if (me && isRecapSeason()) {
+      this.recapApi.years(me).subscribe({
+        next: (years) => this.recapReady.set(years.includes(this.recapYear)),
+        error: () => {},
+      });
+    }
+
+    if (this.guest()) {
+      this.loading.set(false);
+    } else this.api.feed().subscribe({
       next: (data) => {
         this.items.set(data);
         this.loading.set(false);

@@ -1,0 +1,443 @@
+<div class="story" [class.paused]="paused()" role="region" [attr.aria-label]="year() + ' recap'">
+  @if (error()) {
+    <div class="slide theme-intro center">
+      <p class="kicker">Hmm.</p>
+      <h2 class="big-text">{{ error() }}</h2>
+      <button type="button" class="pill" (click)="close()">Back</button>
+    </div>
+  } @else if (!recap()) {
+    <div class="slide theme-intro center loading">
+      <div class="tape" aria-hidden="true"><span></span><span></span></div>
+      <p class="kicker">Rewinding {{ year() }}&hellip;</p>
+      <p class="sub">Counting every movie, episode, page and level.</p>
+    </div>
+  } @else if (recap(); as r) {
+    <header class="chrome">
+      <div class="segments">
+        @for (s of slides(); track $index; let i = $index) {
+          <span class="segment">
+            @if (i < index()) {
+              <span class="fill full"></span>
+            } @else if (i === index()) {
+              <!-- Switching branches makes a fresh element, which restarts the animation -->
+              @if (run() % 2) {
+                <ng-container *ngTemplateOutlet="fill" />
+              } @else {
+                <ng-container *ngTemplateOutlet="fill" />
+              }
+            }
+          </span>
+        }
+      </div>
+      <div class="bar">
+        <span class="tag">{{ your() === 'your' ? 'Your' : name() + "'s" }} {{ r.year }} Recap</span>
+        <span class="buttons">
+          <button type="button" class="icon" [attr.aria-label]="paused() ? 'Play' : 'Pause'" (click)="paused.set(!paused())">
+            {{ paused() ? '▶' : '❚❚' }}
+          </button>
+          <button type="button" class="icon" aria-label="Close" (click)="close()">✕</button>
+        </span>
+      </div>
+    </header>
+
+    <ng-template #fill>
+      <span class="fill running" [style.animation-duration.ms]="duration()" (animationend)="onTimerEnd()"></span>
+    </ng-template>
+
+    @if (run() % 2) {
+      <ng-container *ngTemplateOutlet="slideTpl" />
+    } @else {
+      <ng-container *ngTemplateOutlet="slideTpl" />
+    }
+
+    <ng-template #slideTpl>
+      <section
+        class="slide"
+        [class]="'slide theme-' + slide()"
+        (pointerdown)="onPointerDown($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="paused.set(false)"
+      >
+        @switch (slide()) {
+          @case ('intro') {
+            <div class="confetti" aria-hidden="true">
+              @for (c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]; track c) {
+                <i [style.--n]="c"></i>
+              }
+            </div>
+            <div class="center">
+              <p class="kicker rise">{{ r.isMe ? 'Hey ' + name() + ',' : name() }}</p>
+              <h1 class="pixel huge pop">{{ r.year }}</h1>
+              <p class="lead rise d2">{{ r.isMe ? 'was a big one. Let’s rewind.' : 'was a big one. Let’s look back.' }}</p>
+            </div>
+          }
+
+          @case ('total') {
+            <div class="center">
+              <p class="kicker rise">This year {{ you() }} finished</p>
+              <p class="pixel mega pop"><app-count-up [value]="r.totals.all" /></p>
+              <p class="lead rise d2">things.</p>
+              @if (r.totals.episodes) {
+                <p class="sub rise d3">
+                  Plus <strong><app-count-up [value]="r.totals.episodes" [duration]="1800" /></strong> episodes along the way.
+                </p>
+              }
+            </div>
+          }
+
+          @case ('split') {
+            <div class="stack">
+              <p class="kicker rise">The breakdown</p>
+              <ul class="split">
+                @for (t of typeCounts(); track t.key; let i = $index) {
+                  <li class="slide-in" [style.--d]="i">
+                    <span class="emoji">{{ t.emoji }}</span>
+                    <span class="track"><span class="grow" [style.--w]="t.share"></span></span>
+                    <span class="num pixel">{{ t.count }}</span>
+                    <span class="label">{{ t.count === 1 ? t.one : t.many }}</span>
+                  </li>
+                }
+              </ul>
+              @if (typeCounts()[0]; as top) {
+                <p class="sub rise d4">
+                  {{ top.many.charAt(0).toUpperCase() + top.many.slice(1) }} won the year, but
+                  @if (typeCounts().length > 2) { {{ you() }} kept things interesting. } @else { who's counting? }
+                </p>
+              }
+            </div>
+          }
+
+          @case ('hours') {
+            <div class="center">
+              <p class="kicker rise">{{ you() === 'you' ? 'You' : name() }} spent about</p>
+              <p class="pixel mega pop"><app-count-up [value]="hours()" /></p>
+              <p class="lead rise d2">hours watching</p>
+              <p class="sub rise d3">{{ hoursLine(hours()) }}</p>
+              <div class="clock spin" aria-hidden="true">⏳</div>
+            </div>
+          }
+
+          @case ('months') {
+            @if (r.topMonth; as m) {
+              <div class="stack">
+                <p class="kicker rise">The busiest month</p>
+                <h2 class="pixel title pop">{{ m.month }}</h2>
+                <p class="sub rise d1">
+                  {{ plural(m.finished, 'thing', 'things') }} finished
+                  @if (m.episodes) { and {{ plural(m.episodes, 'episode', 'episodes') }} watched }
+                </p>
+                <div class="months" aria-hidden="true">
+                  @for (b of monthBars(); track $index; let i = $index) {
+                    <div class="col">
+                      <span class="bar-v" [class.top]="b.top" [style.--h]="b.height" [style.--d]="i"></span>
+                      <span class="letter">{{ b.letter }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+
+          @case ('streak') {
+            @if (r.streak; as s) {
+              <div class="center">
+                <p class="kicker rise">{{ you() === 'you' ? 'You were' : name() + ' was' }} on a roll</p>
+                <p class="pixel mega pop"><app-count-up [value]="s.days" [duration]="1000" /></p>
+                <p class="lead rise d2">days in a row</p>
+                <div class="days" aria-hidden="true">
+                  @for (d of streakDays(); track d) {
+                    <i [style.--d]="d"></i>
+                  }
+                </div>
+                <p class="sub rise d3">{{ day(s.from) }} to {{ day(s.to) }}, without missing a day.</p>
+              </div>
+            }
+          }
+
+          @case ('bestDay') {
+            @if (r.bestDay; as b) {
+              <div class="stack">
+                <p class="kicker rise">The best day of the year</p>
+                <h2 class="pixel title pop">{{ day(b.date) }}</h2>
+                <p class="sub rise d1">{{ plural(b.count, 'thing', 'things') }} finished in one day. Iconic.</p>
+                <div class="fan">
+                  @for (it of b.items.slice(0, 5); track it.id; let i = $index) {
+                    @if (it.posterUrl) {
+                      <img [src]="it.posterUrl" [alt]="it.title" [style.--i]="i" [style.--n]="b.items.slice(0, 5).length" />
+                    }
+                  }
+                </div>
+              </div>
+            }
+          }
+
+          @case ('show') {
+            @if (r.topShow; as t) {
+              <div class="center">
+                <p class="kicker rise">Most-watched show</p>
+                @if (t.item.posterUrl) {
+                  <img class="poster big pop" [src]="t.item.posterUrl" [alt]="t.item.title" />
+                }
+                <h2 class="title rise d1">{{ t.item.title }}</h2>
+                <p class="lead rise d2"><strong class="pixel"><app-count-up [value]="t.episodes" /></strong> episodes</p>
+                @if (r.binge; as bg) {
+                  <p class="sub rise d3">
+                    Including {{ bg.episodes }} episodes of {{ bg.item.title }} on {{ day(bg.date) }}. Respect.
+                  </p>
+                }
+              </div>
+            }
+          }
+
+          @case ('books') {
+            @if (r.books; as b) {
+              <div class="stack">
+                <p class="kicker rise">{{ your() === 'your' ? 'Your' : your() }} year in books 📚</p>
+                <p class="pixel mega pop"><app-count-up [value]="b.count" [duration]="900" /></p>
+                <p class="lead rise d1">{{ b.count === 1 ? 'book' : 'books' }} read</p>
+                <div class="shelf" aria-hidden="true">
+                  @for (c of b.covers; track c.id; let i = $index) {
+                    @if (c.posterUrl) {
+                      <img [src]="c.posterUrl" alt="" [style.--i]="i" />
+                    }
+                  }
+                </div>
+                @if (b.pages > 0) {
+                  <p class="sub rise d3">
+                    <strong class="pixel big-num"><app-count-up [value]="b.pages" [duration]="1800" /></strong> pages.
+                    {{ pagesLine(b.pages) }}
+                  </p>
+                }
+                <div class="facts rise d4">
+                  @if (b.top; as t) {
+                    <p><span>Favorite</span> {{ t.title }} <em [style.color]="ratingColor(t.rating ?? 0)">{{ stars(t.rating ?? 0) }}</em></p>
+                  }
+                  @if (b.longest; as l) {
+                    <p><span>Longest</span> {{ l.item.title }}, {{ l.pages | number }} pages</p>
+                  }
+                </div>
+              </div>
+            }
+          }
+
+          @case ('games') {
+            @if (r.games; as g) {
+              <div class="stack arcade">
+                <p class="kicker rise">Level complete 🎮</p>
+                <p class="pixel mega pop neon"><app-count-up [value]="g.count" [duration]="900" /></p>
+                <p class="lead rise d1">{{ g.count === 1 ? 'game' : 'games' }} finished</p>
+                <div class="game-grid" aria-hidden="true">
+                  @for (c of g.covers; track c.id; let i = $index) {
+                    <span class="tile pop" [style.--d]="i + 3">
+                      @if (c.posterUrl) {
+                        <img [src]="c.posterUrl" alt="" />
+                      }
+                      <span class="tile-name">{{ c.title }}</span>
+                    </span>
+                  }
+                </div>
+                <div class="facts rise d5">
+                  @if (g.top; as t) {
+                    <p><span>High score</span> {{ t.title }} <em [style.color]="ratingColor(t.rating ?? 0)">{{ stars(t.rating ?? 0) }}</em></p>
+                  }
+                  @if (g.perfect) {
+                    <p><span>🏆 100%</span> {{ plural(g.perfect, 'game', 'games') }} with every achievement</p>
+                  }
+                </div>
+              </div>
+            }
+          }
+
+          @case ('achievements') {
+            @if (r.achievements; as a) {
+              <div class="stack trophy">
+                <p class="kicker rise">🏆 Achievements unlocked</p>
+                <p class="pixel mega pop gold"><app-count-up [value]="a.count" [duration]="1600" /></p>
+                <p class="sub rise d1">across {{ plural(a.games, 'game', 'games') }} on Steam</p>
+
+                <ul class="wall" aria-hidden="true">
+                  @for (w of a.wall; track $index; let i = $index) {
+                    <li [style.--d]="i" [title]="w.name + ' · ' + w.game"><img [src]="w.icon" alt="" /></li>
+                  }
+                </ul>
+
+                @if (a.rarest[0]; as rare) {
+                  <div class="rarest rise d4">
+                    <img [src]="rare.icon" alt="" />
+                    <div>
+                      <span class="label">Rarest</span>
+                      <strong>{{ rare.name }}</strong>
+                      <span class="game">{{ rare.game }}</span>
+                      <span class="pct">Only {{ rare.percent < 0.1 ? '<0.1' : rare.percent }}% of players have it</span>
+                    </div>
+                  </div>
+                }
+                <p class="sub small rise d5">
+                  Most hunted: <strong>{{ a.topGame.name }}</strong>, {{ plural(a.topGame.count, 'achievement', 'achievements') }}
+                  @if (a.perfect) { · {{ plural(a.perfect, 'game', 'games') }} 100%'d }
+                </p>
+              </div>
+            }
+          }
+
+          @case ('genres') {
+            <div class="stack">
+              <p class="kicker rise">{{ your() === 'your' ? 'Your' : your() }} top genres</p>
+              <ol class="genres">
+                @for (g of r.genres; track g.name; let i = $index) {
+                  <li class="slide-in" [style.--d]="i" [class.first]="i === 0">
+                    <span class="rank pixel">{{ i + 1 }}</span>
+                    <span class="gname">{{ g.name }}</span>
+                    <span class="gbar"><span class="grow" [style.--w]="g.count / genreMax()"></span></span>
+                  </li>
+                }
+              </ol>
+              <p class="sub rise d5">{{ r.genres[0].name }} showed up {{ plural(r.genres[0].count, 'time', 'times') }}. A clear favorite.</p>
+            </div>
+          }
+
+          @case ('favorites') {
+            <div class="stack">
+              <p class="kicker rise">{{ your() === 'your' ? 'Your' : your() }} highest-rated</p>
+              <div class="podium">
+                @for (f of r.favorites; track f.id; let i = $index) {
+                  <a class="fav pop" [class.first]="i === 0" [style.--d]="i" [routerLink]="f.externalId ? detailLink(f.mediaType, f.externalId) : null">
+                    @if (f.posterUrl) {
+                      <img [src]="f.posterUrl" [alt]="f.title" />
+                    } @else {
+                      <span class="blank">{{ f.title }}</span>
+                    }
+                    <span class="stars" [style.color]="ratingColor(f.rating ?? 0)">{{ stars(f.rating ?? 0) }}</span>
+                  </a>
+                }
+              </div>
+              <p class="sub rise d4">{{ r.favorites[0].title }} leads the pack.</p>
+            </div>
+          }
+
+          @case ('ratings') {
+            <div class="stack">
+              <p class="kicker rise">How {{ you() }} rated</p>
+              <p class="pixel mega pop">
+                <app-count-up [value]="r.ratings.average ?? 0" [decimals]="2" [duration]="1200" /><span class="star">★</span>
+              </p>
+              <p class="sub rise d1">average across {{ plural(r.ratings.count, 'rating', 'ratings') }}</p>
+              <div class="hist" aria-hidden="true">
+                @for (b of starBars(); track b.rating; let i = $index) {
+                  <div class="col">
+                    <span class="bar-v" [style.--h]="b.height" [style.--d]="i" [style.background]="ratingColor(b.rating)"></span>
+                    <span class="letter">{{ b.rating % 1 ? '' : b.rating }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @case ('hotTake') {
+            @if (r.hotTake; as h) {
+              <div class="center">
+                <p class="kicker rise">🌶️ Hottest take 🌶️</p>
+                @if (h.item.posterUrl) {
+                  <img class="poster big wobble" [src]="h.item.posterUrl" [alt]="h.item.title" />
+                }
+                <h2 class="title rise d1">{{ h.item.title }}</h2>
+                <div class="versus rise d2">
+                  <div>
+                    <span class="who">{{ you() === 'you' ? 'You' : name() }}</span>
+                    <span class="pixel score">{{ h.yours }}★</span>
+                  </div>
+                  <span class="vs">vs</span>
+                  <div>
+                    <span class="who">{{ h.raters === 1 ? '1 other person' : h.raters + ' others' }}</span>
+                    <span class="pixel score">{{ h.theirs }}★</span>
+                  </div>
+                </div>
+                <p class="sub rise d3">{{ h.diff > 0 ? 'Defending it to the end.' : 'Not afraid to say it.' }}</p>
+              </div>
+            }
+          }
+
+          @case ('rewatched') {
+            @if (r.mostRewatched; as m) {
+              <div class="center">
+                <p class="kicker rise">Couldn't stay away from</p>
+                @if (m.item.posterUrl) {
+                  <img class="poster big spin-in" [src]="m.item.posterUrl" [alt]="m.item.title" />
+                }
+                <h2 class="title rise d1">{{ m.item.title }}</h2>
+                <p class="lead rise d2"><strong class="pixel">{{ m.times }}×</strong> this year</p>
+              </div>
+            }
+          }
+
+          @case ('badges') {
+            <div class="stack">
+              <p class="kicker rise">Badges unlocked</p>
+              <p class="pixel mega pop"><app-count-up [value]="r.badges.length" [duration]="900" /></p>
+              <ul class="badges">
+                @for (b of r.badges.slice(0, 12); track b.key; let i = $index) {
+                  <li class="pop" [style.--d]="i" [title]="b.name + (b.tierName ? ' · ' + b.tierName : '')">
+                    <app-pixel-badge [icon]="b.icon" [tier]="b.tier" [tiered]="b.tiered" [size]="54" />
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @case ('persona') {
+            <div class="center">
+              <p class="kicker rise">{{ your() === 'your' ? 'Your' : your() }} completionist personality is&hellip;</p>
+              <div class="card-flip">
+                <div class="persona">
+                  <h2 class="pixel">{{ r.persona.name }}</h2>
+                  <p>{{ r.persona.blurb }}</p>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('summary') {
+            <div class="summary pop">
+              <div class="summary-head">
+                <span class="pixel">{{ r.year }}</span>
+                <span>{{ name() }}</span>
+              </div>
+              @if (r.favorites[0]; as top) {
+                @if (top.posterUrl) {
+                  <img class="summary-poster" [src]="top.posterUrl" [alt]="top.title" />
+                }
+              }
+              <dl>
+                <div><dt>Finished</dt><dd class="pixel">{{ r.totals.all | number }}</dd></div>
+                @if (r.totals.episodes) {
+                  <div><dt>Episodes</dt><dd class="pixel">{{ r.totals.episodes | number }}</dd></div>
+                }
+                @if (hours() >= 2) {
+                  <div><dt>Hours</dt><dd class="pixel">{{ hours() | number }}</dd></div>
+                }
+                @if (r.topMonth) {
+                  <div><dt>Top month</dt><dd>{{ r.topMonth.month }}</dd></div>
+                }
+                @if (r.genres[0]) {
+                  <div><dt>Top genre</dt><dd>{{ r.genres[0].name }}</dd></div>
+                }
+                @if (r.favorites[0]) {
+                  <div><dt>Top pick</dt><dd>{{ r.favorites[0].title }}</dd></div>
+                }
+              </dl>
+              <p class="summary-persona">{{ r.persona.name }}</p>
+              <p class="summary-foot pixel">completionist</p>
+            </div>
+            <div class="summary-actions">
+              <button type="button" class="pill solid" (click)="share()">Share</button>
+              <button type="button" class="pill" (click)="go(0)">Replay</button>
+              <button type="button" class="pill" (click)="close()">Done</button>
+            </div>
+          }
+        }
+      </section>
+    </ng-template>
+
+    <p class="hint" aria-hidden="true">Tap to go on · hold to pause</p>
+  }
+</div>

@@ -16,8 +16,11 @@ export class PeopleApi {
   readonly username = signal<string | null>(null);
   readonly displayName = signal<string | null>(null);
   readonly profileLoaded = signal(false);
+  // Set when the server couldn't be reached, so the page can say so instead of spinning
+  readonly profileError = signal(false);
 
 loadProfile() {
+  this.profileError.set(false);
   this.http.get<{ username: string; displayName?: string }>(`${this.baseUrl}/me`).subscribe({
     next: (p) => {
       this.username.set(p.username);
@@ -32,12 +35,14 @@ loadProfile() {
         this.profileLoaded.set(true);
       } else {
         console.error('Failed to load profile', err);
+        this.profileError.set(true);
       }
     },
   });
 }
 
   clearProfile() {
+    this.profileError.set(false);
     this.username.set(null);
     this.displayName.set(null);
     this.profileLoaded.set(false);

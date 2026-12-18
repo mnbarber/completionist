@@ -19,7 +19,9 @@
     </nav>
   }
   <div class="actions">
-    <app-nav-search />
+    @if (auth.user()) {
+      <app-nav-search />
+    }
     @if (plexSync.queueCount() > 0 && !plexSync.modalOpen()) {
       <button type="button" (click)="plexSync.modalOpen.set(true)">
         Rate {{ plexSync.queueCount() }} new
@@ -29,6 +31,9 @@
       <button type="button" (click)="steamSync.modalOpen.set(true)" title="Steam games you stopped playing: did you finish them?">
         Finished? {{ steamSync.queueCount() }}
       </button>
+    }
+    @if (auth.ready() && !auth.user() && path() !== '/login') {
+      <a class="button login" routerLink="/login">Log in</a>
     }
     @if (people.username(); as name) {
       <app-notification-bell />
@@ -61,12 +66,21 @@
 </header>
 
 <main>
-  @if (onPublicPage()) {
+  @if (onPublicPage() || guestHome()) {
     <router-outlet />
   } @else if (!auth.ready()) {
     <app-spinner />
   } @else if (auth.user()) {
-    @if (!people.profileLoaded()) {
+    @if (people.profileError()) {
+      <div class="unreachable">
+        <h2>Can't reach {{ site.name }} right now</h2>
+        <p class="muted">The server isn't answering. It may be waking up or having a moment, so try again shortly.</p>
+        <div class="unreachable-actions">
+          <button type="submit" (click)="retryProfile()">Try again</button>
+          <button type="button" class="ghost" (click)="auth.signOut()">Log out</button>
+        </div>
+      </div>
+    } @else if (!people.profileLoaded()) {
       <app-spinner label="Loading your profile" />
     } @else if (!people.username()) {
       <app-username-setup />

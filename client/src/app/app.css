@@ -336,3 +336,27 @@ main {
     transition: none;
   }
 }
+
+/* Shown when signed in but the server can't be reached */
+.unreachable {
+  max-width: 30rem;
+  margin: 3rem auto;
+  text-align: center;
+}
+.unreachable-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Log in, in the top bar when signed out */
+.actions a.button.login {
+  padding: 0.3rem 0.9rem;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.actions a.button.login:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}

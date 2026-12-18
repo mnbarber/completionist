@@ -143,6 +143,14 @@ export async function playerAchievements(steamId, appId) {
 
 // ---- Achievement lists, shared by everyone ----
 
+// The API still names Steam's old image server, which doesn't have newer games' icons.
+// Steam's current one has every game's, old and new.
+const steamImage = (url) =>
+  String(url ?? '').replace(
+    /^https?:\/\/[^/]+\/steamcommunity\/public\/images\/apps\//,
+    'https://shared.fastly.steamstatic.com/community_assets/images/apps/'
+  );
+
 // Names, descriptions and icons, plus how many players have each. Null when there are none.
 export function achievementSchema(appId) {
   return cached(
@@ -177,8 +185,8 @@ export function achievementSchema(appId) {
         name: a.displayName ?? a.name,
         description: a.description ?? '',
         hidden: a.hidden === 1,
-        icon: a.icon,
-        gray: a.icongray,
+        icon: steamImage(a.icon),
+        gray: steamImage(a.icongray),
         percent: percents.has(a.name) ? Math.round(percents.get(a.name) * 10) / 10 : null,
       }));
     },

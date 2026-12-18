@@ -9,6 +9,9 @@ import { requireAuth } from '../middleware/auth.js';
 import { cached } from '../lib/cache.js';
 
 const router = Router();
+// Popular is public, so people who aren't signed in can see what's on the site
+router.get('/popular', popular);
+
 router.use(requireAuth);
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -96,7 +99,7 @@ async function popularSince(days) {
 }
 
 // GET /api/feed/popular: what people on Completionist have been finishing lately
-router.get('/popular', async (req, res) => {
+async function popular(req, res) {
   try {
     const items = await cached(
       'feed:popular',
@@ -111,6 +114,6 @@ router.get('/popular', async (req, res) => {
     console.error('Popular feed failed:', err.message);
     res.status(500).json({ error: 'Could not load what is popular.' });
   }
-});
+}
 
 export default router;

@@ -184,3 +184,83 @@ a.cover:hover {
   display: grid;
   gap: 0.75rem;
 }
+
+/* Signed out */
+.welcome.guest p {
+  max-width: 36rem;
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.cta a.button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.cta a.button.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+/* The yearly recap, in December and January */
+.recap-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #2b0f5e, #7c2fd0 40%, #e0409f 75%, #ff8a3d);
+  background-size: 200% 100%;
+  animation: banner-shift 6s ease-in-out infinite alternate;
+  box-shadow: 0 10px 30px rgb(124 47 208 / 0.35);
+  transition: transform 0.15s;
+}
+.recap-banner:hover {
+  transform: translateY(-2px);
+}
+@keyframes banner-shift {
+  to {
+    background-position: 100% 0;
+  }
+}
+.pixel-year {
+  font-family: 'Silkscreen', var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+}
+.recap-text {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+}
+.recap-text strong {
+  font-size: 1.1rem;
+}
+.recap-text span {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+.recap-banner .go {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: #7c2fd0;
+  border-radius: 50%;
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-banner {
+    animation: none;
+  }
+}

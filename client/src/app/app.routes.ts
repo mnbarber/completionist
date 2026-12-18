@@ -17,6 +17,8 @@ import { ListPage } from './list-page/list-page';
 import { PersonPage } from './person-page/person-page';
 import { HardcoverPage } from './hardcover-page/hardcover-page';
 import { SteamPage } from './steam-page/steam-page';
+import { Login } from './login/login';
+import { RecapPage } from './recap-page/recap-page';
 import { BadgesPage } from './badges/badges-page';
 import { CollectionsPage } from './collections-page/collections-page';
 import { CollectionPage } from './collection-page/collection-page';
@@ -61,12 +63,14 @@ export const routes: Routes = [
   { path: 'steam', component: SteamPage },
   { path: 'u/:username', component: Profile },
   { path: 'u/:username/badges', component: BadgesPage },
+  { path: 'u/:username/recap/:year', component: RecapPage },
   { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },
   { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
   { path: 'lists', component: Lists },
   { path: 'lists/:id', component: ListPage },
 
   // Site info pages, which work while logged out (see PUBLIC_PAGES in app.ts)
+  { path: 'login', component: Login },
   { path: 'about', component: InfoPage, data: { page: 'about' } },
   { path: 'faq', component: InfoPage, data: { page: 'faq' } },
   { path: 'contact', component: InfoPage, data: { page: 'contact' } },

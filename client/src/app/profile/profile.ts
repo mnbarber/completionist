@@ -1,6 +1,7 @@
 import { Spinner } from '../spinner/spinner';
 import { TypeBadge } from '../type-badge/type-badge';
 import { BadgeShelf } from '../badges/badge-shelf';
+import { RecapApi } from '../recap-api';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
@@ -108,7 +109,21 @@ export class Profile {
     });
   });
 
+  // Years with a recap, newest first
+  private recapApi = inject(RecapApi);
+  protected readonly recapYears = signal<number[]>([]);
+
   constructor() {
+    effect((onCleanup) => {
+      const name = this.username();
+      this.recapYears.set([]);
+      const sub = this.recapApi.years(name).subscribe({
+        next: (years) => this.recapYears.set(years.slice(0, 4)),
+        error: () => this.recapYears.set([]),
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+
     effect(() => saveSort(`profile:${this.activeType()}`, this.sort()));
 
     effect(() => {

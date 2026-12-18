@@ -4,6 +4,7 @@ import { CompletionApi } from '../completion-api';
 import { PlayPrompt } from '../models/plex';
 import { PlexSync } from '../plex-sync';
 import { StarRating } from '../star-rating/star-rating';
+import { StoryMode } from '../story-mode';
 
 const THRESHOLD = 110; // how far to drag before it counts as a swipe
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,6 +18,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export class NewPlays {
   protected readonly plex = inject(PlexSync);
   private library = inject(CompletionApi);
+  private story = inject(StoryMode);
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
 
   // The card in front, and the answers being filled in for it
@@ -49,7 +51,7 @@ export class NewPlays {
     // Open and close the native dialog as the service says so
     effect(() => {
       const dlg = this.dialog().nativeElement;
-      const open = this.plex.modalOpen();
+      const open = this.plex.modalOpen() && !this.story.active();
 
       if (open && !dlg.open) {
         untracked(() => {

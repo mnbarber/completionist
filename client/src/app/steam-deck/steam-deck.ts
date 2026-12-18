@@ -2,6 +2,7 @@ import { Component, ElementRef, computed, effect, inject, signal, untracked, vie
 import { DatePipe } from '@angular/common';
 import { SteamSync } from '../steam-sync';
 import { StarRating } from '../star-rating/star-rating';
+import { StoryMode } from '../story-mode';
 import { SteamPrompt, playtimeLabel } from '../models/steam';
 
 // "You played Hollow Knight for 25 hours. Finished it?"
@@ -13,6 +14,7 @@ import { SteamPrompt, playtimeLabel } from '../models/steam';
 })
 export class SteamDeck {
   protected readonly steam = inject(SteamSync);
+  private story = inject(StoryMode);
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
 
   protected readonly playtime = playtimeLabel;
@@ -33,7 +35,7 @@ export class SteamDeck {
   constructor() {
     effect(() => {
       const dlg = this.dialog().nativeElement;
-      const open = this.steam.modalOpen();
+      const open = this.steam.modalOpen() && !this.story.active();
       if (open && !dlg.open) {
         untracked(() => {
           this.startCount.set(this.steam.queue().length);

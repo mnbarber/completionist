@@ -1,9 +1,33 @@
+@if (guest()) {
+  <header class="welcome guest">
+    <h2>Track everything you finish.</h2>
+    <p class="muted">
+      Movies, shows, books and games in one place. Rate them, review them, track shows episode by
+      episode, and see what your friends are finishing.
+    </p>
+    <div class="cta">
+      <a class="button primary" routerLink="/login">Log in or sign up</a>
+      <a class="button" routerLink="/about">What is {{ site.name }}?</a>
+    </div>
+  </header>
+} @else {
 <header class="welcome">
   <h2>
     Welcome back@if (name()) {, <span class="name">{{ name() }}</span>}.
   </h2>
   <p class="muted">Here's what everyone else has been finishing.</p>
 </header>
+
+@if (recapReady() && username(); as me) {
+  <a class="recap-banner" [routerLink]="['/u', me, 'recap', recapYear]">
+    <span class="pixel-year">{{ recapYear }}</span>
+    <span class="recap-text">
+      <strong>Your {{ recapYear }} Recap is here!</strong>
+      <span>Your year in movies, shows, books and games. Tap to watch.</span>
+    </span>
+    <span class="go" aria-hidden="true">▶</span>
+  </a>
+}
 
 <section class="row">
   <div class="row-head">
@@ -71,6 +95,8 @@
     </ul>
   }
 </section>
+
+}
 
 <section class="row">
   <div class="row-head">

@@ -39,6 +39,16 @@
     </button>
   }
 
+  @if (recapYears().length) {
+    <div class="recaps">
+      @for (y of recapYears(); track y; let first = $first) {
+        <a [class.latest]="first" [routerLink]="['/u', p.username, 'recap', y]">
+          @if (first) { 🎉 }{{ y }} Recap
+        </a>
+      }
+    </div>
+  }
+
   <app-badge-shelf [username]="p.username" />
 
   @if (p.favorites.length > 0) {

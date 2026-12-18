@@ -4,13 +4,14 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
 import { PeopleApi } from '../people-api';
 import { BadgeWatcher } from './badge-watcher';
 import { PixelBadge } from './pixel-badge';
+import { StoryMode } from '../story-mode';
 
 // The "Badge unlocked!" pop-up
 @Component({
   selector: 'app-badge-unlock',
   imports: [ModalDialog, PixelBadge, RouterLink],
   template: `
-    <app-modal [open]="badges().length > 0" label="Badge unlocked" (closed)="close()">
+    <app-modal [open]="badges().length > 0 && !story.active()" label="Badge unlocked" (closed)="close()">
       <div class="modal-panel unlock">
         <p class="kicker">{{ heading() }}</p>
         <ul [class.many]="badges().length > 1">
@@ -47,6 +48,7 @@ import { PixelBadge } from './pixel-badge';
 })
 export class BadgeUnlock {
   private watcher = inject(BadgeWatcher);
+  protected readonly story = inject(StoryMode);
   protected readonly username = inject(PeopleApi).username;
   protected readonly badges = this.watcher.unlocked;
 

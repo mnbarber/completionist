@@ -6,7 +6,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { SITE } from './site-config';
 
 // Pages anyone can read, signed in or not
-const PUBLIC_PAGES = ['/about', '/faq', '/contact', '/privacy', '/terms'];
+const PUBLIC_PAGES = ['/login', '/about', '/faq', '/contact', '/privacy', '/terms'];
 import { CompletionApi } from './completion-api';
 import { PeopleApi } from './people-api';
 import { Auth } from './auth';
@@ -60,8 +60,24 @@ export class App {
     PUBLIC_PAGES.includes(this.url().split(/[?#]/)[0])
   );
 
+  private readonly path = computed(() => this.url().split(/[?#]/)[0]);
+
+  // Signed out on the home page: a welcome, and what's popular
+  protected readonly guestHome = computed(
+    () => this.auth.ready() && !this.auth.user() && this.path() === '/'
+  );
+
+  protected retryProfile() {
+    this.people.loadProfile();
+  }
+
   constructor() {
     inject(Tooltips).start();
+
+    // Once you've signed in on the login page, go home
+    effect(() => {
+      if (this.auth.user() && this.path() === '/login') void this.router.navigateByUrl('/');
+    });
 
     // The bell only checks once you have a username, since that's when it shows
     effect(() => {

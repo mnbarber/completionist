@@ -27,6 +27,7 @@ import notificationsRouter from './routes/notifications.js';
 import collectionsRouter from './routes/collections.js';
 import hardcoverRouter from './routes/hardcover.js';
 import steamRouter from './routes/steam.js';
+import recapRouter from './routes/recap.js';
 import badgesRouter from './routes/badges.js';
 
 const app = express();
@@ -56,6 +57,7 @@ app.use('/api/notifications', notificationsRouter);
 app.use('/api/collections', collectionsRouter);
 app.use('/api/hardcover', hardcoverRouter);
 app.use('/api/steam', steamRouter);
+app.use('/api/recap', recapRouter);
 app.use('/api/badges', badgesRouter);
 
 const PORT = process.env.PORT || 3000;

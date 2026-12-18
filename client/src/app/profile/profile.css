@@ -67,3 +67,36 @@ a.cover:hover {
 .hint {
   margin: 1rem 0 1.5rem;
 }
+
+/* Links to yearly recaps: the newest one gets the party colors */
+.recaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0.25rem;
+}
+.recaps a {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.recaps a:hover {
+  border-color: var(--primary);
+}
+.recaps a.latest {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(120deg, #7c2fd0, #e0409f, #ff8a3d);
+  background-size: 200% 100%;
+  animation: recap-shimmer 4s ease-in-out infinite alternate;
+}
+@keyframes recap-shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
