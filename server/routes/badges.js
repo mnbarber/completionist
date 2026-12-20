@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Badge from '../models/Badge.js';
 import { badgesFor } from '../lib/badges.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless((req) => req.method === 'GET' && req.path.startsWith('/user/')));
 
 // GET /api/badges/me/new: badges you've earned but haven't been shown yet
 router.get('/me/new', async (req, res) => {

@@ -16,6 +16,7 @@ import { CompletionApi } from '../completion-api';
 import { MovieForm } from '../movie-form/movie-form';
 import { LogAgain } from '../log-again/log-again';
 import { ModalDialog } from '../modal-dialog/modal-dialog';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-browse',
@@ -24,6 +25,7 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
   styleUrl: './browse.css',
 })
 export class Browse {
+  protected readonly auth = inject(Auth);
   private browseApi = inject(BrowseApi);
   private library = inject(CompletionApi);
 
@@ -51,10 +53,14 @@ export class Browse {
   }
 
   protected beginRelog(item: SearchResult) {
+    if (this.auth.needLogin()) return;
     this.relog.set(this.library.entryFor(item.mediaType, item.externalId) ?? null);
   }
 
-  protected readonly lists = computed(() => BROWSE_LISTS[this.activeType()]);
+  // For You is built from your own ratings, so guests don't get it
+  protected readonly lists = computed(() =>
+    BROWSE_LISTS[this.activeType()].filter((l) => l.id !== 'foryou' || this.auth.user())
+  );
 
   protected readonly activeList = computed(() => {
     const lists = this.lists();
@@ -96,6 +102,7 @@ export class Browse {
   }
 
   protected addTo(item: SearchResult, status: 'want' | 'current') {
+    if (this.auth.needLogin()) return;
     this.library.addFromResult(item, status);
   }
 

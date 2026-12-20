@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { cached, HOUR } from '../lib/cache.js';
@@ -7,7 +7,7 @@ import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
 import { hardcoverBooks } from '../lib/hardcover.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 async function getJson(url) {
   const response = await fetch(url);

@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import Completion from '../models/Completion.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless } from '../middleware/auth.js';
 
 const router = Router();
-router.use(requireAuth);
+// Site-wide averages are public; the POST only carries a batch of ids to look up
+router.use(authUnless((req) => req.path === '/averages'));
 
 const TYPES = ['movie', 'tv', 'book', 'game'];
 const MAX_ITEMS = 2000;

@@ -56,7 +56,7 @@
             aria-label="Add a reaction"
             title="Add a reaction"
             [attr.aria-expanded]="pickerOpen()"
-            (click)="pickerOpen.set(!pickerOpen())"
+            (click)="auth.needLogin() || pickerOpen.set(!pickerOpen())"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="13" r="8" />

@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import User from '../models/User.js';
 import EpisodeLog from '../models/EpisodeLog.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 // GET /api/grids/megan: every logged episode for that person, grouped by show entry
 router.get('/:username', async (req, res) => {

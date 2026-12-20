@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import User from '../models/User.js';
 import Follow from '../models/Follow.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless } from '../middleware/auth.js';
 import Completion from '../models/Completion.js';
 import mongoose from 'mongoose';
 import { notify, unnotify } from '../lib/notify.js';
@@ -19,7 +19,7 @@ async function favoritesOf(user) {
 }
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless((req) => req.method === 'GET' && req.path !== '/me' && !req.path.startsWith('/me/')));
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -36,7 +36,7 @@ async function peopleByUid(viewerUid, uids) {
 
   const [users, mine] = await Promise.all([
     User.find({ uid: { $in: uids } }),
-    Follow.find({ followerId: viewerUid, followingId: { $in: uids } }),
+    viewerUid ? Follow.find({ followerId: viewerUid, followingId: { $in: uids } }) : [],
   ]);
 
   const followed = new Set(mine.map((f) => f.followingId));
@@ -273,15 +273,14 @@ router.get('/search', async (req, res) => {
 
   const users = await User.find({
     username: { $regex: '^' + escapeRegex(q) },
-    uid: { $ne: req.uid },
+    ...(req.uid ? { uid: { $ne: req.uid } } : {}),
   })
     .sort({ username: 1 })
     .limit(10);
 
-  const follows = await Follow.find({
-    followerId: req.uid,
-    followingId: { $in: users.map((u) => u.uid) },
-  });
+  const follows = req.uid
+    ? await Follow.find({ followerId: req.uid, followingId: { $in: users.map((u) => u.uid) } })
+    : [];
   const followingIds = new Set(follows.map((f) => f.followingId));
 
   res.json(
@@ -324,7 +323,7 @@ router.get('/:username', async (req, res) => {
       .limit(100),
     Follow.countDocuments({ followingId: user.uid }),
     Follow.countDocuments({ followerId: user.uid }),
-    Follow.exists({ followerId: req.uid, followingId: user.uid }),
+    req.uid ? Follow.exists({ followerId: req.uid, followingId: user.uid }) : null,
     favoritesOf(user),
   ]);
 

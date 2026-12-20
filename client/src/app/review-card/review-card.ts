@@ -7,6 +7,7 @@ import { ReviewsApi } from '../reviews-api';
 import { Toast } from '../toast';
 import { StarRating } from '../star-rating/star-rating';
 import { MediaType, rewatchTag } from '../models/completion';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-review-card',
@@ -19,6 +20,7 @@ import { MediaType, rewatchTag } from '../models/completion';
   },
 })
 export class ReviewCard {
+  protected readonly auth = inject(Auth);
   review = input.required<Review>();
   liked = output<void>();
   edit = output<void>();
@@ -55,6 +57,7 @@ export class ReviewCard {
   }
 
   protected toggleReaction(key: ReactionKey) {
+    if (this.auth.needLogin()) return;
     if (this.review().isMine || this.busy()) return;
     this.pickerOpen.set(false);
 

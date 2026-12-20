@@ -17,9 +17,14 @@
       <a routerLink="/people" routerLinkActive="active">People</a>
       <a routerLink="/stats" routerLinkActive="active">Stats</a>
     </nav>
+  } @else if (auth.ready() && !auth.user()) {
+    <nav class="primary" aria-label="Main">
+      <a routerLink="/browse" routerLinkActive="active">Browse</a>
+      <a routerLink="/lists" routerLinkActive="active">Lists</a>
+    </nav>
   }
   <div class="actions">
-    @if (auth.user()) {
+    @if (auth.ready() && (!auth.user() || people.username())) {
       <app-nav-search />
     }
     @if (plexSync.queueCount() > 0 && !plexSync.modalOpen()) {
@@ -33,7 +38,7 @@
       </button>
     }
     @if (auth.ready() && !auth.user() && path() !== '/login') {
-      <a class="button login" routerLink="/login">Log in</a>
+      <a class="button login" routerLink="/login" [queryParams]="path() === '/' ? {} : { next: url() }">Log in</a>
     }
     @if (people.username(); as name) {
       <app-notification-bell />
@@ -66,7 +71,7 @@
 </header>
 
 <main>
-  @if (onPublicPage() || guestHome()) {
+  @if (onPublicPage()) {
     <router-outlet />
   } @else if (!auth.ready()) {
     <app-spinner />
@@ -87,6 +92,8 @@
     } @else {
       <router-outlet />
     }
+  } @else if (guestCanSee()) {
+    <router-outlet />
   } @else {
     <app-login />
   }

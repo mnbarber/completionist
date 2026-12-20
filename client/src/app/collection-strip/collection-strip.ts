@@ -4,6 +4,7 @@ import { Collection, CollectionPart, progressOf } from '../models/collection';
 import { detailLink, pastVerb } from '../models/completion';
 import { CompletionApi } from '../completion-api';
 import { ProgressBar } from '../progress-bar/progress-bar';
+import { Auth } from '../auth';
 
 // "Part of the Harry Potter Collection": your progress, then a row of every film in it
 @Component({
@@ -13,6 +14,7 @@ import { ProgressBar } from '../progress-bar/progress-bar';
   styleUrl: './collection-strip.css',
 })
 export class CollectionStrip {
+  protected readonly auth = inject(Auth);
   private library = inject(CompletionApi);
 
   readonly collection = input.required<Collection>();

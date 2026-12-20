@@ -2,7 +2,7 @@
   <header class="head">
     <h3>Reviews</h3>
     <div class="tabs">
-      @for (s of sorts; track s.id) {
+      @for (s of auth.user() ? sorts : sorts.slice(0, 2); track s.id) {
         <button type="button" [class.active]="sort() === s.id" (click)="sort.set(s.id)">
           {{ s.label }}
         </button>
@@ -28,6 +28,8 @@
       } @else {
         <button type="button" (click)="writeReview()">Write a review</button>
       }
+    } @else if (!auth.user()) {
+      <p class="muted"><a routerLink="/login" [queryParams]="{ next: here() }">Log in</a> to write a review.</p>
     } @else {
       <p class="muted">Finish it to write a review.</p>
     }

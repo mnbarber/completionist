@@ -14,6 +14,7 @@ import { SortMenu } from '../sort-menu/sort-menu';
 import { RatingsApi } from '../ratings-api';
 import { CompletionApi } from '../completion-api';
 import { SortOption, SortState, sortItems } from '../models/sort';
+import { Auth } from '../auth';
 
 const KIND: Record<MediaType, string> = { movie: 'Movie', tv: 'Show', book: 'Book', game: 'Game' };
 
@@ -24,6 +25,7 @@ const KIND: Record<MediaType, string> = { movie: 'Movie', tv: 'Show', book: 'Boo
   styleUrl: './list-page.css',
 })
 export class ListPage {
+  protected readonly auth = inject(Auth);
   private readonly api = inject(ListsApi);
   private readonly router = inject(Router);
   private readonly toast = inject(Toast);
@@ -171,6 +173,7 @@ export class ListPage {
   }
 
   protected toggleLike() {
+    if (this.auth.needLogin()) return;
     const l = this.list();
     if (!l) return;
     const request = l.likedByMe ? this.api.unlike(l.id) : this.api.like(l.id);

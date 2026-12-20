@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { searchBooks } from '../lib/googleBooks.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 const tmdbHeaders = () => ({
   Authorization: `Bearer ${process.env.TMDB_TOKEN}`,

@@ -6,6 +6,7 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
 import { ListInput, ListSummary, toListItem } from '../models/list';
 import { SearchResult } from '../models/search-result';
 import { Toast } from '../toast';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-add-to-list',
@@ -14,6 +15,7 @@ import { Toast } from '../toast';
   styleUrl: './add-to-list.css',
 })
 export class AddToList {
+  protected readonly auth = inject(Auth);
   private readonly api = inject(ListsApi);
   private readonly toast = inject(Toast);
 
@@ -25,6 +27,7 @@ export class AddToList {
   protected readonly busyId = signal<string | null>(null);
 
   protected show() {
+    if (this.auth.needLogin()) return;
     this.open.set(true);
     this.creating.set(false);
     this.load();

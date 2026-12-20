@@ -135,6 +135,10 @@
             }
           }
         </div>
+      } @else if (!auth.user()) {
+        <div class="actions">
+          <a class="button" routerLink="/login" [queryParams]="{ next: here() }">Log in to track, rate or review</a>
+        </div>
       } @else {
         <div class="actions">
           <button type="button" (click)="addTo('want')">{{ label(d.mediaType, 'want') }}</button>
@@ -173,7 +177,9 @@
         <p class="muted note">
           {{ a.total }} achievements on Steam.
           @if (!a.connected) {
-            <a routerLink="/steam">Connect Steam</a> to light up the ones you have.
+            @if (auth.user()) {
+              <a routerLink="/steam">Connect Steam</a> to light up the ones you have.
+            }
           } @else {
             Yours show up here once you've played it and synced.
           }

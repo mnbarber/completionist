@@ -7,7 +7,7 @@ import SteamGame from '../models/SteamGame.js';
 import SteamPrompt from '../models/SteamPrompt.js';
 import SteamApp from '../models/SteamApp.js';
 import Watch from '../models/Watch.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless } from '../middleware/auth.js';
 import { isValidRating } from '../lib/rating.js';
 import { isFullDate } from '../lib/dates.js';
 import { mapGame } from '../lib/media.js';
@@ -25,7 +25,7 @@ import {
 import { MIN_PLAY, mergeAchievements, syncBatch } from '../lib/steamSync.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless((req) => req.method === 'GET' && req.path.startsWith('/achievements/game/')));
 
 const CLIENT = process.env.CLIENT_ORIGIN || 'http://localhost:4200';
 const returnTo = (state) => `${CLIENT}/steam?state=${state}`;
@@ -335,7 +335,7 @@ router.get('/achievements/game/:rawgId', async (req, res) => {
     const schema = appId ? await achievementSchema(appId) : null;
     if (!schema) return res.json(null);
 
-    const conn = await SteamConnection.findOne({ userId: req.uid }).select('steamId');
+    const conn = req.uid ? await SteamConnection.findOne({ userId: req.uid }).select('steamId') : null;
     const mine = conn?.steamId
       ? await SteamGame.findOne({ userId: req.uid, appId }).select('unlocks')
       : null;

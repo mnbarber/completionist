@@ -1,3 +1,4 @@
+import { Router, RouterLink } from '@angular/router';
 import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CompletionApi } from '../completion-api';
@@ -9,14 +10,21 @@ import { ReviewCard } from '../review-card/review-card';
 import { ReviewsApi } from '../reviews-api';
 import { Toast } from '../toast';
 import { WatchForm } from '../watch-form/watch-form';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-reviews',
-  imports: [Spinner, ReviewCard, WatchForm, LogAgain],
+  imports: [RouterLink, Spinner, ReviewCard, WatchForm, LogAgain],
   templateUrl: './reviews.html',
   styleUrl: './reviews.css',
 })
 export class Reviews {
+  protected readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+  // So logging in from here comes back here
+  protected here() {
+    return this.router.url;
+  }
   private api = inject(ReviewsApi);
   private library = inject(CompletionApi);
   private toast = inject(Toast);
@@ -104,6 +112,7 @@ export class Reviews {
   }
 
   protected toggleLike(review: Review) {
+    if (this.auth.needLogin()) return;
     const request = review.likedByMe ? this.api.unlike(review.id) : this.api.like(review.id);
     request.subscribe({
       next: (state) => this.applyLike(review.id, state),

@@ -8,7 +8,9 @@
         {{ collection().name }}
       }
     </h3>
-    <app-progress-bar [progress]="progress()" [verb]="verb()" />
+    @if (auth.user()) {
+      <app-progress-bar [progress]="progress()" [verb]="verb()" />
+    }
   </header>
 
   <ul class="row">

@@ -1,12 +1,16 @@
 import { Spinner } from './spinner/spinner';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SITE } from './site-config';
 
-// Pages anyone can read, signed in or not
+// Pages that show the same thing signed in or not, so they never wait for a profile
 const PUBLIC_PAGES = ['/login', '/about', '/faq', '/contact', '/privacy', '/terms'];
+
+// Pages about your own account, which ask a guest to log in.
+// Everything else (titles, profiles, lists, browse...) guests can read.
+const PRIVATE_PREFIXES = ['/stuff', '/stats', '/import', '/plex', '/hardcover', '/steam', '/shows/', '/people'];
 import { CompletionApi } from './completion-api';
 import { PeopleApi } from './people-api';
 import { Auth } from './auth';
@@ -47,7 +51,7 @@ export class App {
   protected readonly site = SITE;
   protected readonly year = new Date().getFullYear();
 
-  private readonly url = toSignal(
+  protected readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects)
@@ -60,11 +64,11 @@ export class App {
     PUBLIC_PAGES.includes(this.url().split(/[?#]/)[0])
   );
 
-  private readonly path = computed(() => this.url().split(/[?#]/)[0]);
+  protected readonly path = computed(() => this.url().split(/[?#]/)[0]);
 
-  // Signed out on the home page: a welcome, and what's popular
-  protected readonly guestHome = computed(
-    () => this.auth.ready() && !this.auth.user() && this.path() === '/'
+  // Signed out, on a page guests can read
+  protected readonly guestCanSee = computed(
+    () => !PRIVATE_PREFIXES.some((p) => this.path() === p || this.path().startsWith(p.endsWith('/') ? p : p + '/'))
   );
 
   protected retryProfile() {
@@ -74,9 +78,12 @@ export class App {
   constructor() {
     inject(Tooltips).start();
 
-    // Once you've signed in on the login page, go home
+    // Once you've signed in on the login page, go back to where you were (or home)
     effect(() => {
-      if (this.auth.user() && this.path() === '/login') void this.router.navigateByUrl('/');
+      if (!this.auth.user() || this.path() !== '/login') return;
+      const next = untracked(() => this.router.parseUrl(this.url()).queryParams['next']);
+      const safe = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login');
+      void this.router.navigateByUrl(safe ? next : '/');
     });
 
     // The bell only checks once you have a username, since that's when it shows

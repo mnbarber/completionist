@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless } from '../middleware/auth.js';
 import Completion from '../models/Completion.js';
 import { collectionIdsFor, gameSeries, movieCollection } from '../lib/collections.js';
 import { mapLimit } from '../lib/async.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless((req) => req.method === 'GET' && req.path !== '/mine'));
 
 // GET /api/collections/mine
 // Every movie collection you've touched: watched, watching, or saved one film from.

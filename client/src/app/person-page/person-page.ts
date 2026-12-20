@@ -12,6 +12,7 @@ import { SortMenu } from '../sort-menu/sort-menu';
 import { TypeBadge } from '../type-badge/type-badge';
 import { ProgressBar } from '../progress-bar/progress-bar';
 import { progressOf } from '../models/collection';
+import { Auth } from '../auth';
 
 type Filter = 'all' | 'movie' | 'tv';
 
@@ -33,6 +34,7 @@ const SORT_OPTIONS: SortOption[] = [
   styleUrl: './person-page.css',
 })
 export class PersonPage {
+  protected readonly auth = inject(Auth);
   private api = inject(DetailsApi);
   private library = inject(CompletionApi);
   private ratings = inject(RatingsApi);

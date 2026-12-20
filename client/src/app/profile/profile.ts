@@ -24,6 +24,7 @@ import { SortMenu } from '../sort-menu/sort-menu';
 import { RatingsApi } from '../ratings-api';
 import { CompletionApi } from '../completion-api';
 import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../models/sort';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-profile',
@@ -32,6 +33,7 @@ import { SortOption, loadSort, releaseLabel, saveSort, sortItems } from '../mode
   styleUrl: './profile.css',
 })
 export class Profile {
+  protected readonly auth = inject(Auth);
   private api = inject(PeopleApi);
   private episodeApi = inject(EpisodeApi);
   private ratings = inject(RatingsApi);
@@ -174,6 +176,7 @@ export class Profile {
   }
 
   toggleFollow() {
+    if (this.auth.needLogin()) return;
     const p = this.profile();
     if (!p) return;
 

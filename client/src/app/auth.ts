@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { initializeApp } from 'firebase/app';
 import {
     GoogleAuthProvider,
@@ -22,6 +23,16 @@ export class Auth {
 
     readonly user = signal<User | null>(null);
     readonly ready = signal(false);
+    private router = inject(Router);
+
+    // For buttons guests can see but not use (follow, like, add...): sends a guest to
+    // the login page, coming back here afterwards, and says whether it did.
+    // Use it as: if (this.auth.needLogin()) return;
+    needLogin(): boolean {
+        if (this.user()) return false;
+        void this.router.navigate(['/login'], { queryParams: { next: this.router.url } });
+        return true;
+    }
 
     constructor() {
         onAuthStateChanged(this.fbAuth, (user) => {

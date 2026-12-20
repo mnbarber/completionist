@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { toYear, tmdbImage } from '../lib/media.js';
 import { cached } from '../lib/cache.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 // Talk shows and news: mostly "Self" guest spots that would bury the real work
 const SKIP_TV_GENRES = new Set([10767, 10763]);

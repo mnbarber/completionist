@@ -8,6 +8,7 @@ import { CompletionApi } from '../completion-api';
 import { Toast } from '../toast';
 import { Collection, CollectionPart, progressOf } from '../models/collection';
 import { detailLink, ratingColor } from '../models/completion';
+import { Auth } from '../auth';
 
 // /collections/movie/1241: one movie collection, every film in it, and how far you are
 @Component({
@@ -17,6 +18,7 @@ import { detailLink, ratingColor } from '../models/completion';
   styleUrl: './collection-page.css',
 })
 export class CollectionPage {
+  protected readonly auth = inject(Auth);
   private api = inject(CollectionsApi);
   private library = inject(CompletionApi);
   private toast = inject(Toast);
@@ -76,11 +78,13 @@ export class CollectionPage {
   }
 
   protected addToWant(p: CollectionPart) {
+    if (this.auth.needLogin()) return;
     this.library.addFromResult({ ...p, creator: null }, 'want');
   }
 
   // One click to put the rest of the collection on your watchlist
   protected addRest() {
+    if (this.auth.needLogin()) return;
     const rest = this.untracked();
     for (const p of rest) this.addToWant(p);
     this.toast.show(`Added ${rest.length} ${rest.length === 1 ? 'movie' : 'movies'} to Want to watch.`);

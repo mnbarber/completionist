@@ -7,6 +7,7 @@ import { ModalDialog } from '../modal-dialog/modal-dialog';
 import { ListInput, ListScope, ListSort, ListSummary } from '../models/list';
 import { ListsApi } from '../lists-api';
 import { Toast } from '../toast';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-lists',
@@ -15,6 +16,7 @@ import { Toast } from '../toast';
   styleUrl: './lists.css',
 })
 export class Lists {
+  protected readonly auth = inject(Auth);
   private readonly api = inject(ListsApi);
   private readonly router = inject(Router);
   private readonly toast = inject(Toast);

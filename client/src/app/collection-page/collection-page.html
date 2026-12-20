@@ -14,8 +14,10 @@
       @if (c.overview) {
         <p class="overview">{{ c.overview }}</p>
       }
-      <app-progress-bar [progress]="progress()" verb="watched" />
-      @if (untracked().length > 1) {
+      @if (auth.user()) {
+        <app-progress-bar [progress]="progress()" verb="watched" />
+      }
+      @if (auth.user() && untracked().length > 1) {
         <button type="button" class="add-rest" (click)="addRest()">
           + Add the other {{ untracked().length }} to Want to watch
         </button>

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { PeopleApi } from '../people-api';
 import { Person } from '../models/person';
 import { Toast } from '../toast';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-person-row',
@@ -12,6 +13,7 @@ import { Toast } from '../toast';
   styleUrl: './person-row.css',
 })
 export class PersonRow {
+  protected readonly auth = inject(Auth);
   private api = inject(PeopleApi);
   private toast = inject(Toast);
 
@@ -22,6 +24,7 @@ export class PersonRow {
   protected readonly busy = signal(false);
 
   protected toggle() {
+    if (this.auth.needLogin()) return;
     const name = this.person().username;
     const request = this.following() ? this.api.unfollow(name) : this.api.follow(name);
 

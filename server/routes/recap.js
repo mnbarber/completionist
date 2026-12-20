@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import User from '../models/User.js';
 import Watch from '../models/Watch.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { recapFor } from '../lib/recap.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 const MIN_FINISHED = 3; // a recap needs a little something to celebrate
 

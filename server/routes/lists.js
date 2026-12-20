@@ -3,10 +3,10 @@ import mongoose from 'mongoose';
 import List from '../models/List.js';
 import Follow from '../models/Follow.js';
 import User from '../models/User.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 const TYPES = ['movie', 'tv', 'book', 'game'];
 const MAX_LISTS = 100;
@@ -119,13 +119,18 @@ router.get('/', async (req, res) => {
   const scope = ['discover', 'following', 'mine'].includes(req.query.scope) ? req.query.scope : 'discover';
   const sort = req.query.sort === 'newest' ? 'newest' : 'popular';
 
+  // Guests can browse public lists, but have none of their own and follow no one
+  if (!req.uid && scope !== 'discover') {
+    return scope === 'mine' ? res.status(401).json({ error: 'Log in to see your lists.' }) : res.json([]);
+  }
+
   let filter;
   if (scope === 'mine') {
     filter = { userId: req.uid };
   } else {
     filter = { visibility: 'public', 'items.0': { $exists: true } };
     if (scope === 'discover') {
-      filter.userId = { $ne: req.uid };
+      if (req.uid) filter.userId = { $ne: req.uid };
     } else {
       const follows = await Follow.find({ followerId: req.uid });
       filter.userId = { $in: follows.map((f) => f.followingId) };

@@ -89,7 +89,7 @@
                 {{ label(item.mediaType, 'current') }}
               </button>
             }
-            <button type="button" (click)="selected.set(item)">
+            <button type="button" (click)="auth.needLogin() || selected.set(item)">
               {{ label(item.mediaType, 'done') }}
             </button>
           </div>

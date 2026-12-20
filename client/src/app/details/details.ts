@@ -1,7 +1,7 @@
 import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { Completion, MEDIA_TABS, MediaType, statusLabel, watchNoun } from '../models/completion';
 import { MediaDetails } from '../models/details';
 import { SearchResult } from '../models/search-result';
@@ -17,6 +17,7 @@ import { Collection } from '../models/collection';
 import { AchievementGrid } from '../achievement-grid/achievement-grid';
 import { GameAchievements } from '../models/steam';
 import { SteamSync } from '../steam-sync';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-details',
@@ -25,6 +26,12 @@ import { SteamSync } from '../steam-sync';
   styleUrl: './details.css',
 })
 export class Details {
+  protected readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+  // So logging in from here comes back here
+  protected here() {
+    return this.router.url;
+  }
   private api = inject(DetailsApi);
   private library = inject(CompletionApi);
   private location = inject(Location);
@@ -145,6 +152,7 @@ export class Details {
   }
 
   protected addTo(status: 'want' | 'current') {
+    if (this.auth.needLogin()) return;
     const item = this.asResult();
     if (item) this.library.addFromResult(item, status);
   }

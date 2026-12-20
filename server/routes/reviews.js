@@ -5,12 +5,12 @@ import Completion from '../models/Completion.js';
 import Follow from '../models/Follow.js';
 import User from '../models/User.js';
 import Watch from '../models/Watch.js';
-import { requireAuth } from '../middleware/auth.js';
+import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { notify, unnotify } from '../lib/notify.js';
 import { ID_FORMAT, toExternalId } from '../lib/ids.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(authUnless(readsArePublic));
 
 const MAX_REVIEWS = 30;
 
@@ -187,7 +187,11 @@ router.get('/:type/:id', async (req, res) => {
     : 'popular';
 
   // Other people's reviews. Yours are returned separately so they always show at the top.
-  const filter = { mediaType: type, externalId, userId: { $ne: req.uid } };
+  const filter = { mediaType: type, externalId };
+  if (req.uid) filter.userId = { $ne: req.uid };
+  if (sort === 'following' && !req.uid) {
+    return res.json({ reviews: [], mine: [], canReview: false });
+  }
   if (sort === 'following') {
     const follows = await Follow.find({ followerId: req.uid });
     filter.userId = { $in: follows.map((f) => f.followingId) };
@@ -196,8 +200,8 @@ router.get('/:type/:id', async (req, res) => {
 
   const [others, mine, finished] = await Promise.all([
     Review.find(filter).sort(order).limit(MAX_REVIEWS),
-    Review.find({ userId: req.uid, mediaType: type, externalId }).sort({ createdAt: -1 }),
-    Completion.exists({ userId: req.uid, mediaType: type, externalId, status: 'done' }),
+    req.uid ? Review.find({ userId: req.uid, mediaType: type, externalId }).sort({ createdAt: -1 }) : [],
+    req.uid ? Completion.exists({ userId: req.uid, mediaType: type, externalId, status: 'done' }) : null,
   ]);
 
   const [reviews, mineList] = await Promise.all([
