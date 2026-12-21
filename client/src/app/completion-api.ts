@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../environments/environment';
-import { Completion, EntryChanges, MediaType, Status } from './models/completion';
+import { Completion, EntryChanges, MediaType, Status, resumeStatus } from './models/completion';
 import { SearchResult } from './models/search-result';
 import { Watch, WatchInput } from './models/watch';
 import { Toast } from './toast';
@@ -91,6 +91,23 @@ export class CompletionApi {
     });
   }
 
+  // Gave up on it
+  drop(id: string) {
+    const entry = this.completions().find((c) => c.id === id);
+    this.update(
+      id,
+      { status: 'dropped', today: new Date().toLocaleDateString('en-CA') },
+      entry ? `Moved "${entry.title}" to Dropped.` : undefined
+    );
+  }
+
+  // Back to Currently watching (or Want to watch, for a movie)
+  pickUp(id: string) {
+    const entry = this.completions().find((c) => c.id === id);
+    if (!entry) return;
+    this.update(id, { status: resumeStatus(entry.mediaType) }, `Picked "${entry.title}" back up.`);
+  }
+
   remove(id: string) {
     this.http.delete(`${this.baseUrl}/${id}`).subscribe({
       next: () => {
@@ -155,7 +172,7 @@ export class CompletionApi {
     return this.completions().find((c) => c.mediaType === type && c.externalId === externalId);
   }
 
-  addFromResult(item: SearchResult, status: 'want' | 'current') {
+  addFromResult(item: SearchResult, status: Exclude<Status, 'done'>) {
     this.markPending(item, status);
     this.add({
       mediaType: item.mediaType,

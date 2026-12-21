@@ -35,7 +35,7 @@ function cleanItem(raw) {
   const title = typeof raw?.title === 'string' ? raw.title.trim().slice(0, 300) : '';
 
   if (!['movie', 'book'].includes(mediaType)) return null;
-  if (!['want', 'current', 'done'].includes(status) || !title) return null;
+  if (!['want', 'current', 'done', 'dropped'].includes(status) || !title) return null;
   if (mediaType === 'movie' && status === 'current') return null;
 
   return {

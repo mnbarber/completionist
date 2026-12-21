@@ -67,6 +67,9 @@
       @if (counts().want > 0) {
         , {{ counts().want }} on your want list
       }
+      @if (counts().dropped > 0) {
+        , {{ counts().dropped }} dropped
+      }
     </p>
 
     @if (hasWant()) {

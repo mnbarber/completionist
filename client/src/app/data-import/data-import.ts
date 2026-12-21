@@ -72,6 +72,7 @@ export class DataImport {
       done: items.filter((i) => i.status === 'done').length,
       current: items.filter((i) => i.status === 'current').length,
       want: items.filter((i) => i.status === 'want').length,
+      dropped: items.filter((i) => i.status === 'dropped').length,
     };
   });
 

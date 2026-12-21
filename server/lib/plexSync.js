@@ -135,12 +135,15 @@ async function logMovie(uid, tmdbId, date) {
   const { entry, created } = await getOrCreate(uid, 'movie', tmdbId, 'done', async () =>
     mapMovie(await tmdbGet(`/movie/${tmdbId}`))
   );
-  const wasWant = !created && entry.status === 'want';
+  // Want to watch, or dropped and then watched all the way through after all
+  const was = !created && ['want', 'dropped'].includes(entry.status) ? entry.status : null;
+  const wasWant = Boolean(was);
 
   try {
     if (created || wasWant) {
       if (wasWant) {
         entry.status = 'done';
+        entry.droppedOn = undefined;
         await entry.save();
       }
       const [watch] = await addWatches(entry, [{ finishedOn: date, rewatch: false }]);
@@ -157,7 +160,7 @@ async function logMovie(uid, tmdbId, date) {
     // Undo a half-finished change
     if (created) await Completion.deleteOne({ _id: entry._id });
     if (wasWant) {
-      entry.status = 'want';
+      entry.status = was;
       await entry.save();
     }
     throw err;
@@ -169,9 +172,11 @@ async function logEpisode(uid, tmdbShowId, season, episode, viewedAt) {
     mapTv(await tmdbGet(`/tv/${tmdbShowId}`))
   );
 
-  // Watching something on your want list means you've started it
-  if (entry.status === 'want') {
+  // Watching something on your want list means you've started it, and watching a dropped
+  // show again means you've picked it back up
+  if (entry.status === 'want' || entry.status === 'dropped') {
     entry.status = 'current';
+    entry.droppedOn = undefined;
     await entry.save();
   }
 

@@ -7,9 +7,10 @@ import { addWatches, refreshSummary } from './watches.js';
 const PAGE = 40;
 
 // Hardcover's shelves: 1 Want to Read, 2 Currently Reading, 3 Read, 4 Paused,
-// 5 Did Not Finish, 6 Ignored. Paused still counts as reading here; the last two are left alone.
-const STATUS = { 1: 'want', 2: 'current', 3: 'done', 4: 'current' };
-const RANK = { want: 0, current: 1, done: 2 };
+// 5 Did Not Finish, 6 Ignored. Paused still counts as reading here, Did Not Finish is dropped,
+// and Ignored is left alone.
+const STATUS = { 1: 'want', 2: 'current', 3: 'done', 4: 'current', 5: 'dropped' };
+const RANK = { want: 0, current: 1, dropped: 1.5, done: 2 };
 
 export async function whoAmI(token) {
   const data = await hcQuery('{ me { id username } }', {}, token);
@@ -29,7 +30,7 @@ async function changedBooks(token, since, offset) {
     `query ($since: timestamptz!, $offset: Int!, $limit: Int!) {
       me {
         user_books(
-          where: { updated_at: { _gt: $since }, status_id: { _in: [1, 2, 3, 4] } }
+          where: { updated_at: { _gt: $since }, status_id: { _in: [1, 2, 3, 4, 5] } }
           order_by: [{ updated_at: asc }, { id: asc }]
           limit: $limit
           offset: $offset
@@ -146,9 +147,11 @@ async function applyBook(uid, ub, ledger) {
 
   const result = { outcome: 'synced', label, completionId: entry.id, created, moved: false, reads: 0 };
 
-  // Only ever move forward: want -> reading -> read. What you set here wins otherwise.
-  if (RANK[target] > RANK[entry.status]) {
+  // Only ever move forward: want -> reading -> dropped -> read. What you set here wins otherwise,
+  // except that reading a dropped book again on Hardcover picks it back up.
+  if (RANK[target] > RANK[entry.status] || (entry.status === 'dropped' && target === 'current')) {
     entry.status = target;
+    entry.droppedOn = target === 'dropped' ? (ub.updated_at ?? '').slice(0, 10) || undefined : undefined;
     await entry.save();
     result.moved = !created;
   }

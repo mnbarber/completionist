@@ -109,8 +109,10 @@ async function applyChanges(uid, conn, game, led, out) {
     led.addedBySync = true;
     led.completionId = entry.id;
     out.added++;
-  } else if (entry.status === 'want') {
+  } else if (entry.status === 'want' || entry.status === 'dropped') {
+    // Playing it again picks a dropped game back up
     entry.status = 'current';
+    entry.droppedOn = undefined;
     await entry.save();
     led.completionId = entry.id;
     out.moved++;
@@ -128,6 +130,7 @@ async function maybeAsk(uid, led, out) {
   const entry = await findEntry(uid, led.rawgId);
   const settled =
     entry?.status === 'done' ||
+    entry?.status === 'dropped' ||
     (!entry && led.completionId) || // you deleted it
     (await SteamPrompt.exists({ userId: uid, appId: led.appId, status: { $in: ['done', 'dnf'] } }));
   led.askedFor = led.lastPlayed;

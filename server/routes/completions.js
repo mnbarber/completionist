@@ -11,7 +11,8 @@ import Review from '../models/Review.js';
 
 const router = Router();
 
-const STATUSES = ['want', 'current', 'done'];
+// dropped: started (or meant to) and gave up. It can be picked back up or finished later.
+const STATUSES = ['want', 'current', 'done', 'dropped'];
 
 function checkStatus(mediaType, status) {
   if (!STATUSES.includes(status)) return 'Invalid status.';
@@ -19,6 +20,11 @@ function checkStatus(mediaType, status) {
     return 'Movies cannot be marked as currently in progress.';
   }
   return null;
+}
+
+// The day in the user's own time zone if the client sent one, else the server's
+function today(sent) {
+  return typeof sent === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sent) ? sent : new Date().toISOString().slice(0, 10);
 }
 
 // Dates are optional, but if one is given it must be a day, a month, or a year
@@ -65,6 +71,7 @@ router.post('/', async (req, res) => {
   try {
     completion = await Completion.create({
       mediaType, status, title, year, creator, externalId, posterUrl,
+      droppedOn: status === 'dropped' ? today(req.body.today) : undefined,
       userId: req.uid,
     });
 
@@ -132,6 +139,7 @@ router.patch('/:id', async (req, res) => {
       }
     } else {
       completion.status = nextStatus;
+      completion.droppedOn = nextStatus === 'dropped' ? today(req.body.today) : undefined;
       await completion.save();
     }
     res.json(completion);

@@ -274,26 +274,44 @@ router.post('/queue/:id/later', async (req, res) => {
   res.json({ ok: true });
 });
 
-// POST /api/steam/queue/:id/dnf: didn't finish. Never asks again, and if the sync put it in
-// Currently playing (and you haven't added anything to it), it comes back out.
+// POST /api/steam/queue/:id/dnf: didn't finish. Never asks again, and the game moves to
+// Dropped in your library (it's added there if it wasn't in it yet).
 router.post('/queue/:id/dnf', async (req, res) => {
   const prompt = await pendingPrompt(req, res);
   if (!prompt) return;
 
-  let removed = false;
   const led = await SteamGame.findOne({ userId: req.uid, appId: prompt.appId });
-  if (led?.addedBySync && led.completionId && mongoose.isValidObjectId(led.completionId)) {
-    const entry = await Completion.findOne({ _id: led.completionId, userId: req.uid });
-    const untouched = entry?.status === 'current' && !entry.review && !(await Watch.exists({ completionId: entry.id }));
-    if (untouched) {
-      await entry.deleteOne();
-      removed = true;
+  let entry =
+    led?.completionId && mongoose.isValidObjectId(led.completionId)
+      ? await Completion.findOne({ _id: led.completionId, userId: req.uid })
+      : await Completion.findOne({ userId: req.uid, mediaType: 'game', externalId: String(prompt.rawgId) });
+  const deletedHere = !entry && led?.completionId; // you removed it from your library; leave it gone
+
+  if (entry && entry.status !== 'done') {
+    entry.status = 'dropped';
+    entry.droppedOn = new Date().toISOString().slice(0, 10);
+    await entry.save();
+  } else if (!entry && !deletedHere) {
+    entry = await Completion.create({
+      userId: req.uid,
+      mediaType: 'game',
+      status: 'dropped',
+      droppedOn: new Date().toISOString().slice(0, 10),
+      title: prompt.title,
+      year: prompt.year ?? undefined,
+      posterUrl: prompt.posterUrl ?? undefined,
+      externalId: String(prompt.rawgId),
+    });
+    if (led) {
+      led.completionId = entry.id;
+      led.addedBySync = true;
+      await led.save();
     }
   }
 
   prompt.status = 'dnf';
   await prompt.save();
-  res.json({ ok: true, removed });
+  res.json({ ok: true, changed: Boolean(entry) });
 });
 
 // ---- Achievements ----

@@ -58,7 +58,7 @@
           <button type="button" [disabled]="busy()" (click)="later(card)">Not yet</button>
           <button type="button" class="ghost" [disabled]="busy()" (click)="dnf(card)">Didn't finish</button>
         </div>
-        <p class="muted fine">"Not yet" asks again if you pick it back up. "Didn't finish" stops asking.</p>
+        <p class="muted fine">"Not yet" asks again if you pick it back up. "Didn't finish" moves it to Dropped.</p>
       }
     </article>
   } @else {

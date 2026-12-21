@@ -54,6 +54,8 @@
           <p class="mine seen">✓ Watched</p>
         } @else if (status === 'want') {
           <p class="mine muted">On your watchlist</p>
+        } @else if (status === 'dropped') {
+          <p class="mine muted">Dropped</p>
         } @else if (p.released) {
           <button type="button" class="ghost want" (click)="addToWant(p)">+ Want to watch</button>
         }

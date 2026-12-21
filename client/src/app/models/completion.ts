@@ -38,7 +38,8 @@ export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = 
   ],
 };
 
-export type Status = 'want' | 'current' | 'done';
+// dropped: gave up on it. It can be picked back up, or finished after all.
+export type Status = 'want' | 'current' | 'done' | 'dropped';
 
 const VERB: Record<MediaType, string> = {
   movie: 'watch',
@@ -54,8 +55,14 @@ const ING: Record<MediaType, string> = {
 };
 
 export function statusesFor(type: MediaType): Status[] {
-  return type === 'movie' ? ['want', 'done'] : ['current', 'want', 'done'];
+  return type === 'movie' ? ['want', 'done', 'dropped'] : ['current', 'want', 'done', 'dropped'];
 }
+
+// Where a dropped entry goes when you pick it back up (movies have no "currently watching")
+export const resumeStatus = (type: MediaType): Status => (type === 'movie' ? 'want' : 'current');
+
+// "Stop watching", "Stop reading", "Stop playing", for the drop button's tooltip
+export const dropHint = (type: MediaType) => `Stop ${ING[type]} without finishing. You can pick it back up later.`;
 
 export function statusLabel(type: MediaType, status: Status): string {
   switch (status) {
@@ -63,6 +70,8 @@ export function statusLabel(type: MediaType, status: Status): string {
       return `Currently ${ING[type]}`;
     case 'want':
       return `Want to ${VERB[type]}`;
+    case 'dropped':
+      return 'Dropped';
     default:
       return 'Completed';
   }
@@ -135,6 +144,7 @@ export interface EntryChanges {
   rewatch?: boolean;
   review?: string;
   spoiler?: boolean;
+  today?: string; // your own date, so a drop is dated in your time zone
 }
 
 export interface Completion {
@@ -146,6 +156,7 @@ export interface Completion {
   creator?: string;
   rating?: number;
   finishedOn?: string;
+  droppedOn?: string;
   rewatch?: boolean;
   watchCount?: number;
   review?: string;

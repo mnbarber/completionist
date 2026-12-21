@@ -87,3 +87,8 @@ app-star-rating {
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+.meta.dropped {
+  color: var(--text-muted);
+  font-style: italic;
+}

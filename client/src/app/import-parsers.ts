@@ -237,6 +237,11 @@ const SHELF_STATUS: Record<string, Status> = {
   read: 'done',
   'currently-reading': 'current',
   'to-read': 'want',
+  // Goodreads has no built-in "did not finish", so these are the custom shelves people make for it
+  'did-not-finish': 'dropped',
+  dnf: 'dropped',
+  abandoned: 'dropped',
+  'gave-up': 'dropped',
 };
 
 // Goodreads writes ISBNs like ="9780441013593" so spreadsheets don't mangle them
@@ -308,7 +313,7 @@ export function parseGoodreads(files: SourceFile[]): ParseResult {
 
   if (items.length === 0 && messages.length === 0) messages.push("Couldn't find any books in that file.");
   if (skipped > 0) {
-    messages.push(`${skipped} books on other shelves (like did-not-finish) will be skipped.`);
+    messages.push(`${skipped} books on other shelves will be skipped.`);
   }
   return { items, messages };
 }

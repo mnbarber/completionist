@@ -2,7 +2,7 @@ import { Spinner } from '../spinner/spinner';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, Location } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
-import { Completion, MEDIA_TABS, MediaType, statusLabel, watchNoun } from '../models/completion';
+import { Completion, MEDIA_TABS, MediaType, dropHint, statusLabel, watchNoun } from '../models/completion';
 import { MediaDetails } from '../models/details';
 import { SearchResult } from '../models/search-result';
 import { CompletionApi } from '../completion-api';
@@ -33,7 +33,7 @@ export class Details {
     return this.router.url;
   }
   private api = inject(DetailsApi);
-  private library = inject(CompletionApi);
+  protected readonly library = inject(CompletionApi);
   private location = inject(Location);
   private collections = inject(CollectionsApi);
   private steam = inject(SteamSync);
@@ -47,6 +47,7 @@ export class Details {
   protected readonly logging = signal(false);
   protected readonly label = statusLabel;
   protected readonly noun = watchNoun;
+  protected readonly dropHint = dropHint;
   protected readonly relogging = signal(false);
 
   // The movie collection or game series this belongs to, if any

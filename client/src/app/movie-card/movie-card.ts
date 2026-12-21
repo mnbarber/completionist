@@ -1,7 +1,7 @@
 import { FinishedDatePipe } from '../finish-date/finished-date.pipe';
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Completion, detailLink, historyLabel, rewatchTag, timesLabel } from '../models/completion';
+import { Completion, detailLink, dropHint, historyLabel, rewatchTag, timesLabel } from '../models/completion';
 import { StarRating } from '../star-rating/star-rating';
 import { EpisodeGrid } from '../episode-grid/episode-grid';
 import { GridCell } from '../models/episode';
@@ -23,6 +23,8 @@ export class MovieCard {
   remove = output<string>();
   started = output<string>();
   finished = output<string>();
+  dropped = output<string>();
+  resumed = output<string>();
   rated = output<number>();
   history = output<string>();
 
@@ -33,4 +35,5 @@ export class MovieCard {
   protected readonly rewatchTag = rewatchTag;
   protected readonly historyLabel = historyLabel;
   protected readonly timesLabel = timesLabel;
+  protected readonly dropHint = dropHint;
 }

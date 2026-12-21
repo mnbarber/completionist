@@ -123,11 +123,20 @@
         }
       } @else if (status(); as s) {
         <div class="actions">
-          <p class="chip">✓ {{ label(d.mediaType, s) }}</p>
+          <p class="chip" [class.dropped]="s === 'dropped'">
+            {{ s === 'dropped' ? '' : '✓ ' }}{{ label(d.mediaType, s) }}
+          </p>
           @if (s === 'done') {
             <button type="button" (click)="relogging.set(true)">
               Log another {{ noun(d.mediaType) }}
             </button>
+          }
+          @if (entry(); as e) {
+            @if (s === 'dropped') {
+              <button type="button" (click)="library.pickUp(e.id)">Pick back up</button>
+            } @else if (s !== 'done') {
+              <button type="button" class="ghost" [title]="dropHint(d.mediaType)" (click)="library.drop(e.id)">Drop</button>
+            }
           }
           @if (d.mediaType === 'tv') {
             @if (entry(); as e) {

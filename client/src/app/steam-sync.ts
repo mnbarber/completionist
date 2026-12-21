@@ -198,10 +198,10 @@ export class SteamSync {
   private async answer(card: SteamPrompt, action: 'later' | 'dnf') {
     try {
       const r = await firstValueFrom(
-        this.http.post<{ removed?: boolean }>(`${this.base}/queue/${card.id}/${action}`, {})
+        this.http.post<{ removed?: boolean; changed?: boolean }>(`${this.base}/queue/${card.id}/${action}`, {})
       );
       this.drop(card);
-      if (r.removed) this.library.load();
+      if (r.removed || r.changed) this.library.load();
       return true;
     } catch {
       this.toast.show('Could not save that. Please try again.', 'error');

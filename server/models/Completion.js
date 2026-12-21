@@ -8,7 +8,7 @@ const completionSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ['want', 'current', 'done'],
+            enum: ['want', 'current', 'done', 'dropped'],
             default: 'done'
         },
         title: {
@@ -29,6 +29,10 @@ const completionSchema = new mongoose.Schema(
             },
         },
         finishedOn: {
+            type: String
+        },
+        // The day you gave up on it, for entries marked dropped
+        droppedOn: {
             type: String
         },
         rewatch: {

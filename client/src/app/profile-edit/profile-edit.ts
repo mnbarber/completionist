@@ -56,7 +56,7 @@ export class ProfileEdit implements OnInit {
     const q = this.query().trim().toLowerCase();
     return this.library
       .completions()
-      .filter((c) => c.status !== 'want' && !picked.has(c.id))
+      .filter((c) => c.status !== 'want' && c.status !== 'dropped' && !picked.has(c.id))
       .filter((c) => !q || c.title.toLowerCase().includes(q))
       .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title))
       .slice(0, MAX_CHOICES);

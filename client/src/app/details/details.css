@@ -232,3 +232,9 @@
   margin: 0.75rem 0 0;
   font-size: 0.9rem;
 }
+
+.chip.dropped {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: var(--surface-2);
+}

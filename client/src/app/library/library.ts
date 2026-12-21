@@ -35,7 +35,7 @@ import { AchievementMap } from '../models/steam';
   styleUrl: './library.css',
 })
 export class Library {
-  private api = inject(CompletionApi);
+  protected readonly api = inject(CompletionApi);
   private toast = inject(Toast);
   private ratings = inject(RatingsApi);
 

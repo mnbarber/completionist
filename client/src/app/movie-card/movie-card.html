@@ -44,6 +44,11 @@
         }
       </p>
     }
+    @if (completion().status === 'dropped') {
+      <p class="meta dropped">
+        Dropped{{ completion().droppedOn ? ' ' + (completion().droppedOn! | finishedDate) : '' }}
+      </p>
+    }
     @if (completion().status !== 'done' && editable()) {
       <!-- Rating something on Want or Currently marks it finished today -->
       <div class="quick-rate">
@@ -68,8 +73,14 @@
         @if (completion().status === 'want' && completion().mediaType !== 'movie') {
           <button type="button" (click)="started.emit(completion().id)">Start</button>
         }
+        @if (completion().status === 'dropped') {
+          <button type="button" (click)="resumed.emit(completion().id)">Pick back up</button>
+        }
         @if (completion().status !== 'done') {
           <button type="button" (click)="finished.emit(completion().id)">Mark finished</button>
+        }
+        @if (completion().status === 'want' || completion().status === 'current') {
+          <button type="button" class="ghost" [title]="dropHint(completion().mediaType)" (click)="dropped.emit(completion().id)">Drop</button>
         }
         @if (completion().status === 'done') {
           <button type="button" (click)="history.emit(completion().id)">
