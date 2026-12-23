@@ -13,7 +13,7 @@
 </div>
 
 <p class="muted">{{ hint() }}</p>
-<app-movie-search class="search" [overlay]="true" [mediaType]="mediaType()" (picked)="pick($event)" />
+<app-movie-search class="search" [overlay]="true" [mediaType]="kind()" (picked)="pick($event)" />
 
 @if (visible().length > 1) {
   <div class="toolbar">

@@ -9,6 +9,8 @@ import HardcoverConnection from '../models/HardcoverConnection.js';
 import List from '../models/List.js';
 import Notification from '../models/Notification.js';
 import PlayPrompt from '../models/PlayPrompt.js';
+import ReleaseAlert from '../models/ReleaseAlert.js';
+import ReleaseCheck from '../models/ReleaseCheck.js';
 import PlexConnection from '../models/PlexConnection.js';
 import PlexPlay from '../models/PlexPlay.js';
 import Review from '../models/Review.js';
@@ -37,6 +39,8 @@ export async function deleteAccount(uid) {
     Review.deleteMany({ userId: uid }),
     EpisodeLog.deleteMany({ userId: uid }),
     Goal.deleteMany({ userId: uid }),
+    ReleaseAlert.deleteMany({ userId: uid }),
+    ReleaseCheck.deleteMany({ userId: uid }),
     List.deleteMany({ userId: uid }),
     PlayPrompt.deleteMany({ userId: uid }),
     PlexPlay.deleteMany({ userId: uid }),

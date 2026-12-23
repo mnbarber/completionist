@@ -68,6 +68,11 @@ const completionSchema = new mongoose.Schema(
         importId: {
             type: String,
             index: true
+        },
+        // Japanese animation, which gets its own tab. Only for shows and films; left unset
+        // until TMDB has been asked (see lib/anime.js).
+        anime: {
+            type: Boolean
         }
     },
     { timestamps: true }
@@ -90,5 +95,17 @@ completionSchema.index(
   { userId: 1, mediaType: 1, externalId: 1 },
   { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }
 );
+
+// New shows and films are checked for anime as they're added, wherever they come from
+// (search, Plex, imports...). If TMDB doesn't answer, it's left for the next library load.
+completionSchema.pre('save', async function () {
+    if (!this.isNew || this.anime !== undefined || !['tv', 'movie'].includes(this.mediaType)) return;
+    try {
+        const { isAnime } = await import('../lib/anime.js');
+        this.anime = await isAnime(this.mediaType, this.externalId);
+    } catch {
+        // checked later
+    }
+});
 
 export default mongoose.model('Completion', completionSchema);

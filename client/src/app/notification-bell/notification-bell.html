@@ -18,26 +18,78 @@
 
 @if (isOpen()) {
   <div class="panel" role="dialog" aria-label="Notifications">
-    <h3>Notifications</h3>
-    @if (notes.loading() && notes.items().length === 0) {
+    <header class="head">
+      <h3>{{ showSettings() ? 'Release alerts' : 'Notifications' }}</h3>
+      <button type="button" class="link" (click)="toggleSettings()">
+        {{ showSettings() ? 'Done' : 'Settings' }}
+      </button>
+    </header>
+    @if (showSettings()) {
+      @if (notes.settings(); as s) {
+        <p class="status">Choose what new releases show up here.</p>
+        <ul class="settings">
+          @for (o of alertOptions; track o.key) {
+            <li>
+              <label>
+                <input type="checkbox" role="switch" [checked]="s[o.key]" (change)="notes.setSetting(o.key, $any($event.target).checked)" />
+                <span>
+                  <strong>{{ o.label }}</strong>
+                  <span class="hint">{{ o.hint }}</span>
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      } @else if (notes.error()) {
+        <p class="status error">{{ notes.error() }}</p>
+      } @else {
+        <app-spinner class="status" size="sm" />
+      }
+    } @else if (notes.loading() && notes.items().length === 0) {
       <app-spinner class="status" size="sm" />
     } @else if (notes.error()) {
       <p class="status error">{{ notes.error() }}</p>
     } @else if (notes.items().length === 0) {
       <p class="status">
-        Nothing yet. When someone follows you or reacts to one of your reviews, it'll show up here.
+        Nothing yet. New followers, reactions to your reviews, and new seasons, books and games
+        from what you follow will show up here.
       </p>
     } @else {
       <ul>
         @for (n of notes.items(); track n.id) {
           <li>
-            <a [routerLink]="link(n)" [class.unread]="!n.read" (click)="close()">
-              <span class="avatar" aria-hidden="true">{{ n.actor.username.charAt(0).toUpperCase() }}</span>
-              <span class="text">
-                <strong>{{ name(n) }}</strong> {{ action(n) }}
-                <span class="when">{{ ago(n.at) }}</span>
-              </span>
-            </a>
+            @if (n.type === 'release') {
+              @let r = n.release;
+              <ng-template #releaseBody>
+                @if (r.posterUrl) {
+                  <img class="thumb" [class.wide]="r.kind === 'game'" [src]="r.posterUrl" alt="" loading="lazy" />
+                } @else {
+                  <span class="thumb blank" [class.wide]="r.kind === 'game'" aria-hidden="true"></span>
+                }
+                <span class="text">
+                  <span class="tag" [class.out]="r.phase === 'out'">{{ tag(r) }}</span>
+                  <strong>{{ r.title }}</strong>{{ release(r) }}
+                  <span class="when">{{ ago(n.at) }}</span>
+                </span>
+              </ng-template>
+              @if (r.externalId) {
+                <a [routerLink]="detailLink(r.mediaType, r.externalId)" [class.unread]="!n.read" (click)="close()">
+                  <ng-container [ngTemplateOutlet]="releaseBody" />
+                </a>
+              } @else {
+                <a [href]="r.url" target="_blank" rel="noopener" [class.unread]="!n.read" (click)="close()">
+                  <ng-container [ngTemplateOutlet]="releaseBody" />
+                </a>
+              }
+            } @else {
+              <a [routerLink]="link(n)" [class.unread]="!n.read" (click)="close()">
+                <span class="avatar" aria-hidden="true">{{ n.actor.username.charAt(0).toUpperCase() }}</span>
+                <span class="text">
+                  <strong>{{ name(n) }}</strong> {{ action(n) }}
+                  <span class="when">{{ ago(n.at) }}</span>
+                </span>
+              </a>
+            }
           </li>
         }
       </ul>

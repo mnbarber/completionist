@@ -1,0 +1,244 @@
+import { tmdbGet } from './tmdb.js';
+import { cached, HOUR } from './cache.js';
+import { mapLimit } from './async.js';
+import { mapMovie, mapTv } from './media.js';
+import { looksLikeAnime } from './anime.js';
+
+// The anime charts in Browse come from AniList, which tracks anime far better than TMDB does.
+// Libraries are keyed by TMDB ids, so each AniList entry is matched to its TMDB show or film,
+// and that's what gets logged. AniList's public API needs no key; it allows 30 requests a
+// minute at the moment, and since charts are the same for everyone they're cached for an hour.
+const ANILIST = 'https://graphql.anilist.co';
+const DAY = 24 * HOUR;
+
+// A community-kept file that maps AniList ids (among others) to TMDB ones, updated daily
+const ID_MAP_URL = 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json';
+
+export const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
+
+// AniList's seasons: winter is January to March, and so on
+export function currentSeason(now = new Date()) {
+  return { season: SEASONS[Math.floor(now.getUTCMonth() / 3)], year: now.getUTCFullYear() };
+}
+
+async function anilist(query, variables) {
+  const response = await fetch(ANILIST, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`AniList returned ${response.status}`);
+  const body = await response.json();
+  if (body.errors?.length) throw new Error(`AniList: ${body.errors[0].message}`);
+  return body.data;
+}
+
+// ---- AniList id -> TMDB id ----
+
+let idMap = null;
+let idMapAt = 0;
+let idMapLoad = null;
+let onAniListIds = null;
+
+// Whether AniList lists this TMDB show or film, which counts it as anime even when it isn't
+// Japanese (Chinese animation, say). Null until the map has been loaded: this never waits for it.
+export function onAniList(mediaType, externalId) {
+  return onAniListIds ? onAniListIds.has(`${mediaType}:${externalId}`) : null;
+}
+
+function loadIdMap() {
+  idMapLoad ??= (async () => {
+    const response = await fetch(ID_MAP_URL, { signal: AbortSignal.timeout(60000) });
+    if (!response.ok) throw new Error(`ID map returned ${response.status}`);
+    const map = new Map();
+    for (const row of await response.json()) {
+      const tmdb = row.anilist_id && row.themoviedb_id;
+      if (!tmdb) continue;
+      const first = (v) => (Array.isArray(v) ? v[0] : v) ?? null;
+      map.set(row.anilist_id, { tv: first(tmdb.tv), movie: first(tmdb.movie) });
+    }
+    idMap = map;
+    idMapAt = Date.now();
+    onAniListIds = new Set([...map.values()].flatMap((v) => [v.tv && `tv:${v.tv}`, v.movie && `movie:${v.movie}`].filter(Boolean)));
+  })()
+    .catch((err) => {
+      console.error('AniList ID map failed:', err.message);
+      if (idMap) idMapAt = Date.now() - DAY + HOUR; // keep the old copy; try again in an hour
+      else throw err;
+    })
+    .finally(() => (idMapLoad = null));
+  return idMapLoad;
+}
+
+// The day-old copy is served while a fresh one downloads in the background
+async function tmdbIds() {
+  if (!idMap) await loadIdMap();
+  else if (Date.now() - idMapAt > DAY) loadIdMap().catch(() => {});
+  return idMap;
+}
+
+const pick = (ids, format) => {
+  if (!ids) return null;
+  if (format === 'MOVIE' && ids.movie) return { mediaType: 'movie', id: ids.movie };
+  if (ids.tv) return { mediaType: 'tv', id: ids.tv };
+  return ids.movie ? { mediaType: 'movie', id: ids.movie } : null;
+};
+
+// "Sakamoto Days Season 2" -> "Sakamoto Days", for finding the show TMDB files it under
+const SEASON_SUFFIX =
+  /\s*[:\-–]?\s*(season\s*\d+|\d+(st|nd|rd|th)\s+season|(the\s+)?final\s+season|part\s*\d+|cour\s*\d+|\d+(st|nd|rd|th)\s+stage)\b.*$/i;
+const baseTitle = (t) => t?.replace(SEASON_SUFFIX, '').replace(SEASON_SUFFIX, '').trim() || null;
+const norm = (t) => (t ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+// For new entries the map hasn't caught up with: a sequel is the same TMDB show as the season
+// before it, and failing that, TMDB's search, taking only an exact title match that is anime.
+async function fallbackMatch(media, ids) {
+  if (media.format !== 'MOVIE') {
+    const prequels = (m) => m?.relations?.edges.filter((e) => e.relationType === 'PREQUEL').map((e) => e.node) ?? [];
+    for (const before of prequels(media)) {
+      const found = pick(ids.get(before.id), before.format) ?? prequels(before).map((p) => pick(ids.get(p.id))).find(Boolean);
+      if (found?.mediaType === 'tv') return found;
+    }
+  }
+
+  const mediaType = media.format === 'MOVIE' ? 'movie' : 'tv';
+  const { english, romaji, native } = media.title;
+  const names = new Set([english, romaji, native, baseTitle(english), baseTitle(romaji), baseTitle(native)].filter(Boolean).map(norm));
+  const queries = [...new Set([baseTitle(english), baseTitle(romaji)].filter(Boolean))];
+
+  return cached(
+    `anilist:search:${media.id}`,
+    async () => {
+      for (const q of queries) {
+        const { results } = await tmdbGet(`/search/${mediaType}?query=${encodeURIComponent(q)}`);
+        const hit = results.find(
+          (r) => looksLikeAnime(r) && [r.name, r.title, r.original_name, r.original_title].some((t) => t && names.has(norm(t)))
+        );
+        if (hit) return { mediaType, id: hit.id };
+      }
+      return null;
+    },
+    12 * HOUR
+  );
+}
+
+// The TMDB side's title, year and poster: what a library entry is saved with
+const tmdbBasics = ({ mediaType, id }) =>
+  cached(
+    `tmdb:basics:${mediaType}:${id}`,
+    async () => {
+      const data = await tmdbGet(`/${mediaType}/${id}`);
+      return { ...(mediaType === 'movie' ? mapMovie(data) : mapTv(data)), mediaType };
+    },
+    7 * DAY
+  );
+
+// ---- Charts ----
+
+const MEDIA_FIELDS = `
+  id format episodes averageScore popularity genres siteUrl season seasonYear startDate { year }
+  title { english romaji native }
+  coverImage { large color }
+  studios(isMain: true) { nodes { name } }
+  nextAiringEpisode { episode airingAt }
+  relations { edges { relationType node { id format relations { edges { relationType node { id } } } } } }`;
+
+const CHART_QUERY = `
+  query ($page: Int, $perPage: Int, $sort: [MediaSort], $formats: [MediaFormat], $season: MediaSeason, $year: Int, $minPopularity: Int) {
+    Page(page: $page, perPage: $perPage) {
+      pageInfo { hasNextPage }
+      media(type: ANIME, isAdult: false, sort: $sort, format_in: $formats, season: $season,
+            seasonYear: $year, popularity_greater: $minPopularity) { ${MEDIA_FIELDS} }
+    }
+  }`;
+
+const SHOW_FORMATS = ['TV', 'TV_SHORT', 'ONA'];
+
+// What AniList says about it, shown on the tile
+const details = (m) => ({
+  id: m.id,
+  title: m.title.english || m.title.romaji,
+  cover: m.coverImage?.large ?? null,
+  color: m.coverImage?.color ?? null,
+  format: m.format,
+  episodes: m.episodes ?? null,
+  score: m.averageScore ?? null,
+  studio: m.studios?.nodes[0]?.name ?? null,
+  genres: (m.genres ?? []).slice(0, 3),
+  season: m.season && m.seasonYear ? `${m.season[0]}${m.season.slice(1).toLowerCase()} ${m.seasonYear}` : null,
+  next: m.nextAiringEpisode ? { episode: m.nextAiringEpisode.episode, at: m.nextAiringEpisode.airingAt * 1000 } : null,
+  url: m.siteUrl,
+});
+
+// One AniList entry as a Browse item. Ones with no TMDB match yet come back with no
+// externalId: they can be looked at on AniList but not logged.
+async function toItem(media, ids) {
+  try {
+    const match = pick(ids.get(media.id), media.format) ?? (await fallbackMatch(media, ids));
+    if (match) return { ...(await tmdbBasics(match)), anime: details(media) };
+  } catch (err) {
+    console.error(`AniList match for ${media.id} failed:`, err.message);
+  }
+  return {
+    mediaType: media.format === 'MOVIE' ? 'movie' : 'tv',
+    externalId: '',
+    title: details(media).title,
+    year: media.startDate?.year ?? media.seasonYear ?? null,
+    posterUrl: media.coverImage?.large ?? null,
+    creator: null,
+    anime: details(media),
+  };
+}
+
+async function chart(variables, { pages = 1, keepUnmatched = false, onePerTitle = false, size = 24 } = {}) {
+  const [ids, ...results] = await Promise.all([
+    tmdbIds(),
+    ...Array.from({ length: pages }, (_, i) => anilist(CHART_QUERY, { perPage: 50, ...variables, page: i + 1 })),
+  ]);
+  const media = results.flatMap((r) => r.Page.media);
+  let items = await mapLimit(media, 6, (m) => toItem(m, ids));
+  if (!keepUnmatched) items = items.filter((i) => i.externalId);
+  // For all-time charts: one tile per show, so a long-runner's seasons don't fill the list
+  if (onePerTitle) {
+    const seen = new Set();
+    items = items.filter((i) => !i.externalId || (!seen.has(`${i.mediaType}:${i.externalId}`) && seen.add(`${i.mediaType}:${i.externalId}`)));
+  }
+  return keepUnmatched ? items : items.slice(0, size);
+}
+
+// The last good copy of each chart, for when AniList is down or busy
+const lastGood = new Map();
+async function orLast(key, load) {
+  try {
+    const items = await load();
+    lastGood.set(key, items);
+    return items;
+  } catch (err) {
+    if (lastGood.has(key)) {
+      console.error(`AniList ${key} failed, serving the last copy:`, err.message);
+      return lastGood.get(key);
+    }
+    throw err;
+  }
+}
+
+const listChart = (key, variables, options) => () => orLast(key, () => chart(variables, options));
+
+export const animeLists = {
+  trending: listChart('trending', { sort: ['TRENDING_DESC'], formats: [...SHOW_FORMATS, 'MOVIE'], perPage: 30 }),
+  top: listChart(
+    'top',
+    { sort: ['SCORE_DESC'], formats: SHOW_FORMATS, minPopularity: 20000, perPage: 40 },
+    { onePerTitle: true }
+  ),
+  movies: listChart('movies', { sort: ['POPULARITY_DESC'], formats: ['MOVIE'], perPage: 30 }),
+  'top-movies': listChart('top-movies', { sort: ['SCORE_DESC'], formats: ['MOVIE'], minPopularity: 10000, perPage: 30 }),
+};
+
+// Everything airing in one season, most popular first, as on AniList's season pages
+export function seasonChart(season, year) {
+  return orLast(`season:${season}:${year}`, () =>
+    chart({ sort: ['POPULARITY_DESC'], formats: [...SHOW_FORMATS, 'MOVIE'], season, year }, { pages: 2, keepUnmatched: true })
+  );
+}

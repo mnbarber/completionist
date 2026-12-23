@@ -3,8 +3,11 @@ import { Component, computed, inject, input, signal, effect, linkedSignal } from
 import {
   Completion,
   EntryChanges,
-  MEDIA_TABS,
+  LIBRARY_TABS,
+  LibraryKind,
   MediaType,
+  onTab,
+  wordingType,
   Status,
   statusLabel,
   statusesFor,
@@ -39,7 +42,10 @@ export class Library {
   private toast = inject(Toast);
   private ratings = inject(RatingsApi);
 
-  mediaType = input.required<MediaType>();
+  kind = input.required<LibraryKind>(); // from the route
+
+  // Wording follows shows on the Anime tab
+  private readonly mediaType = computed<MediaType>(() => wordingType(this.kind()));
 
   private readonly chosen = signal<Status | null>(null);
   protected readonly selected = signal<SearchResult | null>(null);
@@ -50,21 +56,21 @@ export class Library {
   protected readonly loaded = this.api.loaded;
 
   protected readonly label = computed(
-    () => MEDIA_TABS.find((t) => t.type === this.mediaType())?.label ?? ''
+    () => LIBRARY_TABS.find((t) => t.kind === this.kind())?.label ?? ''
   );
 
   protected readonly activeStatus = computed<Status>(() => {
-    const list = statusesFor(this.mediaType());
+    const list = statusesFor(this.kind());
     const picked = this.chosen();
     return picked && list.includes(picked) ? picked : list[0];
   });
 
   private readonly mine = computed(() =>
-    this.api.completions().filter((c) => c.mediaType === this.mediaType())
+    this.api.completions().filter((c) => onTab(c, this.kind()))
   );
 
   protected readonly tabs = computed(() =>
-    statusesFor(this.mediaType()).map((s) => ({
+    statusesFor(this.kind()).map((s) => ({
       status: s,
       label: statusLabel(this.mediaType(), s),
       count: this.mine().filter((c) => c.status === s).length,
@@ -81,7 +87,7 @@ export class Library {
 
   // Each media page remembers its own sort
   protected readonly sort = linkedSignal(() =>
-    loadSort(`library:${this.mediaType()}`, this.sortOptions())
+    loadSort(`library:${this.kind()}`, this.sortOptions())
   );
 
   protected readonly visible = computed(() => {
@@ -174,6 +180,12 @@ export class Library {
       this.selected.set(result); // opens the rating form
       return;
     }
+    // The Anime tab mixes shows and films, and films can't be in progress
+    if (status === 'current' && result.mediaType === 'movie') {
+      this.api.addFromResult(result, 'want');
+      this.toast.show(`"${result.title}" is a film, so it went in Want to watch.`);
+      return;
+    }
     this.api.addFromResult(result, status);
   }
 
@@ -224,7 +236,7 @@ export class Library {
   protected readonly achievements = signal<AchievementMap>({});
 
   constructor() {
-    effect(() => saveSort(`library:${this.mediaType()}`, this.sort()));
+    effect(() => saveSort(`library:${this.kind()}`, this.sort()));
 
     // Everyone's ratings are only fetched once someone sorts by them
     effect(() => {
@@ -234,7 +246,7 @@ export class Library {
     effect((onCleanup) => {
       const name = this.people.username();
 
-      // Only the Shows page has episode grids
+      // Only Shows and Anime have episode grids
       if (this.mediaType() !== 'tv' || !name) {
         this.grids.set({});
         return;

@@ -2,11 +2,11 @@
 <p class="muted">See what's popular, then add it to your lists.</p>
 
 <div class="type-tabs">
-  @for (t of typeTabs; track t.type) {
+  @for (t of typeTabs; track t.kind) {
     <button
       type="button"
-      [class.active]="activeType() === t.type"
-      (click)="switchType(t.type)"
+      [class.active]="activeType() === t.kind"
+      (click)="switchType(t.kind)"
     >
       {{ t.label }}
     </button>
@@ -27,6 +27,14 @@
   </div>
 }
 
+@if (seasonal()) {
+  <div class="season-nav">
+    <button type="button" class="step" [disabled]="!canStep(-1)" (click)="stepSeason(-1)" aria-label="Previous season">‹</button>
+    <h3>{{ shownSeason() ? seasonLabel(shownSeason()!) : 'This season' }}</h3>
+    <button type="button" class="step" [disabled]="!canStep(1)" (click)="stepSeason(1)" aria-label="Next season">›</button>
+  </div>
+}
+
 @if (loading()) {
   <app-spinner />
 } @else if (error()) {
@@ -43,61 +51,116 @@
   </p>
 }
 
-<ul class="grid">
-  @for (item of items(); track item.externalId) {
-    <li class="tile">
-      <a class="cover-link" [routerLink]="detailLink(item.mediaType, item.externalId)">
-        @if (item.posterUrl) {
-          <img [src]="item.posterUrl" [alt]="item.title + ' cover'" loading="lazy" />
-        } @else {
-          <div class="no-poster"></div>
-        }
+@for (section of sections(); track section.label) {
+  @if (section.label) {
+    <h3 class="section">{{ section.label }} <span>{{ section.items.length }}</span></h3>
+  }
+  <ul class="grid">
+    @for (item of section.items; track item.anime?.id ?? item.externalId) {
+      <li class="tile">
+        <ng-container *ngTemplateOutlet="tile; context: { $implicit: item }" />
+      </li>
+    }
+  </ul>
+}
+
+@if (activeType() === 'anime' && !loading() && items().length) {
+  <p class="credit">Anime charts from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
+}
+
+<ng-template #tile let-item>
+  @let a = item.anime;
+  @if (item.externalId) {
+    <a class="cover-link" [routerLink]="detailLink(item.mediaType, item.externalId)">
+      <ng-container *ngTemplateOutlet="cover; context: { $implicit: item }" />
+    </a>
+  } @else {
+    <a class="cover-link" [href]="a.url" target="_blank" rel="noopener">
+      <ng-container *ngTemplateOutlet="cover; context: { $implicit: item }" />
+    </a>
+  }
+
+  <div class="info">
+    @if (item.externalId) {
+      <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">
+        {{ a?.title ?? item.title }}
       </a>
+    } @else {
+      <a class="title" [href]="a.url" target="_blank" rel="noopener">{{ a.title }}</a>
+    }
 
-      <div class="info">
-        <a class="title" [routerLink]="detailLink(item.mediaType, item.externalId)">
-          {{ item.title }}
-        </a>
-        <p class="sub">
-          @if (item.year) {
-            <span>{{ item.year }}</span>
-          }
-          @if (item.creator) {
-            <span>by {{ item.creator }}</span>
-          }
-        </p>
-        @if (item.reason) {
-          <p class="reason">Because you liked {{ item.reason }}</p>
+    @if (a) {
+      <p class="sub">
+        <span>{{ formatLabel(a) }}@if (a.episodes && a.format !== 'MOVIE') { · {{ a.episodes }} eps }</span>
+        @if (a.studio) {
+          <span>{{ a.studio }}</span>
         }
+      </p>
+      @if (nextEpisode(a); as next) {
+        <p class="airing">{{ next }}</p>
+      }
+      @if (a.genres.length) {
+        <p class="genres">{{ a.genres.join(' · ') }}</p>
+      }
+    } @else {
+      <p class="sub">
+        @if (item.year) {
+          <span>{{ item.year }}</span>
+        }
+        @if (item.creator) {
+          <span>by {{ item.creator }}</span>
+        }
+      </p>
+    }
+    @if (item.reason) {
+      <p class="reason">Because you liked {{ item.reason }}</p>
+    }
 
-        @if (statusOf(item); as status) {
-          <div class="actions">
-            <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
-            @if (status === 'done') {
-              <button type="button" (click)="beginRelog(item)">
-                Log another {{ noun(item.mediaType) }}
-              </button>
-            }
-          </div>
-        } @else {
-          <div class="actions">
-            <button type="button" (click)="addTo(item, 'want')">
-              {{ label(item.mediaType, 'want') }}
-            </button>
-            @if (item.mediaType !== 'movie') {
-              <button type="button" (click)="addTo(item, 'current')">
-                {{ label(item.mediaType, 'current') }}
-              </button>
-            }
-            <button type="button" (click)="auth.needLogin() || selected.set(item)">
-              {{ label(item.mediaType, 'done') }}
-            </button>
-          </div>
+    @if (!item.externalId) {
+      <div class="actions">
+        <p class="unlisted">Can't be logged until TMDB adds it</p>
+      </div>
+    } @else if (statusOf(item); as status) {
+      <div class="actions">
+        <p class="chip">✓ {{ label(item.mediaType, status) }}</p>
+        @if (status === 'done') {
+          <button type="button" (click)="beginRelog(item)">
+            Log another {{ noun(item.mediaType) }}
+          </button>
         }
       </div>
-    </li>
-  }
-</ul>
+    } @else {
+      <div class="actions">
+        <button type="button" (click)="addTo(item, 'want')">
+          {{ label(item.mediaType, 'want') }}
+        </button>
+        @if (item.mediaType !== 'movie') {
+          <button type="button" (click)="addTo(item, 'current')">
+            {{ label(item.mediaType, 'current') }}
+          </button>
+        }
+        <button type="button" (click)="auth.needLogin() || selected.set(item)">
+          {{ label(item.mediaType, 'done') }}
+        </button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #cover let-item>
+  @let a = item.anime;
+  @let src = a?.cover ?? item.posterUrl;
+  <div class="poster" [style.background]="a?.color ?? null">
+    @if (src) {
+      <img [src]="src" [alt]="(a?.title ?? item.title) + ' cover'" loading="lazy" />
+    } @else {
+      <div class="no-poster"></div>
+    }
+    @if (a?.score) {
+      <span class="score">{{ a.score }}%</span>
+    }
+  </div>
+</ng-template>
 
 <app-modal [open]="modalOpen()" [label]="modalLabel()" (closed)="closeModal()">
   @if (relog(); as entry) {

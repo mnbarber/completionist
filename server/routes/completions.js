@@ -8,6 +8,7 @@ import { isFinishDate } from '../lib/dates.js';
 import Watch from '../models/Watch.js';
 import { addWatches, refreshSummary, byLatest } from '../lib/watches.js';
 import Review from '../models/Review.js';
+import { flagLibrary } from '../lib/anime.js';
 
 const router = Router();
 
@@ -36,6 +37,7 @@ function checkDate(value) {
 router.use(requireAuth); // everything below needs a logged-in user
 
 router.get("/", async (req, res) => {
+  await flagLibrary(req.uid); // sort out which shows and films are anime, if any aren't yet
   const completions = await Completion.find({ userId: req.uid }).sort({
     finishedOn: -1,
     createdAt: -1,

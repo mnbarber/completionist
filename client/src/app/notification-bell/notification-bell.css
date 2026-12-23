@@ -128,3 +128,74 @@ li a.unread:hover {
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* Release alerts show the poster where people's alerts show an initial */
+.thumb {
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 3.3rem;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.thumb.wide {
+  width: 3.3rem;
+  height: 2.2rem;
+}
+.thumb.blank {
+  border: 1px solid var(--border);
+}
+
+.tag {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.tag.out {
+  color: var(--primary);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-right: 0.5rem;
+}
+.head button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.head button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+.settings label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.settings label:hover {
+  background: var(--surface-2);
+}
+.settings input {
+  margin-top: 0.15rem;
+  accent-color: var(--primary);
+}
+.settings .hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}

@@ -29,6 +29,7 @@ import hardcoverRouter from './routes/hardcover.js';
 import steamRouter from './routes/steam.js';
 import recapRouter from './routes/recap.js';
 import badgesRouter from './routes/badges.js';
+import { flagEveryone } from './lib/anime.js';
 
 const app = express();
 
@@ -100,6 +101,9 @@ mongoose
     await migrateReviews();
 
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+    // Sort existing shows and films into anime or not, without holding up the start
+    flagEveryone().catch((err) => console.error('Anime check failed:', err.message));
   })
   .catch((err) => {
     console.error("Error connecting to MongoDB:", err);

@@ -7,7 +7,28 @@ export const MEDIA_TABS: { type: MediaType; label: string; slug: string }[] = [
   { type: 'game', label: 'Games', slug: 'games' },
 ];
 
-export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = {
+// The tabs in My stuff, on profiles and in Browse. Anime isn't a media type of its own: it's
+// shows and films flagged as anime, which get their own tab instead of Shows or Movies.
+export type LibraryKind = MediaType | 'anime';
+
+export const LIBRARY_TABS: { kind: LibraryKind; label: string; slug: string }[] = [
+  { kind: 'movie', label: 'Movies', slug: 'movies' },
+  { kind: 'tv', label: 'Shows', slug: 'shows' },
+  { kind: 'anime', label: 'Anime', slug: 'anime' },
+  { kind: 'book', label: 'Books', slug: 'books' },
+  { kind: 'game', label: 'Games', slug: 'games' },
+];
+
+// Whether an entry belongs on a tab
+export function onTab(c: { mediaType: MediaType; anime?: boolean }, kind: LibraryKind): boolean {
+  if (kind === 'anime') return c.anime === true && (c.mediaType === 'tv' || c.mediaType === 'movie');
+  return c.mediaType === kind && !c.anime;
+}
+
+// The media type a tab's wording follows: anime talks like shows ("Currently watching")
+export const wordingType = (kind: LibraryKind): MediaType => (kind === 'anime' ? 'tv' : kind);
+
+export const BROWSE_LISTS: Record<LibraryKind, { id: string; label: string }[]> = {
   movie: [
     { id: 'foryou', label: 'For you' },
     { id: 'trending', label: 'Trending this week' },
@@ -19,6 +40,13 @@ export const BROWSE_LISTS: Record<MediaType, { id: string; label: string }[]> = 
     { id: 'trending', label: 'Trending this week' },
     { id: 'top', label: 'Top rated' },
     { id: 'new', label: 'On the air' },
+  ],
+  anime: [
+    { id: 'trending', label: 'Trending now' },
+    { id: 'season', label: 'Seasonal chart' },
+    { id: 'top', label: 'Top rated' },
+    { id: 'movies', label: 'Popular films' },
+    { id: 'top-movies', label: 'Top rated films' },
   ],
   book: [
     { id: 'foryou', label: 'For you' },
@@ -54,7 +82,7 @@ const ING: Record<MediaType, string> = {
   game: 'playing',
 };
 
-export function statusesFor(type: MediaType): Status[] {
+export function statusesFor(type: LibraryKind): Status[] {
   return type === 'movie' ? ['want', 'done', 'dropped'] : ['current', 'want', 'done', 'dropped'];
 }
 
@@ -163,4 +191,5 @@ export interface Completion {
   spoiler?: boolean;
   externalId?: string;
   posterUrl?: string;
+  anime?: boolean; // shows and films only; see LIBRARY_TABS
 }

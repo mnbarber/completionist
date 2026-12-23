@@ -5,7 +5,7 @@ import { Details } from './details/details';
 import { Feed } from './feed/feed';
 import { FollowList } from './follow-list/follow-list';
 import { Library } from './library/library';
-import { MEDIA_TABS } from './models/completion';
+import { LIBRARY_TABS } from './models/completion';
 import { MyStuff } from './my-stuff/my-stuff';
 import { People } from './people/people';
 import { PlexPage } from './plex-page/plex-page';
@@ -33,10 +33,10 @@ export const routes: Routes = [
     component: MyStuff,
     children: [
       { path: '', redirectTo: 'movies', pathMatch: 'full' },
-      ...MEDIA_TABS.map((t) => ({
+      ...LIBRARY_TABS.map((t) => ({
         path: t.slug,
         component: Library,
-        data: { mediaType: t.type },
+        data: { kind: t.kind },
       })),
       { path: 'collections', component: CollectionsPage },
     ],
@@ -47,6 +47,7 @@ export const routes: Routes = [
   { path: 'shows', redirectTo: 'stuff/shows', pathMatch: 'full' },
   { path: 'books', redirectTo: 'stuff/books', pathMatch: 'full' },
   { path: 'games', redirectTo: 'stuff/games', pathMatch: 'full' },
+  { path: 'anime', redirectTo: 'stuff/anime', pathMatch: 'full' },
 
   { path: 'shows/:completionId', component: ShowDetail },
   { path: 'browse', component: Browse },

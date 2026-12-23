@@ -3,7 +3,7 @@ import { Component, ElementRef, computed, effect, inject, input, output, signal 
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MovieSearchApi } from '../movie-search-api';
-import { MediaType } from '../models/completion';
+import { LibraryKind } from '../models/completion';
 import { SearchResult } from '../models/search-result';
 
 @Component({
@@ -23,7 +23,7 @@ export class MovieSearch {
 
   private host = inject(ElementRef<HTMLElement>);
 
-  mediaType = input.required<MediaType>();
+  mediaType = input.required<LibraryKind>(); // 'anime' searches anime shows and films
   picked = output<SearchResult>();
 
   // Show results in a dropdown over the page instead of pushing it down

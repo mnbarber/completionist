@@ -22,6 +22,10 @@ export const BADGES = [
   { key: 'shows', name: 'Couch captain', icon: 'tv', tiers: [5, 25, 50, 100], goal: 'Finish {n} shows', metric: 'tv' },
   { key: 'books', name: 'Bookworm', icon: 'book', tiers: [5, 25, 50, 100], goal: 'Finish {n} books', metric: 'book' },
   { key: 'games', name: 'Player one', icon: 'controller', tiers: [5, 25, 50, 100], goal: 'Finish {n} games', metric: 'game' },
+  { key: 'anime', name: 'Otaku', icon: 'sakura', tiers: [5, 25, 50, 100], goal: 'Finish {n} anime', metric: 'animeDone' },
+  { key: 'anime-films', name: 'Anime night', icon: 'onigiri', tiers: [3, 10, 25, 50], goal: 'Finish {n} anime films', metric: 'animeFilms' },
+  { key: 'anime-episodes', name: 'Just one more episode', icon: 'dango', tiers: [100, 500, 1000, 2500], goal: 'Watch {n} anime episodes', metric: 'animeEpisodes' },
+  { key: 'long-haul', name: 'Long haul', icon: 'ramen', tiers: [50, 100, 250, 500], goal: 'Watch {n} episodes of one anime', metric: 'animeLongest' },
   { key: 'variety', name: 'Renaissance', icon: 'squares', tiers: [4], goal: 'Finish a movie, a show, a book, and a game', metric: 'typesDone' },
   { key: 'collections', name: 'Completionist', icon: 'trophy', tiers: [1, 3, 5, 10], goal: ['Complete a movie collection', 'Complete {n} movie collections'], metric: 'collections' },
   { key: 'critic', name: 'Critic', icon: 'bubble', tiers: [1, 10, 50, 100], goal: ['Write a review', 'Write {n} reviews'], metric: 'reviews' },
@@ -55,11 +59,21 @@ async function completedCollections(uid, doneMovieIds) {
   }).length;
 }
 
+// Episodes logged of each anime show in someone's library, whatever its status
+async function animeEpisodeCounts(uid) {
+  const shows = await Completion.find({ userId: uid, mediaType: 'tv', anime: true }).select('_id').lean();
+  if (shows.length === 0) return [];
+  return EpisodeLog.aggregate([
+    { $match: { userId: uid, completionId: { $in: shows.map((s) => String(s._id)) } } },
+    { $group: { _id: '$completionId', n: { $sum: 1 } } },
+  ]);
+}
+
 // Everything the badges measure, worked out from what's already in the database
 export async function measure(uid) {
-  const [done, watches, reviews, topReview, bingeDays, goals, lists, following, followers, plex, hardcover, steam] =
+  const [done, watches, reviews, topReview, bingeDays, goals, lists, following, followers, plex, hardcover, steam, animeEpisodes] =
     await Promise.all([
-      Completion.find({ userId: uid, status: 'done' }).select('mediaType externalId').lean(),
+      Completion.find({ userId: uid, status: 'done' }).select('mediaType externalId anime').lean(),
       Watch.find({ userId: uid }).select('mediaType finishedOn rating rewatch').lean(),
       Review.countDocuments({ userId: uid }),
       Review.findOne({ userId: uid }).sort({ likeCount: -1 }).select('likeCount').lean(),
@@ -76,6 +90,7 @@ export async function measure(uid) {
       PlexConnection.exists({ userId: uid, token: { $type: 'string' } }),
       HardcoverConnection.exists({ userId: uid, token: { $type: 'string' } }),
       SteamConnection.exists({ userId: uid, steamId: { $type: 'string' } }),
+      animeEpisodeCounts(uid),
     ]);
 
   const byType = { movie: 0, tv: 0, book: 0, game: 0 };
@@ -100,12 +115,17 @@ export async function measure(uid) {
     return count >= g.target;
   }).length;
 
+  const anime = done.filter((c) => c.anime);
   const movieIds = done.filter((c) => c.mediaType === 'movie' && c.externalId).map((c) => c.externalId);
 
   return {
     totalDone: done.length,
     ...byType,
     typesDone: Object.values(byType).filter((n) => n > 0).length,
+    animeDone: anime.length,
+    animeFilms: anime.filter((c) => c.mediaType === 'movie').length,
+    animeEpisodes: animeEpisodes.reduce((sum, c) => sum + c.n, 0),
+    animeLongest: Math.max(0, ...animeEpisodes.map((c) => c.n)),
     collections: await completedCollections(uid, movieIds).catch(() => 0),
     reviews,
     maxLikes: topReview?.likeCount ?? 0,

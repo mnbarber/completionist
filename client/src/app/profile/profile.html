@@ -86,13 +86,13 @@
   }
 
   <div class="type-tabs">
-    @for (t of typeTabs; track t.type) {
+    @for (t of typeTabs; track t.kind) {
       <button
         type="button"
-        [class.active]="activeType() === t.type"
-        (click)="switchType(t.type)"
+        [class.active]="activeType() === t.kind"
+        (click)="switchType(t.kind)"
       >
-        {{ t.label }} ({{ typeCounts().get(t.type) ?? 0 }})
+        {{ t.label }} ({{ typeCounts().get(t.kind) ?? 0 }})
       </button>
     }
   </div>

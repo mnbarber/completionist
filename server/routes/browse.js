@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
+import { looksLikeAnime } from '../lib/anime.js';
+import { animeLists, seasonChart, currentSeason, SEASONS } from '../lib/anilist.js';
 import { cached, HOUR } from '../lib/cache.js';
 import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
 import { hardcoverBooks } from '../lib/hardcover.js';
@@ -53,9 +55,10 @@ async function rawgGames(params) {
   return data.results.map(mapGame);
 }
 
+// Anime has its own tab, so it's left out of the regular movie and show lists
 const tmdbList = (path, mapper) => async () => {
   const data = await tmdbGet(path);
-  return data.results.slice(0, 20).map(mapper);
+  return data.results.filter((r) => !looksLikeAnime(r)).slice(0, 20).map(mapper);
 };
 
 // type -> list id -> a function that fetches that list
@@ -70,6 +73,8 @@ const lists = {
     top: tmdbList('/tv/top_rated', mapTv),
     new: tmdbList('/tv/on_the_air', mapTv),
   },
+  // From AniList: see lib/anilist.js
+  anime: animeLists,
   book: {
     'hc-week': () => hardcoverBooks({ duration: 'week' }),
     'hc-month': () => hardcoverBooks({ duration: 'month' }),
@@ -90,6 +95,24 @@ const lists = {
   },
 };
 
+// GET /api/browse/anime-season?season=WINTER&year=2027 (both optional: this season)
+router.get('/anime-season', async (req, res) => {
+  const now = currentSeason();
+  const season = String(req.query.season || now.season).toUpperCase();
+  const year = Number(req.query.year || now.year);
+  if (!SEASONS.includes(season) || !Number.isInteger(year) || year < 1940 || year > now.year + 2) {
+    return res.status(400).json({ error: 'Unknown season' });
+  }
+
+  try {
+    const items = await cached(`anime:season:${season}:${year}`, () => seasonChart(season, year), HOUR);
+    res.json({ season, year, items });
+  } catch (err) {
+    console.error(`Anime season (${season} ${year}) failed:`, err.message);
+    res.status(502).json({ error: 'Could not load this season' });
+  }
+});
+
 // GET /api/browse?type=movie&list=trending
 router.get('/', async (req, res) => {
   const type = String(req.query.type || '');
@@ -102,7 +125,8 @@ router.get('/', async (req, res) => {
   try {
     const ttl = type === 'book' ? 12 * HOUR : HOUR;
     const items = await cached(`${type}:${list}`, lists[type][list], ttl);
-    res.json(items.map((item) => ({ ...item, mediaType: type })));
+    // Anime lists hold both shows and films, so those items say which they are
+    res.json(items.map((item) => ({ ...item, mediaType: item.mediaType ?? type })));
   } catch (err) {
     console.error(`Browse (${type}/${list}) failed:`, err.message);
     res.status(502).json({ error: 'Could not load this list' });

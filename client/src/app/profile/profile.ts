@@ -8,7 +8,10 @@ import { PeopleApi } from '../people-api';
 import { ProfileData } from '../models/profile-data';
 import {
   Completion,
-  MEDIA_TABS,
+  LIBRARY_TABS,
+  LibraryKind,
+  onTab,
+  wordingType,
   MediaType,
   Status,
   detailLink,
@@ -47,29 +50,26 @@ export class Profile {
   notFound = signal(false);
   editing = signal(false);
 
-  protected readonly typeTabs = MEDIA_TABS;
+  protected readonly typeTabs = LIBRARY_TABS;
   protected readonly detailLink = detailLink;
   protected readonly typeLabel = typeLabel;
-  protected readonly activeType = signal<MediaType>('movie');
+  protected readonly activeType = signal<LibraryKind>('movie');
   private readonly chosenStatus = signal<Status | null>(null);
 
   // How many entries of each type this person has, across all lists
   protected readonly typeCounts = computed(() => {
-    const counts = new Map<MediaType, number>();
-    for (const c of this.profile()?.completions ?? []) {
-      counts.set(c.mediaType, (counts.get(c.mediaType) ?? 0) + 1);
-    }
-    return counts;
+    const all = this.profile()?.completions ?? [];
+    return new Map(LIBRARY_TABS.map((t) => [t.kind, all.filter((c) => onTab(c, t.kind)).length]));
   });
 
   private readonly ofType = computed(() =>
-    (this.profile()?.completions ?? []).filter((c) => c.mediaType === this.activeType())
+    (this.profile()?.completions ?? []).filter((c) => onTab(c, this.activeType()))
   );
 
   protected readonly statusTabs = computed(() =>
     statusesFor(this.activeType()).map((s) => ({
       status: s,
-      label: statusLabel(this.activeType(), s),
+      label: statusLabel(wordingType(this.activeType()), s),
       count: this.ofType().filter((c) => c.status === s).length,
     }))
   );
@@ -88,7 +88,7 @@ export class Profile {
     options.push(
       { key: 'mine', label: 'My rating' },
       { key: 'all', label: 'All ratings' },
-      { key: 'release', label: releaseLabel(this.activeType()) },
+      { key: 'release', label: releaseLabel(wordingType(this.activeType())) },
       { key: 'title', label: 'Title' }
     );
     return options;
@@ -166,7 +166,7 @@ export class Profile {
     });
   }
 
-  protected switchType(type: MediaType) {
+  protected switchType(type: LibraryKind) {
     this.activeType.set(type);
     this.chosenStatus.set(null);
   }

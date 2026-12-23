@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { searchBooks } from '../lib/googleBooks.js';
+import { looksLikeAnime } from '../lib/anime.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
@@ -34,6 +35,19 @@ const providers = {
     return data.results.slice(0, 10).map(mapTv);
   },
 
+  // Anime shows and films together, shows first, as TMDB ranks them
+  async anime(q) {
+    const search = async (kind, map) => {
+      const url = new URL(`https://api.themoviedb.org/3/search/${kind}`);
+      url.searchParams.set('query', q);
+      url.searchParams.set('include_adult', 'false');
+      const data = await getJson(url, tmdbHeaders());
+      return data.results.filter(looksLikeAnime).map((r) => ({ ...map(r), mediaType: kind }));
+    };
+    const [shows, films] = await Promise.all([search('tv', mapTv), search('movie', mapMovie)]);
+    return [...shows.slice(0, 8), ...films.slice(0, 5)];
+  },
+
   async book(q) {
     return searchBooks(q);
   },
@@ -60,7 +74,7 @@ router.get('/', async (req, res) => {
 
   try {
     const results = await providers[type](q);
-    res.json(results.map((r) => ({ ...r, mediaType: type })));
+    res.json(results.map((r) => ({ ...r, mediaType: r.mediaType ?? type })));
   } catch (err) {
     console.error(`Search (${type}) failed:`, err.message);
     res.status(502).json({ error: 'Search failed' });

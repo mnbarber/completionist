@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
-import { AppNotification } from './models/notification';
+import { AlertSettings, AppNotification } from './models/notification';
 
 // How often to check for new ones while the tab is open
 const POLL_MS = 60_000;
@@ -15,6 +15,7 @@ export class Notifications {
   readonly items = signal<AppNotification[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly settings = signal<AlertSettings | null>(null);
 
   private timer?: ReturnType<typeof setInterval>;
   private readonly onVisible = () => {
@@ -43,6 +44,30 @@ export class Notifications {
     this.http.get<{ count: number }>(`${this.base}/unread`).subscribe({
       next: ({ count }) => this.unread.set(count),
       error: () => {}, // the badge just waits for the next check
+    });
+  }
+
+  loadSettings() {
+    this.http.get<AlertSettings>(`${this.base}/settings`).subscribe({
+      next: (s) => this.settings.set(s),
+      error: () => this.error.set('Could not load your alert settings.'),
+    });
+  }
+
+  // Flips one kind on or off. Shows the change straight away and puts it back if saving fails.
+  setSetting(key: keyof AlertSettings, on: boolean) {
+    const before = this.settings();
+    if (!before) return;
+    this.settings.set({ ...before, [key]: on });
+    this.http.patch<AlertSettings>(`${this.base}/settings`, { [key]: on }).subscribe({
+      next: (s) => {
+        this.settings.set(s);
+        this.open(); // turning one off hides those alerts, so refresh the list and badge
+      },
+      error: () => {
+        this.settings.set(before);
+        this.error.set('Could not save that setting. Please try again.');
+      },
     });
   }
 
