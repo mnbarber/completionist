@@ -7,6 +7,8 @@ import { outsideScores } from '../lib/omdb.js';
 import { rememberLink } from '../lib/collections.js';
 import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
 import { ID_FORMAT, OPEN_LIBRARY_ID, toExternalId } from '../lib/ids.js';
+import { animeSeasons, onAniList } from '../lib/anilist.js';
+import { looksLikeAnime } from '../lib/anime.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
@@ -153,6 +155,18 @@ const providers = {
         ...fact('Status', s.status),
         ...fact('Network', s.networks?.[0]?.name),
       ],
+      anime: onAniList('tv', s.id) || looksLikeAnime(s),
+      // For marking a whole season watched from the show's page. Specials (season 0) go last.
+      seasons: (s.seasons ?? [])
+        .filter((x) => x.episode_count > 0)
+        .sort((a, b) => (a.season_number || Infinity) - (b.season_number || Infinity))
+        .map((x) => ({
+          seasonNumber: x.season_number,
+          name: x.name,
+          episodeCount: x.episode_count,
+          year: toYear(x.air_date),
+          posterUrl: tmdbImage(x.poster_path, 'w185'),
+        })),
     };
   },
 
@@ -196,10 +210,20 @@ router.get('/:type/:id', async (req, res) => {
 
   try {
     const details = await cached(`details:${type}:${id}`, () => providers[type](id));
+    // Anime split into its seasons as AniList has them, when the ID map knows how. Extra:
+    // any trouble just leaves TMDB's seasons.
+    const seasons =
+      details.anime && details.seasons?.length
+        ? await animeSeasons(id, details.seasons).catch((err) => {
+            console.error(`Anime seasons (${id}) failed:`, err.message);
+            return null;
+          })
+        : null;
     res.json({
       mediaType: type,
       externalId: toExternalId(type, id),
       ...details,
+      ...(seasons ? { seasons } : {}),
     });
   } catch (err) {
     console.error(`Details (${type}/${id}) failed:`, err.message);

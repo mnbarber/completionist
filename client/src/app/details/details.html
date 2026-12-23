@@ -113,6 +113,10 @@
         @if (entry(); as e) {
           <app-log-again [entry]="e" (closed)="relogging.set(false)" />
         }
+      } @else if (finishing()) {
+        @if (asResult(); as item) {
+          <app-movie-form [item]="item" (added)="finishEntry($event)" (cancelled)="finishing.set(false)" />
+        }
       } @else if (logging()) {
         @if (asResult(); as item) {
           <app-movie-form
@@ -130,6 +134,9 @@
             <button type="button" (click)="relogging.set(true)">
               Log another {{ noun(d.mediaType) }}
             </button>
+          }
+          @if (s === 'current' || s === 'want') {
+            <button type="button" (click)="finishing.set(true)">Mark {{ label(d.mediaType, 'done').toLowerCase() }}</button>
           }
           @if (entry(); as e) {
             @if (s === 'dropped') {
@@ -172,6 +179,60 @@
     <p class="description">{{ d.description }}</p>
   } @else {
     <p class="muted">No description available.</p>
+  }
+
+  @if (d.seasons?.length) {
+    <section class="seasons">
+      <h3>Seasons</h3>
+      @if (seasonError()) {
+        <p class="error">{{ seasonError() }}</p>
+      }
+      @if (readyToFinish()) {
+        <div class="finish-prompt">
+          <p>You've watched every season.</p>
+          <button type="button" (click)="finishing.set(true); scrollTop()">Mark show completed</button>
+        </div>
+      }
+      <ul>
+        @for (sn of d.seasons; track seasonKey(sn)) {
+          @let seen = watched(sn);
+          @let done = seasonDone(sn);
+          <li [class.done]="done">
+            @if (sn.posterUrl) {
+              <img [src]="sn.posterUrl" [alt]="sn.name + ' poster'" loading="lazy" />
+            } @else {
+              <div class="no-poster"></div>
+            }
+            <div class="about">
+              <strong>{{ sn.name }}</strong>
+              <span class="muted">
+                @if (sn.year) { {{ sn.year }} · }{{ sn.episodeCount }} {{ sn.episodeCount === 1 ? 'episode' : 'episodes' }}
+              </span>
+              @if (entry() && seen > 0) {
+                <div class="progress" [attr.aria-label]="seen + ' of ' + sn.episodeCount + ' episodes watched'">
+                  <span [style.width.%]="(100 * seen) / sn.episodeCount"></span>
+                </div>
+                <span class="count">{{ done ? '✓ Watched' : seen + ' of ' + sn.episodeCount + ' watched' }}</span>
+              }
+            </div>
+            <div class="buttons">
+              @if (!done) {
+                <button type="button" [disabled]="busySeason() !== null" (click)="markSeason(sn)">
+                  {{ busySeason() === seasonKey(sn) ? 'Saving…' : 'Mark watched' }}
+                </button>
+              } @else {
+                <button type="button" class="ghost" [disabled]="busySeason() !== null" (click)="clearSeason(sn)">
+                  {{ busySeason() === seasonKey(sn) ? 'Saving…' : 'Clear' }}
+                </button>
+              }
+              @if (entry(); as e) {
+                <a class="button ghost" [routerLink]="['/shows', e.id]" [queryParams]="{ season: sn.seasonNumber }">Episodes</a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
   }
 
   @if (collection(); as c) {

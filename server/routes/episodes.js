@@ -133,18 +133,28 @@ router.delete('/seasons/:season/episodes/:episode', async (req, res) => {
 router.post('/bulk', async (req, res) => {
   const { scope, watched } = req.body;
   const season = scope === 'season' ? toInt(req.body.seasonNumber) : null;
+  // Optional, for a season: only episodes from..to (an anime season inside a longer TMDB one)
+  const hasRange = scope === 'season' && (req.body.fromEpisode != null || req.body.toEpisode != null);
+  const from = hasRange ? toInt(req.body.fromEpisode) : null;
+  const to = hasRange ? toInt(req.body.toEpisode) : null;
   const invalid =
     !['season', 'show'].includes(scope) ||
     typeof watched !== 'boolean' ||
-    (scope === 'season' && (season === null || season < 0));
+    (scope === 'season' && (season === null || season < 0)) ||
+    (hasRange && (from === null || to === null || from < 1 || to < from));
   if (invalid) return res.status(400).json({ error: 'Invalid request' });
 
   const base = { userId: req.uid, completionId: req.completion.id };
+  const inRange = (n) => !hasRange || (n >= from && n <= to);
   const tmdbId = req.completion.externalId;
 
   try {
     if (!watched) {
-      await EpisodeLog.deleteMany(scope === 'season' ? { ...base, seasonNumber: season } : base);
+      await EpisodeLog.deleteMany(
+        scope === 'season'
+          ? { ...base, seasonNumber: season, ...(hasRange ? { episodeNumber: { $gte: from, $lte: to } } : {}) }
+          : base
+      );
     } else {
       let seasonNumbers = [season];
       if (scope === 'show') {
@@ -159,7 +169,7 @@ router.post('/bulk', async (req, res) => {
 
       const ops = seasons.flatMap((s) =>
         s.episodes
-          .filter((e) => isAired(e.air_date))
+          .filter((e) => isAired(e.air_date) && inRange(e.episode_number))
           .map((e) => ({
             updateOne: {
               filter: { ...base, seasonNumber: s.season_number, episodeNumber: e.episode_number },

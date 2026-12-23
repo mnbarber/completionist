@@ -5,6 +5,7 @@ import { Completion, EntryChanges, MediaType, Status, resumeStatus } from './mod
 import { SearchResult } from './models/search-result';
 import { Watch, WatchInput } from './models/watch';
 import { Toast } from './toast';
+import { tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CompletionApi {
@@ -78,6 +79,21 @@ export class CompletionApi {
         }
       },
     });
+  }
+
+  // Like addFromResult, but hands back the new entry, for doing more with it straight away
+  create(item: SearchResult, status: Exclude<Status, 'done'>) {
+    return this.http
+      .post<Completion>(this.baseUrl, {
+        mediaType: item.mediaType,
+        status,
+        title: item.title,
+        year: item.year ?? undefined,
+        creator: item.creator ?? undefined,
+        externalId: item.externalId,
+        posterUrl: item.posterUrl ?? undefined,
+      })
+      .pipe(tap((created) => this.completions.update((list) => [created, ...list])));
   }
 
   update(id: string, changes: EntryChanges, successMessage?: string) {

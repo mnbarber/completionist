@@ -33,6 +33,20 @@ export interface MediaDetails {
   scores?: OutsideScores | null;
   // The TMDB collection a movie is part of, like "Harry Potter Collection"
   collection?: { id: string; name: string } | null;
+  // A show's seasons, specials last. For anime, as AniList splits them where it can.
+  seasons?: DetailSeason[];
+  anime?: boolean;
+}
+
+export interface DetailSeason {
+  seasonNumber: number;
+  // An anime season as AniList splits it: just these episodes of the TMDB season
+  fromEpisode?: number;
+  toEpisode?: number;
+  name: string;
+  episodeCount: number;
+  year: number | null;
+  posterUrl: string | null;
 }
 export interface OutsideScores {
   rottenTomatoes: { score: number; url: string } | null; // percent

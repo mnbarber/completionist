@@ -73,6 +73,8 @@ let idMap = null;
 let idMapAt = 0;
 let idMapLoad = null;
 let onAniListIds = null;
+let partsByShow = new Map();
+const SHOW_TYPES = new Set(['TV', 'TV_SHORT', 'ONA']);
 
 // Whether AniList lists this TMDB show or film, which counts it as anime even when it isn't
 // Japanese (Chinese animation, say). Null until the map has been loaded: this never waits for it.
@@ -85,13 +87,23 @@ function loadIdMap() {
     const response = await fetch(ID_MAP_URL, { signal: AbortSignal.timeout(60000) });
     if (!response.ok) throw new Error(`ID map returned ${response.status}`);
     const map = new Map();
+    const parts = new Map();
     for (const row of await response.json()) {
       const tmdb = row.anilist_id && row.themoviedb_id;
       if (!tmdb) continue;
       const first = (v) => (Array.isArray(v) ? v[0] : v) ?? null;
       map.set(row.anilist_id, { tv: first(tmdb.tv), movie: first(tmdb.movie) });
+
+      // Where each AniList season sits in TMDB's numbering, for splitting a show into them
+      const season = row.season?.tmdb;
+      if (SHOW_TYPES.has(row.type) && first(tmdb.tv) && Number.isInteger(season) && season > 0) {
+        const tv = first(tmdb.tv);
+        if (!parts.has(tv)) parts.set(tv, []);
+        parts.get(tv).push({ anilistId: row.anilist_id, season, offset: row.episode_offset?.tmdb ?? 0 });
+      }
     }
     idMap = map;
+    partsByShow = parts;
     idMapAt = Date.now();
     onAniListIds = new Set([...map.values()].flatMap((v) => [v.tv && `tv:${v.tv}`, v.movie && `movie:${v.movie}`].filter(Boolean)));
   })()
@@ -278,5 +290,97 @@ export const animeLists = {
 export function seasonChart(season, year) {
   return orLast(`season:${season}:${year}`, () =>
     chart({ sort: ['POPULARITY_DESC'], formats: [...SHOW_FORMATS, 'MOVIE'], season, year }, { pages: 2, keepUnmatched: true })
+  );
+}
+
+// ---- A show's seasons, as AniList splits them ----
+
+const PARTS_QUERY = `
+  query ($ids: [Int]) {
+    Page(perPage: 50) {
+      media(id_in: $ids, type: ANIME) { id episodes title { english romaji } startDate { year } coverImage { large } }
+    }
+  }`;
+
+// TMDB often files several anime seasons as one (Frieren's first two are its "Season 1", 38
+// episodes). AniList lists them separately, and the ID map says where each starts in TMDB's
+// numbering, so this gives them back as AniList has them: a TMDB season plus an episode range.
+// tmdbSeasons is TMDB's own list. Returns null when there's nothing better to offer.
+export async function animeSeasons(tvId, tmdbSeasons) {
+  await Promise.race([tmdbIds(), sleep(8000)]); // first one after a restart: don't wait long
+  const found = partsByShow.get(Number(tvId));
+  // One entry for the whole show (One Piece, say) is no better than TMDB's seasons
+  if (!found || found.length < 2) return null;
+
+  return cached(
+    `anilist:parts:${tvId}`,
+    async () => {
+      const { Page } = await anilist(PARTS_QUERY, { ids: found.map((p) => p.anilistId) });
+      const media = new Map(Page.media.map((m) => [m.id, m]));
+      const tmdbCount = new Map(tmdbSeasons.map((s) => [s.seasonNumber, s.episodeCount]));
+
+      const parts = found
+        .filter((p) => media.has(p.anilistId) && p.offset < (tmdbCount.get(p.season) ?? 0)) // not on TMDB yet
+        .sort((a, b) => a.season - b.season || a.offset - b.offset);
+
+      const out = parts.map((p, i) => {
+        const m = media.get(p.anilistId);
+        const next = parts[i + 1];
+        // Ends where AniList says, or else where the next one starts, or else the season's end
+        const seasonEnd = tmdbCount.get(p.season);
+        const end = Math.min(
+          m.episodes ? p.offset + m.episodes : Infinity,
+          next?.season === p.season ? next.offset : Infinity,
+          seasonEnd
+        );
+        return {
+          seasonNumber: p.season,
+          fromEpisode: p.offset + 1,
+          toEpisode: end,
+          name: m.title.english || m.title.romaji,
+          episodeCount: end - p.offset,
+          year: m.startDate?.year ?? null,
+          posterUrl: m.coverImage?.large ?? null,
+        };
+      });
+
+      // Overlaps mean the map is muddled for this show: TMDB's seasons are safer
+      if (out.some((p, i) => p.episodeCount <= 0 || (i > 0 && out[i - 1].seasonNumber === p.seasonNumber && out[i - 1].toEpisode >= p.fromEpisode))) {
+        return null;
+      }
+
+      // Episodes of a split season that no AniList entry claims (its map entry points elsewhere,
+      // say) get one of their own, so nothing goes missing
+      const seasonName = new Map(tmdbSeasons.map((x) => [x.seasonNumber, x.name]));
+      const gaps = [];
+      for (const n of new Set(out.map((p) => p.seasonNumber))) {
+        const inSeason = out.filter((p) => p.seasonNumber === n);
+        let next = 1;
+        for (const p of [...inSeason, { fromEpisode: tmdbCount.get(n) + 1, toEpisode: tmdbCount.get(n) }]) {
+          if (p.fromEpisode > next) {
+            const to = p.fromEpisode - 1;
+            gaps.push({
+              seasonNumber: n,
+              fromEpisode: next,
+              toEpisode: to,
+              name: `${seasonName.get(n) ?? `Season ${n}`}, episodes ${next}–${to}`,
+              episodeCount: to - next + 1,
+              year: null,
+              posterUrl: tmdbSeasons.find((x) => x.seasonNumber === n)?.posterUrl ?? null,
+            });
+          }
+          next = Math.max(next, p.toEpisode + 1);
+        }
+      }
+      out.push(...gaps);
+
+      // TMDB seasons no AniList entry covers (and specials) stay as they are
+      const covered = new Set(out.map((p) => p.seasonNumber));
+      const rest = tmdbSeasons.filter((s) => !covered.has(s.seasonNumber));
+      const all = [...out, ...rest.filter((s) => s.seasonNumber > 0)];
+      all.sort((a, b) => a.seasonNumber - b.seasonNumber || (a.fromEpisode ?? 0) - (b.fromEpisode ?? 0));
+      return [...all, ...rest.filter((s) => s.seasonNumber === 0)];
+    },
+    DAY
   );
 }

@@ -238,3 +238,92 @@
   border-color: var(--border);
   background: var(--surface-2);
 }
+
+/* Seasons */
+.seasons ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seasons li {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.seasons li.done {
+  border-color: var(--primary);
+}
+.seasons img,
+.seasons .no-poster {
+  width: 3.5rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--lavender);
+}
+.seasons .about {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.seasons .about .muted {
+  font-size: 0.85rem;
+}
+.seasons .progress {
+  height: 6px;
+  max-width: 14rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.seasons .progress span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.seasons .count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-hover);
+}
+.seasons .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.seasons .buttons > * {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+.finish-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--lavender);
+}
+.finish-prompt p {
+  margin: 0;
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .seasons li {
+    grid-template-columns: 3rem 1fr;
+  }
+  .seasons .buttons {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

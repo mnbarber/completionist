@@ -46,7 +46,13 @@ export class EpisodeApi {
 
   bulk(
     completionId: string,
-    body: { scope: 'season' | 'show'; seasonNumber?: number; watched: boolean }
+    body: {
+      scope: 'season' | 'show';
+      seasonNumber?: number;
+      fromEpisode?: number;
+      toEpisode?: number;
+      watched: boolean;
+    }
   ) {
     return this.http.post<EpisodeLog[]>(`${this.base(completionId)}/bulk`, body);
   }

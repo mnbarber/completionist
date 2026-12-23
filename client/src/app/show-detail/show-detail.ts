@@ -1,5 +1,5 @@
 import { Spinner } from '../spinner/spinner';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
@@ -22,6 +22,8 @@ export class ShowDetail {
   private seasonSub?: Subscription;
 
   completionId = input.required<string>();
+  // ?season=2, from a show's page: open on that season
+  startSeason = input<string>(undefined, { alias: 'season' });
 
   // Back goes to the show's own page; until the library loads (or for an old
   // entry with no TMDB id) it falls back to the Shows list
@@ -80,7 +82,8 @@ export class ShowDetail {
         next: ({ show, logs }) => {
           this.show.set(show);
           this.logs.set(logs);
-          const first = show.seasons.find((s) => s.seasonNumber > 0) ?? show.seasons[0];
+          const asked = show.seasons.find((s) => String(s.seasonNumber) === untracked(this.startSeason));
+          const first = asked ?? show.seasons.find((s) => s.seasonNumber > 0) ?? show.seasons[0];
           if (first) this.selectSeason(first.seasonNumber);
           this.loading.set(false);
         },
