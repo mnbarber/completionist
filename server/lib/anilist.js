@@ -21,17 +21,50 @@ export function currentSeason(now = new Date()) {
   return { season: SEASONS[Math.floor(now.getUTCMonth() / 3)], year: now.getUTCFullYear() };
 }
 
-async function anilist(query, variables) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// AniList also limits bursts, so requests go out one at a time, a little apart
+let queue = Promise.resolve();
+function inTurn(fn) {
+  const turn = queue.then(fn);
+  queue = turn.catch(() => {}).then(() => sleep(400));
+  return turn;
+}
+
+async function send(query, variables) {
   const response = await fetch(ANILIST, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query, variables }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`AniList returned ${response.status}`);
+  if (!response.ok) {
+    const err = new Error(`AniList returned ${response.status}`);
+    err.status = response.status;
+    err.retryAfter = Number(response.headers.get('retry-after')) || null;
+    throw err;
+  }
   const body = await response.json();
   if (body.errors?.length) throw new Error(`AniList: ${body.errors[0].message}`);
   return body.data;
+}
+
+// Told to slow down (429), or a hiccup on AniList's side (5xx, timeout, network): wait and try
+// again, twice at most. Someone is watching a spinner, so a wait is capped at 20 seconds.
+async function anilist(query, variables) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await inTurn(() => send(query, variables));
+    } catch (err) {
+      const busy = err.status === 429;
+      // TimeoutError: no answer in 15s. TypeError: fetch couldn't connect.
+      const flaky = err.status ? err.status >= 500 : err.name === 'TimeoutError' || err.name === 'TypeError';
+      if (attempt >= 2 || !(busy || flaky)) throw err;
+      const wait = Math.min(20, err.retryAfter ?? (busy ? 5 : 1.5) * (attempt + 1));
+      console.warn(`${err.message}; trying again in ${wait}s`);
+      await sleep(wait * 1000);
+    }
+  }
 }
 
 // ---- AniList id -> TMDB id ----
@@ -192,12 +225,17 @@ async function toItem(media, ids) {
 }
 
 async function chart(variables, { pages = 1, keepUnmatched = false, onePerTitle = false, size = 24 } = {}) {
-  const [ids, ...results] = await Promise.all([
-    tmdbIds(),
-    ...Array.from({ length: pages }, (_, i) => anilist(CHART_QUERY, { perPage: 50, ...variables, page: i + 1 })),
-  ]);
-  const media = results.flatMap((r) => r.Page.media);
-  let items = await mapLimit(media, 6, (m) => toItem(m, ids));
+  // Starts alongside the AniList requests; caught here so a failure waits for the await below
+  const ids = tmdbIds();
+  ids.catch(() => {});
+  const media = [];
+  for (let page = 1; page <= pages; page++) {
+    const { Page } = await anilist(CHART_QUERY, { perPage: 50, ...variables, page });
+    media.push(...Page.media);
+    if (!Page.pageInfo.hasNextPage) break;
+  }
+  await ids;
+  let items = await mapLimit(media, 6, async (m) => toItem(m, await ids));
   if (!keepUnmatched) items = items.filter((i) => i.externalId);
   // For all-time charts: one tile per show, so a long-runner's seasons don't fill the list
   if (onePerTitle) {

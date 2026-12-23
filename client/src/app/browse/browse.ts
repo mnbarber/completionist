@@ -95,8 +95,12 @@ export class Browse {
     })).filter((s) => s.items.length);
   });
 
+  // Bumped by Try again, to load the same list once more
+  protected readonly attempt = signal(0);
+
   constructor() {
     effect((onCleanup) => {
+      this.attempt();
       const type = this.activeType();
       const list = this.activeList();
       const seasonal = this.seasonal();
@@ -121,7 +125,7 @@ export class Browse {
           this.loading.set(false);
         },
         error: () => {
-          this.error.set('Could not load this list. Please try again.');
+          this.error.set('Could not load this list.');
           this.loading.set(false);
         },
       });

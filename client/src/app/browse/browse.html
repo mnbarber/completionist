@@ -38,7 +38,10 @@
 @if (loading()) {
   <app-spinner />
 } @else if (error()) {
-  <p class="error">{{ error() }}</p>
+  <div class="load-error">
+    <p class="error">{{ error() }}</p>
+    <button type="button" (click)="attempt.set(attempt() + 1)">Try again</button>
+  </div>
 }
 
 @if (!loading() && !error() && items().length === 0) {
@@ -157,7 +160,11 @@
       <div class="no-poster"></div>
     }
     @if (a?.score) {
-      <span class="score">{{ a.score }}%</span>
+      <span
+        class="score"
+        [title]="'AniList score: ' + a.score + '%, the average rating from AniList users'"
+        [attr.aria-label]="'AniList score ' + a.score + '%'"
+      >{{ a.score }}%</span>
     }
   </div>
 </ng-template>
