@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
-import { looksLikeAnime } from '../lib/anime.js';
+import { isAnimeListing } from '../lib/anime.js';
 import { animeLists, seasonChart, currentSeason, SEASONS } from '../lib/anilist.js';
 import { cached, HOUR } from '../lib/cache.js';
 import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
@@ -56,22 +56,22 @@ async function rawgGames(params) {
 }
 
 // Anime has its own tab, so it's left out of the regular movie and show lists
-const tmdbList = (path, mapper) => async () => {
+const tmdbList = (path, mapper, type) => async () => {
   const data = await tmdbGet(path);
-  return data.results.filter((r) => !looksLikeAnime(r)).slice(0, 20).map(mapper);
+  return data.results.filter((r) => !isAnimeListing(type, r)).slice(0, 20).map(mapper);
 };
 
 // type -> list id -> a function that fetches that list
 const lists = {
   movie: {
-    trending: tmdbList('/trending/movie/week', mapMovie),
-    top: tmdbList('/movie/top_rated', mapMovie),
-    new: tmdbList('/movie/now_playing', mapMovie),
+    trending: tmdbList('/trending/movie/week', mapMovie, 'movie'),
+    top: tmdbList('/movie/top_rated', mapMovie, 'movie'),
+    new: tmdbList('/movie/now_playing', mapMovie, 'movie'),
   },
   tv: {
-    trending: tmdbList('/trending/tv/week', mapTv),
-    top: tmdbList('/tv/top_rated', mapTv),
-    new: tmdbList('/tv/on_the_air', mapTv),
+    trending: tmdbList('/trending/tv/week', mapTv, 'tv'),
+    top: tmdbList('/tv/top_rated', mapTv, 'tv'),
+    new: tmdbList('/tv/on_the_air', mapTv, 'tv'),
   },
   // From AniList: see lib/anilist.js
   anime: animeLists,

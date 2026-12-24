@@ -74,6 +74,7 @@ let idMapAt = 0;
 let idMapLoad = null;
 let onAniListIds = null;
 let partsByShow = new Map();
+let aniListByTmdb = new Map();
 const SHOW_TYPES = new Set(['TV', 'TV_SHORT', 'ONA']);
 
 // Whether AniList lists this TMDB show or film, which counts it as anime even when it isn't
@@ -104,6 +105,13 @@ function loadIdMap() {
     }
     idMap = map;
     partsByShow = parts;
+    aniListByTmdb = new Map();
+    for (const [anilistId, v] of map) {
+      for (const key of [v.tv && `tv:${v.tv}`, v.movie && `movie:${v.movie}`].filter(Boolean)) {
+        if (!aniListByTmdb.has(key)) aniListByTmdb.set(key, []);
+        aniListByTmdb.get(key).push(anilistId);
+      }
+    }
     idMapAt = Date.now();
     onAniListIds = new Set([...map.values()].flatMap((v) => [v.tv && `tv:${v.tv}`, v.movie && `movie:${v.movie}`].filter(Boolean)));
   })()
@@ -383,4 +391,31 @@ export async function animeSeasons(tvId, tmdbSeasons) {
     },
     DAY
   );
+}
+
+// ---- Adult titles ----
+
+const ADULT_QUERY = `
+  query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { id isAdult } } }`;
+
+// Which of these TMDB shows and films AniList marks as adult (hentai). TMDB often doesn't, so
+// this keeps them out of suggestions nobody asked for. Returns a set of "tv:123" keys.
+export async function adultOnAniList(items) {
+  await Promise.race([tmdbIds(), sleep(8000)]);
+  if (!idMap) throw new Error('AniList ID map not loaded yet');
+  const wanted = new Map();
+  for (const i of items) {
+    for (const id of aniListByTmdb.get(`${i.mediaType}:${i.externalId}`) ?? []) wanted.set(id, `${i.mediaType}:${i.externalId}`);
+  }
+  const adult = new Set();
+  const ids = [...wanted.keys()];
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const flags = await cached(`anilist:adult:${batch.join(',')}`, async () => {
+      const { Page } = await anilist(ADULT_QUERY, { ids: batch });
+      return Page.media.filter((m) => m.isAdult).map((m) => m.id);
+    }, 7 * DAY);
+    for (const id of flags) adult.add(wanted.get(id));
+  }
+  return adult;
 }

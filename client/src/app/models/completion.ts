@@ -42,6 +42,7 @@ export const BROWSE_LISTS: Record<LibraryKind, { id: string; label: string }[]> 
     { id: 'new', label: 'On the air' },
   ],
   anime: [
+    { id: 'foryou', label: 'For you' },
     { id: 'trending', label: 'Trending now' },
     { id: 'season', label: 'Seasonal chart' },
     { id: 'top', label: 'Top rated' },

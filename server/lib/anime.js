@@ -19,6 +19,12 @@ export function looksLikeAnime(item) {
   return countries.includes('JP') || item.original_language === 'ja';
 }
 
+// The same test for a TMDB list or search result, so Browse sorts things the way libraries do.
+// Leans on the AniList map only once it's loaded: never waits for it.
+export function isAnimeListing(mediaType, item) {
+  return looksLikeAnime(item) || onAniList(mediaType, item.id) === true;
+}
+
 // Whether one show or film is anime. Cached for a week, since it doesn't change.
 // Throws if TMDB can't say, so the caller can leave it to be checked again later.
 export function isAnime(mediaType, externalId) {
@@ -66,4 +72,18 @@ export async function flagEveryone() {
     if (n === 0) break;
   }
   if (total) console.log(`Anime check: flagged ${total} library entries`);
+}
+
+// TMDB's "hentai" keyword. TMDB's own adult flag misses much of it; the keyword doesn't.
+const HENTAI = 198385;
+
+export function hentaiOnTmdb(mediaType, externalId) {
+  return cached(
+    `hentai:${mediaType}:${externalId}`,
+    async () => {
+      const data = await tmdbGet(`/${mediaType}/${externalId}/keywords`);
+      return (data.keywords ?? data.results ?? []).some((k) => k.id === HENTAI);
+    },
+    7 * 24 * HOUR
+  );
 }

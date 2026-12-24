@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { searchBooks } from '../lib/googleBooks.js';
-import { looksLikeAnime } from '../lib/anime.js';
+import { isAnimeListing } from '../lib/anime.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
@@ -42,7 +42,7 @@ const providers = {
       url.searchParams.set('query', q);
       url.searchParams.set('include_adult', 'false');
       const data = await getJson(url, tmdbHeaders());
-      return data.results.filter(looksLikeAnime).map((r) => ({ ...map(r), mediaType: kind }));
+      return data.results.filter((r) => isAnimeListing(kind, r)).map((r) => ({ ...map(r), mediaType: kind }));
     };
     const [shows, films] = await Promise.all([search('tv', mapTv), search('movie', mapMovie)]);
     return [...shows.slice(0, 8), ...films.slice(0, 5)];
