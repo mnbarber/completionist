@@ -5,25 +5,22 @@ import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { isAnimeListing } from '../lib/anime.js';
 import { animeLists, seasonChart, currentSeason, SEASONS } from '../lib/anilist.js';
 import { cached, HOUR } from '../lib/cache.js';
+import { fetchJson } from '../lib/http.js';
+import { rawgGet } from '../lib/rawg.js';
 import { popularBooks, bookByTitle } from '../lib/googleBooks.js';
 import { hardcoverBooks } from '../lib/hardcover.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
 
-async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Upstream returned ${response.status}`);
-  return response.json();
-}
-
 const isoDate = (d) => d.toISOString().slice(0, 10);
 const subjects = (...names) => names.map((name) => `subject:"${name}"`);
 
 // Apple supplies the ranking; Google Books supplies the covers and ids our app uses
 async function appleBestsellers() {
-  const data = await getJson(
-    'https://rss.marketingtools.apple.com/api/v2/us/books/top-paid/25/books.json'
+  const data = await fetchJson(
+    'https://rss.marketingtools.apple.com/api/v2/us/books/top-paid/25/books.json',
+    { label: 'Apple Books' }
   );
   const entries = data.feed.results;
 
@@ -47,11 +44,7 @@ async function appleBestsellers() {
 }
 
 async function rawgGames(params) {
-  const url = new URL('https://api.rawg.io/api/games');
-  url.searchParams.set('key', process.env.RAWG_KEY);
-  url.searchParams.set('page_size', '20');
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-  const data = await getJson(url);
+  const data = await rawgGet('/games', { page_size: 20, ...params });
   return data.results.map(mapGame);
 }
 

@@ -8,6 +8,7 @@ import { tmdbImage } from './media.js';
 import { hcQuery, toGoogle } from './hardcover.js';
 import { getVolume, httpsUrl } from './googleBooks.js';
 import { rawgGame } from './steam.js';
+import { rawgGet } from './rawg.js';
 import { cached, HOUR } from './cache.js';
 import { mapLimit } from './async.js';
 
@@ -316,14 +317,7 @@ async function authorBooks(library, ownedTitles) {
 
 // ---------- Games: new ones in series you play ----------
 
-async function rawg(path) {
-  const url = new URL(`https://api.rawg.io/api${path}`);
-  url.searchParams.set('key', process.env.RAWG_KEY);
-  url.searchParams.set('page_size', '40');
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`RAWG returned ${response.status}`);
-  return response.json();
-}
+const rawg = (path) => rawgGet(path, { page_size: 40 });
 
 const seriesOf = (id) =>
   cached(

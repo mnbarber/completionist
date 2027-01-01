@@ -1,5 +1,6 @@
 import SteamApp from '../models/SteamApp.js';
 import { cached, forget, HOUR } from './cache.js';
+import { rawgGet } from './rawg.js';
 
 const API = 'https://api.steampowered.com';
 const OPENID = 'https://steamcommunity.com/openid/login';
@@ -196,18 +197,7 @@ export function achievementSchema(appId) {
 
 // ---- Matching Steam games to RAWG, the game database the rest of the site uses ----
 
-async function rawg(path, params = {}) {
-  const url = new URL(`https://api.rawg.io/api${path}`);
-  url.searchParams.set('key', process.env.RAWG_KEY);
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) {
-    const err = new Error(`RAWG returned ${response.status}`);
-    err.status = response.status;
-    throw err;
-  }
-  return response.json();
-}
+const rawg = (path, params = {}) => rawgGet(path, params);
 
 // The Steam app ids RAWG lists for a game
 async function steamIdsOnRawg(rawgId) {

@@ -1,44 +1,35 @@
 import { Routes } from '@angular/router';
-import { Browse } from './browse/browse';
-import { DataImport } from './data-import/data-import';
-import { Details } from './details/details';
-import { Feed } from './feed/feed';
-import { FollowList } from './follow-list/follow-list';
-import { Library } from './library/library';
+import { Feed } from './features/feed/feed';
+import { Login } from './features/login/login';
 import { LIBRARY_TABS } from './models/completion';
-import { MyStuff } from './my-stuff/my-stuff';
-import { People } from './people/people';
-import { PlexPage } from './plex-page/plex-page';
-import { Profile } from './profile/profile';
-import { ShowDetail } from './show-detail/show-detail';
-import { Stats } from './stats/stats';
-import { Lists } from './lists/lists';
-import { ListPage } from './list-page/list-page';
-import { PersonPage } from './person-page/person-page';
-import { HardcoverPage } from './hardcover-page/hardcover-page';
-import { SteamPage } from './steam-page/steam-page';
-import { Login } from './login/login';
-import { BadgesPage } from './badges/badges-page';
-import { CollectionsPage } from './collections-page/collections-page';
-import { CollectionPage } from './collection-page/collection-page';
-import { InfoPage } from './info-page/info-page';
+
+// Route access levels (read by App from the active route tree):
+// - 'public': identical signed in or out, never waits for a profile (login, legal/info pages)
+// - 'private': requires login; signed-out visitors see the login screen
+// - 'guest' (default): readable signed out, personalized when signed in
+export type RouteAccess = 'public' | 'guest' | 'private';
 
 export const routes: Routes = [
-  { path: '', component: Feed },
+  { path: '', component: Feed, data: { access: 'guest' satisfies RouteAccess } },
   { path: 'feed', redirectTo: '', pathMatch: 'full' },
 
   // My stuff is a page with its own tabs, and each tab is a child route
   {
     path: 'stuff',
-    component: MyStuff,
+    loadComponent: () => import('./features/my-stuff/my-stuff').then((m) => m.MyStuff),
+    data: { access: 'private' satisfies RouteAccess },
     children: [
       { path: '', redirectTo: 'movies', pathMatch: 'full' },
       ...LIBRARY_TABS.map((t) => ({
         path: t.slug,
-        component: Library,
+        loadComponent: () => import('./features/library/library').then((m) => m.Library),
         data: { kind: t.kind },
       })),
-      { path: 'collections', component: CollectionsPage },
+      {
+        path: 'collections',
+        loadComponent: () =>
+          import('./features/collections-page/collections-page').then((m) => m.CollectionsPage),
+      },
     ],
   },
 
@@ -49,37 +40,116 @@ export const routes: Routes = [
   { path: 'games', redirectTo: 'stuff/games', pathMatch: 'full' },
   { path: 'anime', redirectTo: 'stuff/anime', pathMatch: 'full' },
 
-  { path: 'shows/:completionId', component: ShowDetail },
-  { path: 'browse', component: Browse },
-  { path: 'details/:type/:id', component: Details },
-  { path: 'people', component: People },
-  { path: 'person/:id', component: PersonPage },
+  {
+    path: 'shows/:completionId',
+    loadComponent: () => import('./features/show-detail/show-detail').then((m) => m.ShowDetail),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'browse',
+    loadComponent: () => import('./features/browse/browse').then((m) => m.Browse),
+  },
+  {
+    path: 'details/:type/:id',
+    loadComponent: () => import('./features/details/details').then((m) => m.Details),
+  },
+  {
+    path: 'people',
+    loadComponent: () => import('./features/people/people').then((m) => m.People),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'person/:id',
+    loadComponent: () => import('./features/person-page/person-page').then((m) => m.PersonPage),
+  },
   { path: 'collections', redirectTo: 'stuff/collections', pathMatch: 'full' },
-  { path: 'collections/movie/:id', component: CollectionPage },
-  { path: 'stats', component: Stats },
-  { path: 'import', component: DataImport },
-  { path: 'plex', component: PlexPage },
-  { path: 'hardcover', component: HardcoverPage },
-  { path: 'steam', component: SteamPage },
-  { path: 'u/:username', component: Profile },
-  { path: 'u/:username/badges', component: BadgesPage },
-  // Only downloaded when someone opens a recap, so it doesn't slow down everything else
+  {
+    path: 'collections/movie/:id',
+    loadComponent: () => import('./features/collection-page/collection-page').then((m) => m.CollectionPage),
+  },
+  {
+    path: 'stats',
+    loadComponent: () => import('./features/stats/stats').then((m) => m.Stats),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'import',
+    loadComponent: () => import('./features/data-import/data-import').then((m) => m.DataImport),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'plex',
+    loadComponent: () => import('./features/plex-page/plex-page').then((m) => m.PlexPage),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'hardcover',
+    loadComponent: () => import('./features/hardcover-page/hardcover-page').then((m) => m.HardcoverPage),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'steam',
+    loadComponent: () => import('./features/steam-page/steam-page').then((m) => m.SteamPage),
+    data: { access: 'private' satisfies RouteAccess },
+  },
+  {
+    path: 'u/:username',
+    loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+  },
+  {
+    path: 'u/:username/badges',
+    loadComponent: () => import('./features/badges/badges-page').then((m) => m.BadgesPage),
+  },
   {
     path: 'u/:username/recap/:year',
-    loadComponent: () => import('./recap-page/recap-page').then((m) => m.RecapPage),
+    loadComponent: () => import('./features/recap-page/recap-page').then((m) => m.RecapPage),
   },
-  { path: 'u/:username/followers', component: FollowList, data: { kind: 'followers' } },
-  { path: 'u/:username/following', component: FollowList, data: { kind: 'following' } },
-  { path: 'lists', component: Lists },
-  { path: 'lists/:id', component: ListPage },
+  {
+    path: 'u/:username/followers',
+    loadComponent: () => import('./features/follow-list/follow-list').then((m) => m.FollowList),
+    data: { kind: 'followers' },
+  },
+  {
+    path: 'u/:username/following',
+    loadComponent: () => import('./features/follow-list/follow-list').then((m) => m.FollowList),
+    data: { kind: 'following' },
+  },
+  {
+    path: 'lists',
+    loadComponent: () => import('./features/lists/lists').then((m) => m.Lists),
+  },
+  {
+    path: 'lists/:id',
+    loadComponent: () => import('./features/list-page/list-page').then((m) => m.ListPage),
+  },
 
-  // Site info pages, which work while logged out (see PUBLIC_PAGES in app.ts)
-  { path: 'login', component: Login },
-  { path: 'about', component: InfoPage, data: { page: 'about' } },
-  { path: 'faq', component: InfoPage, data: { page: 'faq' } },
-  { path: 'contact', component: InfoPage, data: { page: 'contact' } },
-  { path: 'privacy', component: InfoPage, data: { page: 'privacy' } },
-  { path: 'terms', component: InfoPage, data: { page: 'terms' } },
+  // Site info pages, which work while logged out
+  { path: 'login', component: Login, data: { access: 'public' satisfies RouteAccess } },
+  {
+    path: 'about',
+    loadComponent: () => import('./features/info-page/info-page').then((m) => m.InfoPage),
+    data: { page: 'about', access: 'public' satisfies RouteAccess },
+  },
+  {
+    path: 'faq',
+    loadComponent: () => import('./features/info-page/info-page').then((m) => m.InfoPage),
+    data: { page: 'faq', access: 'public' satisfies RouteAccess },
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/info-page/info-page').then((m) => m.InfoPage),
+    data: { page: 'contact', access: 'public' satisfies RouteAccess },
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./features/info-page/info-page').then((m) => m.InfoPage),
+    data: { page: 'privacy', access: 'public' satisfies RouteAccess },
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./features/info-page/info-page').then((m) => m.InfoPage),
+    data: { page: 'terms', access: 'public' satisfies RouteAccess },
+  },
 
   { path: '**', redirectTo: '' },
 ];

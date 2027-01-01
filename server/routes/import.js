@@ -5,6 +5,7 @@ import { tmdbGet } from '../lib/tmdb.js';
 import { mapMovie, toYear } from '../lib/media.js';
 import { bookByIsbn, bookByTitle } from '../lib/googleBooks.js';
 import { isValidRating } from '../lib/rating.js';
+import { mapLimit } from '../lib/async.js';
 import Watch from '../models/Watch.js';
 import { addWatches } from '../lib/watches.js';
 import Review from '../models/Review.js';
@@ -120,22 +121,6 @@ async function importOne(uid, importId, raw) {
   }
 }
 
-// Run fn over the items, a few at a time, so we stay friendly to the APIs we call
-async function mapLimit(items, limit, fn) {
-  const results = new Array(items.length);
-  let next = 0;
-
-  async function worker() {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
-}
-
 // POST /api/import: one small batch of items
 router.post('/', async (req, res) => {
   const { importId, items } = req.body;
@@ -158,12 +143,9 @@ router.delete('/:importId', async (req, res) => {
 
   const filter = { userId: req.uid, importId: req.params.importId };
   const entries = await Completion.find(filter).select('_id');
-    const ids = entries.map((e) => String(e._id));
+  const ids = entries.map((e) => String(e._id));
   await Review.deleteMany({ userId: req.uid, completionId: { $in: ids } });
-  await Watch.deleteMany({
-    userId: req.uid,
-    completionId: { $in: entries.map((e) => String(e._id)) },
-  });
+  await Watch.deleteMany({ userId: req.uid, completionId: { $in: ids } });
   const result = await Completion.deleteMany(filter);
   res.json({ deleted: result.deletedCount });
 });

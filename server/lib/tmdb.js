@@ -1,18 +1,15 @@
+import { fetchJson } from './http.js';
+
 const BASE = 'https://api.themoviedb.org/3';
 
-export async function tmdbGet(path) {
-  const response = await fetch(BASE + path, {
+export function tmdbGet(path) {
+  return fetchJson(BASE + path, {
     headers: {
       Authorization: `Bearer ${process.env.TMDB_TOKEN}`,
       accept: 'application/json',
     },
+    label: 'TMDB',
   });
-  if (!response.ok) {
-    const err = new Error(`TMDB returned ${response.status}`);
-    err.status = response.status;
-    throw err;
-  }
-  return response.json();
 }
 
 // ISO date strings compare correctly as plain strings

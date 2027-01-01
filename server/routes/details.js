@@ -9,15 +9,11 @@ import { getVolume, httpsUrl, stripHtml } from '../lib/googleBooks.js';
 import { ID_FORMAT, OPEN_LIBRARY_ID, toExternalId } from '../lib/ids.js';
 import { animeSeasons, onAniList } from '../lib/anilist.js';
 import { looksLikeAnime } from '../lib/anime.js';
+import { fetchJson } from '../lib/http.js';
+import { rawgGet } from '../lib/rawg.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
-
-async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Upstream returned ${response.status}`);
-  return response.json();
-}
 
 const plural = (word, count) => (count === 1 ? word : `${word}s`);
 const credit = (word, names) => (names.length ? [{ label: plural(word, names.length), names }] : []);
@@ -49,8 +45,8 @@ async function openLibraryBook(id) {
 
     // The work has the description and subjects; the search result has author names and pages
     const [work, search] = await Promise.all([
-      getJson(`https://openlibrary.org/works/${id}.json`),
-      getJson(searchUrl).catch(() => null),
+      fetchJson(`https://openlibrary.org/works/${id}.json`, { label: 'Open Library' }),
+      fetchJson(searchUrl, { label: 'Open Library' }).catch(() => null),
     ]);
 
     const doc = search?.docs?.[0];
@@ -174,9 +170,7 @@ const providers = {
   book: (id) => (OPEN_LIBRARY_ID.test(id) ? openLibraryBook(id) : googleBook(id)),
 
   async game(id) {
-    const url = new URL(`https://api.rawg.io/api/games/${id}`);
-    url.searchParams.set('key', process.env.RAWG_KEY);
-    const g = await getJson(url);
+    const g = await rawgGet(`/games/${id}`);
 
     return {
       title: g.name,

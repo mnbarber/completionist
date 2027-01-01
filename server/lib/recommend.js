@@ -6,6 +6,7 @@ import { similarBooks } from './googleBooks.js';
 import { isAnimeListing, hentaiOnTmdb } from './anime.js';
 import { mapLimit } from './async.js';
 import { adultOnAniList } from './anilist.js';
+import { rawgGet } from './rawg.js';
 
 const SEEDS = 6;
 // Of the six, this many are always your newest favorites, so logging something shows up straight away.
@@ -14,13 +15,7 @@ const NEWEST = 2;
 const REMEMBER = 12 * HOUR;
 
 async function rawgSuggested(id) {
-  const url = new URL(`https://api.rawg.io/api/games/${id}/suggested`);
-  url.searchParams.set('key', process.env.RAWG_KEY);
-  url.searchParams.set('page_size', '20');
-
-  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error(`RAWG returned ${response.status}`);
-  const data = await response.json();
+  const data = await rawgGet(`/games/${id}/suggested`, { page_size: 20 }, { timeout: 10_000 });
   return (data.results ?? []).map(mapGame);
 }
 

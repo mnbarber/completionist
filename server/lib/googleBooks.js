@@ -1,16 +1,15 @@
+import { fetchJson } from './http.js';
+
 const BASE = 'https://www.googleapis.com/books/v1';
 
 // Change this if you read in another language
 const LANGUAGE = 'en';
 
-async function gbGet(path, params = {}) {
+function gbGet(path, params = {}) {
   const url = new URL(BASE + path);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
   url.searchParams.set('key', process.env.GOOGLE_BOOKS_KEY);
-
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Google Books returned ${response.status}`);
-  return response.json();
+  return fetchJson(url, { label: 'Google Books' });
 }
 
 // Google serves some covers over plain http, which browsers block on an https site

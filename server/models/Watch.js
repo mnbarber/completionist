@@ -21,6 +21,9 @@ const watchSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+watchSchema.index({ finishedOn: 1 });
+watchSchema.index({ userId: 1, finishedOn: -1 });
+
 watchSchema.set('toJSON', {
   transform: (_doc, ret) => ({
     id: ret._id.toString(),

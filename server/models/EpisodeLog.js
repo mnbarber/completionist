@@ -26,6 +26,8 @@ episodeLogSchema.index(
   { completionId: 1, seasonNumber: 1, episodeNumber: 1 },
   { unique: true }
 );
+episodeLogSchema.index({ watchedAt: 1 });
+episodeLogSchema.index({ userId: 1, watchedAt: 1 });
 
 episodeLogSchema.set('toJSON', {
   transform: (_doc, ret) => {

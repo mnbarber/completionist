@@ -95,6 +95,8 @@ completionSchema.index(
   { userId: 1, mediaType: 1, externalId: 1 },
   { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }
 );
+// Cross-user lookups (similar taste, site-wide averages, hot takes)
+completionSchema.index({ externalId: 1, mediaType: 1 });
 
 // New shows and films are checked for anime as they're added, wherever they come from
 // (search, Plex, imports...). If TMDB doesn't answer, it's left for the next library load.

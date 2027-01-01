@@ -2,6 +2,7 @@ import { tmdbGet } from './tmdb.js';
 import { toYear, tmdbImage } from './media.js';
 import { cached, HOUR } from './cache.js';
 import { mapLimit } from './async.js';
+import { rawgGet } from './rawg.js';
 import CollectionLink from '../models/CollectionLink.js';
 
 const DAY = 24 * HOUR;
@@ -11,14 +12,7 @@ const LINK_MAX_AGE = 30 * DAY;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function rawg(path) {
-  const url = new URL(`https://api.rawg.io/api${path}`);
-  url.searchParams.set('key', process.env.RAWG_KEY);
-  url.searchParams.set('page_size', '40');
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`RAWG returned ${response.status}`);
-  return response.json();
-}
+const rawg = (path) => rawgGet(path, { page_size: 40 });
 
 // One TMDB collection, with its films in release order
 export function movieCollection(id) {

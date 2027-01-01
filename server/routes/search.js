@@ -3,45 +3,32 @@ import { authUnless, readsArePublic } from '../middleware/auth.js';
 import { mapMovie, mapTv, mapGame } from '../lib/media.js';
 import { searchBooks } from '../lib/googleBooks.js';
 import { isAnimeListing } from '../lib/anime.js';
+import { tmdbGet } from '../lib/tmdb.js';
+import { rawgGet } from '../lib/rawg.js';
 
 const router = Router();
 router.use(authUnless(readsArePublic));
 
-const tmdbHeaders = () => ({
-  Authorization: `Bearer ${process.env.TMDB_TOKEN}`,
-  accept: 'application/json',
-});
-
-async function getJson(url, headers = {}) {
-  const response = await fetch(url, { headers });
-  if (!response.ok) throw new Error(`Upstream returned ${response.status}`);
-  return response.json();
+function tmdbSearch(kind, q) {
+  const params = new URLSearchParams({ query: q, include_adult: 'false' });
+  return tmdbGet(`/search/${kind}?${params}`);
 }
 
 const providers = {
   async movie(q) {
-    const url = new URL('https://api.themoviedb.org/3/search/movie');
-    url.searchParams.set('query', q);
-    url.searchParams.set('include_adult', 'false');
-    const data = await getJson(url, tmdbHeaders());
+    const data = await tmdbSearch('movie', q);
     return data.results.slice(0, 10).map(mapMovie);
   },
 
   async tv(q) {
-    const url = new URL('https://api.themoviedb.org/3/search/tv');
-    url.searchParams.set('query', q);
-    url.searchParams.set('include_adult', 'false');
-    const data = await getJson(url, tmdbHeaders());
+    const data = await tmdbSearch('tv', q);
     return data.results.slice(0, 10).map(mapTv);
   },
 
   // Anime shows and films together, shows first, as TMDB ranks them
   async anime(q) {
     const search = async (kind, map) => {
-      const url = new URL(`https://api.themoviedb.org/3/search/${kind}`);
-      url.searchParams.set('query', q);
-      url.searchParams.set('include_adult', 'false');
-      const data = await getJson(url, tmdbHeaders());
+      const data = await tmdbSearch(kind, q);
       return data.results.filter((r) => isAnimeListing(kind, r)).map((r) => ({ ...map(r), mediaType: kind }));
     };
     const [shows, films] = await Promise.all([search('tv', mapTv), search('movie', mapMovie)]);
@@ -53,11 +40,7 @@ const providers = {
   },
 
   async game(q) {
-    const url = new URL('https://api.rawg.io/api/games');
-    url.searchParams.set('key', process.env.RAWG_KEY);
-    url.searchParams.set('search', q);
-    url.searchParams.set('page_size', '10');
-    const data = await getJson(url);
+    const data = await rawgGet('/games', { search: q, page_size: 10 });
     return data.results.map(mapGame);
   },
 };

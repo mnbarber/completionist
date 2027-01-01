@@ -1,38 +1,62 @@
-import { Spinner } from './spinner/spinner';
+import { Spinner } from './shared/spinner/spinner';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { SITE } from './site-config';
+import { RouteAccess } from './app.routes';
+import { CompletionApi } from './services/completion-api';
+import { PeopleApi } from './services/people-api';
+import { Auth } from './core/auth';
+import { Login } from './features/login/login';
+import { UsernameSetup } from './shared/username-setup/username-setup';
+import { Theme } from './core/theme';
+import { Toasts } from './shared/toasts/toasts';
+import { PlexSync } from './services/plex-sync';
+import { HardcoverSync } from './services/hardcover-sync';
+import { SteamSync } from './services/steam-sync';
+import { SteamDeck } from './shared/steam-deck/steam-deck';
+import { BadgeWatcher } from './features/badges/badge-watcher';
+import { BadgeUnlock } from './features/badges/badge-unlock';
+import { NewPlays } from './shared/new-plays/new-plays';
+import { NavSearch } from './shared/nav-search/nav-search';
+import { NotificationBell } from './shared/notification-bell/notification-bell';
+import { Notifications } from './core/notifications';
+import { Tooltips } from './core/tooltips';
 
-// Pages that show the same thing signed in or not, so they never wait for a profile
-const PUBLIC_PAGES = ['/login', '/about', '/faq', '/contact', '/privacy', '/terms'];
-
-// Pages about your own account, which ask a guest to log in.
-// Everything else (titles, profiles, lists, browse...) guests can read.
-const PRIVATE_PREFIXES = ['/stuff', '/stats', '/import', '/plex', '/hardcover', '/steam', '/shows/', '/people'];
-import { CompletionApi } from './completion-api';
-import { PeopleApi } from './people-api';
-import { Auth } from './auth';
-import { Login } from './login/login';
-import { UsernameSetup } from './username-setup/username-setup';
-import { Theme } from './theme';
-import { Toasts } from './toasts/toasts';
-import { PlexSync } from './plex-sync';
-import { HardcoverSync } from './hardcover-sync';
-import { SteamSync } from './steam-sync';
-import { SteamDeck } from './steam-deck/steam-deck';
-import { BadgeWatcher } from './badges/badge-watcher';
-import { BadgeUnlock } from './badges/badge-unlock';
-import { NewPlays } from './new-plays/new-plays';
-import { NavSearch } from './nav-search/nav-search';
-import { NotificationBell } from './notification-bell/notification-bell';
-import { Notifications } from './notifications';
-import { Tooltips } from './tooltips';
+function activeAccess(root: ActivatedRouteSnapshot): RouteAccess {
+  let access: RouteAccess = 'guest';
+  let node: ActivatedRouteSnapshot | null = root;
+  while (node) {
+    if (node.data['access']) access = node.data['access'] as RouteAccess;
+    node = node.firstChild;
+  }
+  return access;
+}
 
 @Component({
   selector: 'app-root',
-  imports: [Spinner, RouterOutlet, RouterLink, RouterLinkActive, Login, UsernameSetup, Toasts, NewPlays, NavSearch, NotificationBell, BadgeUnlock, SteamDeck],
+  imports: [
+    Spinner,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Login,
+    UsernameSetup,
+    Toasts,
+    NewPlays,
+    NavSearch,
+    NotificationBell,
+    BadgeUnlock,
+    SteamDeck,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -51,25 +75,30 @@ export class App {
   protected readonly site = SITE;
   protected readonly year = new Date().getFullYear();
 
-  protected readonly url = toSignal(
+  private readonly nav = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects)
+      map((e) => ({
+        url: e.urlAfterRedirects,
+        access: activeAccess(this.router.routerState.snapshot.root),
+      }))
     ),
-    { initialValue: this.router.url }
+    {
+      initialValue: {
+        url: this.router.url,
+        access: activeAccess(this.router.routerState.snapshot.root),
+      },
+    }
   );
 
-  // About, FAQ and the rest show even when you're signed out
-  protected readonly onPublicPage = computed(() =>
-    PUBLIC_PAGES.includes(this.url().split(/[?#]/)[0])
-  );
-
+  protected readonly url = computed(() => this.nav().url);
   protected readonly path = computed(() => this.url().split(/[?#]/)[0]);
 
+  // About, FAQ and the rest show even when you're signed out
+  protected readonly onPublicPage = computed(() => this.nav().access === 'public');
+
   // Signed out, on a page guests can read
-  protected readonly guestCanSee = computed(
-    () => !PRIVATE_PREFIXES.some((p) => this.path() === p || this.path().startsWith(p.endsWith('/') ? p : p + '/'))
-  );
+  protected readonly guestCanSee = computed(() => this.nav().access !== 'private');
 
   protected retryProfile() {
     this.people.loadProfile();
@@ -82,7 +111,11 @@ export class App {
     effect(() => {
       if (!this.auth.user() || this.path() !== '/login') return;
       const next = untracked(() => this.router.parseUrl(this.url()).queryParams['next']);
-      const safe = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login');
+      const safe =
+        typeof next === 'string' &&
+        next.startsWith('/') &&
+        !next.startsWith('//') &&
+        !next.startsWith('/login');
       void this.router.navigateByUrl(safe ? next : '/');
     });
 

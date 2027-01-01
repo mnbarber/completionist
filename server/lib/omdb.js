@@ -27,7 +27,7 @@ export async function outsideScores(imdbId, title) {
         const url = new URL('https://www.omdbapi.com/');
         url.searchParams.set('apikey', key);
         url.searchParams.set('i', imdbId);
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
         if (!response.ok) return null;
         const data = await response.json();
         if (data.Response === 'False') return null;
