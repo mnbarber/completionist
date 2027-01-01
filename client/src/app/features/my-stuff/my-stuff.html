@@ -1,4 +1,5 @@
 <nav class="tabs-nav" aria-label="My stuff">
+  <a routerLink="diary" routerLinkActive="active">Diary</a>
   @for (t of tabs; track t.kind) {
     <a [routerLink]="t.slug" routerLinkActive="active">{{ t.label }}</a>
   }

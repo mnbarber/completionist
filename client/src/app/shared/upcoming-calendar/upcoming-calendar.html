@@ -1,0 +1,144 @@
+<section class="row" id="upcoming">
+  <div class="row-head">
+    <h3>Upcoming releases</h3>
+    <div class="month-nav">
+      <button type="button" class="nav-btn" aria-label="Previous month" (click)="shiftMonth(-1)">‹</button>
+      <button type="button" class="month-title" title="Back to this month" (click)="goToday()">
+        {{ title() }}
+      </button>
+      <button type="button" class="nav-btn" aria-label="Next month" (click)="shiftMonth(1)">›</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-spinner size="sm" />
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (items().length === 0) {
+    <p class="muted">
+      Nothing coming up yet. New seasons of shows you watch, new books by authors you read, new games
+      in series you play, and upcoming titles on your Want list will show up here.
+    </p>
+  } @else {
+    <div class="cal-bar">
+      <div class="filters" role="group" aria-label="Filter releases">
+        @for (f of filters; track f.value) {
+          <button type="button" class="pill" [class.active]="filter() === f.value" (click)="filter.set(f.value)">
+            {{ f.label }}
+          </button>
+        }
+      </div>
+
+      @if (jumpTarget(); as next) {
+        <button type="button" class="jump" (click)="jumpTo(next.year, next.month)">
+          Nothing this month · Jump to {{ next.label }} →
+        </button>
+      }
+    </div>
+
+    <div class="calendar">
+      <div class="weekdays" aria-hidden="true">
+        @for (w of weekdays; track w) {
+          <span>{{ w }}</span>
+        }
+      </div>
+
+      <div class="grid">
+        @for (cell of days(); track cell.iso) {
+          <div class="day" [class.outside]="!cell.inMonth" [class.today]="cell.isToday" [class.has-items]="cell.items.length > 0">
+            <span class="day-num">{{ cell.day }}</span>
+            @if (cell.items.length > 0) {
+              <div class="covers" [class.multi]="cell.items.length > 1">
+                @for (item of cell.items; track item.key) {
+                  <button
+                    type="button"
+                    class="cover-btn"
+                    [class.wide]="item.mediaType === 'game'"
+                    [title]="item.title + (item.detail ? ' · ' + item.detail : '')"
+                    (click)="selected.set(item)"
+                  >
+                    @if (item.posterUrl) {
+                      <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+                    } @else {
+                      <span class="blank">{{ item.title }}</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (tba().length > 0) {
+      <div class="tba">
+        <span class="tba-label muted">Announced (TBA)</span>
+        <div class="tba-covers">
+          @for (item of tba(); track item.key) {
+            <button
+              type="button"
+              class="tba-btn"
+              [class.wide]="item.mediaType === 'game'"
+              [title]="item.title + (item.detail ? ' · ' + item.detail : '')"
+              (click)="selected.set(item)"
+            >
+              @if (item.posterUrl) {
+                <img [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+              } @else {
+                <span class="blank">{{ item.title }}</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>
+
+<app-modal [open]="!!selected()" label="Release details" (closed)="selected.set(null)">
+  @if (selected(); as r) {
+    <section class="release-modal modal-panel">
+      <div class="modal-body">
+        <div class="modal-poster" [class.wide]="r.mediaType === 'game'">
+          <app-type-badge [type]="r.mediaType" />
+          @if (r.posterUrl) {
+            <img [src]="r.posterUrl" [alt]="r.title" />
+          } @else {
+            <span class="blank">{{ r.title }}</span>
+          }
+        </div>
+
+        <div class="modal-info">
+          <div class="modal-head">
+            <h3>{{ r.title }}</h3>
+            <button type="button" class="ghost close" aria-label="Close" (click)="selected.set(null)">✕</button>
+          </div>
+
+          @if (r.detail) {
+            <p class="detail muted">{{ r.detail }}</p>
+          }
+
+          <p class="date-line">
+            <strong>{{ fullReleaseDate(r.releaseOn) }}</strong>
+            <span class="countdown" [class.out]="r.phase === 'out'">· {{ countdownLabel(r.releaseOn) }}</span>
+          </p>
+
+          <span class="reason">{{ reasonLabel(r) }}</span>
+
+          <div class="modal-actions">
+            @if (r.externalId) {
+              <a class="button primary" [routerLink]="detailLink(r.mediaType, r.externalId)" (click)="selected.set(null)">
+                View details
+              </a>
+            } @else if (r.url) {
+              <a class="button primary" [href]="r.url" target="_blank" rel="noopener" (click)="selected.set(null)">
+                View on Hardcover
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+</app-modal>

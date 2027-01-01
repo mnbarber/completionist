@@ -29,6 +29,8 @@ import hardcoverRouter from './routes/hardcover.js';
 import steamRouter from './routes/steam.js';
 import recapRouter from './routes/recap.js';
 import badgesRouter from './routes/badges.js';
+import upNextRouter from './routes/upNext.js';
+import releasesRouter from './routes/releases.js';
 import { flagEveryone } from './lib/anime.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { rateLimit } from './middleware/rateLimit.js';
@@ -74,6 +76,8 @@ app.use('/api/hardcover', hardcoverRouter);
 app.use('/api/steam', steamRouter);
 app.use('/api/recap', recapRouter);
 app.use('/api/badges', badgesRouter);
+app.use('/api/up-next', upNextRouter);
+app.use('/api/releases', releasesRouter);
 
 app.use(errorHandler);
 

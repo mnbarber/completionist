@@ -1,0 +1,127 @@
+<section class="diary">
+  <header class="diary-head">
+    <div class="filters" role="group" aria-label="Filter by type">
+      <button type="button" class="pill" [class.active]="kind() === 'all'" (click)="kind.set('all')">
+        All
+      </button>
+      @for (t of tabs; track t.kind) {
+        <button type="button" class="pill" [class.active]="kind() === t.kind" (click)="kind.set(t.kind)">
+          {{ t.label }}
+        </button>
+      }
+    </div>
+
+    <div class="controls">
+      @if (years().length > 0) {
+        <label class="year-select">
+          <span class="sr-only">Year</span>
+          <select [value]="year()" (change)="setYear($any($event.target).value)">
+            <option value="all">All years</option>
+            @for (y of years(); track y) {
+              <option [value]="y">{{ y }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (api.loaded()) {
+        <span class="count muted">{{ filtered().length }} {{ filtered().length === 1 ? 'entry' : 'entries' }}</span>
+      }
+    </div>
+  </header>
+
+  @if (!api.loaded()) {
+    <app-spinner />
+  } @else if (groups().length === 0) {
+    <p class="empty muted">
+      @if (allEntries().length === 0) {
+        Nothing logged yet. Everything you finish across movies, shows, anime, books, and games will appear here in order.
+      } @else {
+        No entries match those filters.
+      }
+    </p>
+  } @else {
+    @for (group of groups(); track group.key) {
+      <section class="month">
+        <div class="month-head">
+          <h3>{{ group.label }}</h3>
+          <span class="muted">{{ group.entries.length }}</span>
+        </div>
+
+        <ol class="entries">
+          @for (entry of group.entries; track entry.watch.id) {
+            @let c = entry.completion;
+            @let w = entry.watch;
+            <li class="entry">
+              <span class="day" [title]="w.finishedOn || 'No date'">{{ diaryDay(w.finishedOn) }}</span>
+
+              @if (c.externalId; as ext) {
+                <a class="thumb" [routerLink]="detailLink(c.mediaType, ext)">
+                  <app-type-badge [type]="c.mediaType" />
+                  @if (c.posterUrl) {
+                    <img [src]="c.posterUrl" [alt]="c.title" loading="lazy" />
+                  } @else {
+                    <span class="blank">{{ c.title.charAt(0) }}</span>
+                  }
+                </a>
+              } @else {
+                <span class="thumb">
+                  <app-type-badge [type]="c.mediaType" />
+                  @if (c.posterUrl) {
+                    <img [src]="c.posterUrl" [alt]="c.title" loading="lazy" />
+                  } @else {
+                    <span class="blank">{{ c.title.charAt(0) }}</span>
+                  }
+                </span>
+              }
+
+              <div class="body">
+                <div class="title-row">
+                  @if (c.externalId; as ext) {
+                    <a class="title" [routerLink]="detailLink(c.mediaType, ext)">{{ c.title }}</a>
+                  } @else {
+                    <span class="title">{{ c.title }}</span>
+                  }
+                  @if (c.year) {
+                    <span class="year muted">{{ c.year }}</span>
+                  }
+                  @if (w.rewatch) {
+                    <span class="tag" [title]="rewatchTag(c.mediaType)">↻ {{ rewatchTag(c.mediaType) }}</span>
+                  }
+                </div>
+
+                @if (c.creator) {
+                  <p class="creator muted">{{ c.creator }}</p>
+                }
+
+                @if (w.review) {
+                  @if (w.spoiler && !revealed().has(w.id)) {
+                    <button type="button" class="spoiler-btn" (click)="revealSpoiler(w.id)">
+                      Contains spoilers · Show review
+                    </button>
+                  } @else {
+                    <p class="review">{{ w.review }}</p>
+                  }
+                }
+              </div>
+
+              <div class="right">
+                @if (w.rating) {
+                  <span class="stars" [style.color]="ratingColor(w.rating)" [title]="w.rating + ' / 5'">
+                    {{ stars(w.rating) }}
+                  </span>
+                }
+                <button type="button" class="ghost edit-btn" (click)="editing.set(c)">Edit</button>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</section>
+
+<app-modal [open]="!!editing()" label="Log history" (closed)="editing.set(null)">
+  @if (editing(); as entry) {
+    <app-watch-history [entry]="entry" (closed)="editing.set(null)" />
+  }
+</app-modal>

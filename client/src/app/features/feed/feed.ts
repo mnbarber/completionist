@@ -3,6 +3,8 @@ import { TypeBadge } from '../../shared/type-badge/type-badge';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ModalDialog } from '../../shared/modal-dialog/modal-dialog';
 import { ReviewCard } from '../../shared/review-card/review-card';
+import { UpNext } from '../../shared/up-next/up-next';
+import { UpcomingCalendar } from '../../shared/upcoming-calendar/upcoming-calendar';
 import { ReviewsApi } from '../../services/reviews-api';
 import { Review } from '../../models/review';
 import { Toast } from '../../core/toast';
@@ -18,7 +20,7 @@ import { detailLink, ratingColor, rewatchTag } from '../../models/completion';
 
 @Component({
   selector: 'app-feed',
-  imports: [Spinner, TypeBadge, RouterLink, ModalDialog, ReviewCard],
+  imports: [Spinner, TypeBadge, RouterLink, ModalDialog, ReviewCard, UpNext, UpcomingCalendar],
   templateUrl: './feed.html',
   styleUrl: './feed.css',
 })

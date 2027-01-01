@@ -20,9 +20,14 @@
   <div class="panel" role="dialog" aria-label="Notifications">
     <header class="head">
       <h3>{{ showSettings() ? 'Release alerts' : 'Notifications' }}</h3>
-      <button type="button" class="link" (click)="toggleSettings()">
-        {{ showSettings() ? 'Done' : 'Settings' }}
-      </button>
+      <div class="head-links">
+        @if (!showSettings()) {
+          <a class="link" routerLink="/" fragment="upcoming" (click)="close()">Calendar</a>
+        }
+        <button type="button" class="link" (click)="toggleSettings()">
+          {{ showSettings() ? 'Done' : 'Settings' }}
+        </button>
+      </div>
     </header>
     @if (showSettings()) {
       @if (notes.settings(); as s) {

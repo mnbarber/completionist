@@ -73,5 +73,6 @@ export function recapYear(now = new Date()): number {
   return now.getMonth() <= 1 ? now.getFullYear() - 1 : now.getFullYear();
 }
 
-// Recap season: December and January, when the banner shows up
-export const isRecapSeason = (now = new Date()) => now.getMonth() === 11 || now.getMonth() === 0;
+// Recap season: December through January 15, when the home banner shows up
+export const isRecapSeason = (now = new Date()) =>
+  now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 15);

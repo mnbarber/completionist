@@ -17,8 +17,8 @@ export class ModalDialog {
     effect(() => {
       const dlg = this.dialog().nativeElement;
       const wanted = this.open();
-      if (wanted && !dlg.open) dlg.showModal();
-      else if (!wanted && dlg.open) dlg.close();
+      if (wanted && !dlg.open) dlg.showModal?.();
+      else if (!wanted && dlg.open) dlg.close?.();
     });
   }
 

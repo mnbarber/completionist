@@ -19,7 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/my-stuff/my-stuff').then((m) => m.MyStuff),
     data: { access: 'private' satisfies RouteAccess },
     children: [
-      { path: '', redirectTo: 'movies', pathMatch: 'full' },
+      { path: '', redirectTo: 'diary', pathMatch: 'full' },
+      {
+        path: 'diary',
+        loadComponent: () => import('./features/diary/diary').then((m) => m.Diary),
+      },
       ...LIBRARY_TABS.map((t) => ({
         path: t.slug,
         loadComponent: () => import('./features/library/library').then((m) => m.Library),
@@ -39,6 +43,8 @@ export const routes: Routes = [
   { path: 'books', redirectTo: 'stuff/books', pathMatch: 'full' },
   { path: 'games', redirectTo: 'stuff/games', pathMatch: 'full' },
   { path: 'anime', redirectTo: 'stuff/anime', pathMatch: 'full' },
+  { path: 'diary', redirectTo: 'stuff/diary', pathMatch: 'full' },
+  { path: 'upcoming', redirectTo: '', pathMatch: 'full' },
 
   {
     path: 'shows/:completionId',

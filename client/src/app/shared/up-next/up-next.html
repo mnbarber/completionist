@@ -1,0 +1,46 @@
+@if (items().length > 0) {
+  <section class="row">
+    <div class="row-head">
+      <h3>Up next</h3>
+      @if (items().length > 3) {
+        <button type="button" class="more" (click)="open.set(!open())">
+          {{ open() ? 'Show less' : 'Show more' }}
+        </button>
+      }
+    </div>
+
+    <ul class="cards" [class.open]="open()">
+      @for (item of items(); track item.completionId) {
+        <li class="card">
+          <a class="still" [routerLink]="['/shows', item.completionId]" [title]="'Open ' + item.title">
+            @if (item.stillUrl) {
+              <img [src]="item.stillUrl" [alt]="item.episodeName" loading="lazy" />
+            } @else if (item.posterUrl) {
+              <img class="poster-fallback" [src]="item.posterUrl" [alt]="item.title" loading="lazy" />
+            } @else {
+              <span class="blank">{{ item.title }}</span>
+            }
+            <span class="ep-code">{{ code(item) }}</span>
+          </a>
+
+          <div class="info">
+            <a class="show-title" [routerLink]="['/shows', item.completionId]">{{ item.title }}</a>
+            <p class="ep-name" [title]="item.episodeName">{{ item.episodeName }}</p>
+            <div class="card-foot">
+              <span class="progress muted">{{ item.seasonWatched }} / {{ item.seasonTotal }} in S{{ item.seasonNumber }}</span>
+              <button
+                type="button"
+                class="check-btn"
+                [disabled]="busy().has(item.completionId)"
+                [title]="'Mark ' + code(item) + ' watched'"
+                (click)="markWatched(item)"
+              >
+                {{ busy().has(item.completionId) ? 'Saving…' : '✓ Watched' }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

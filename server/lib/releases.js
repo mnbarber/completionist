@@ -9,7 +9,7 @@ import { hcQuery, toGoogle } from './hardcover.js';
 import { getVolume, httpsUrl } from './googleBooks.js';
 import { rawgGame } from './steam.js';
 import { rawgGet } from './rawg.js';
-import { cached, HOUR } from './cache.js';
+import { cached, forget, HOUR } from './cache.js';
 import { mapLimit } from './async.js';
 
 // Release alerts: new seasons of shows you watch, new books by authors you read, new games in
@@ -423,4 +423,108 @@ async function wantedBooks(library) {
     });
   });
   return out;
+}
+
+const movieRelease = (id) =>
+  cached(
+    `release-movie:${id}`,
+    async () => {
+      const m = await tmdbGet(`/movie/${id}`);
+      return {
+        title: m.title,
+        releaseDate: m.release_date ?? null,
+        posterUrl: tmdbImage(m.poster_path, 'w342'),
+      };
+    },
+    12 * HOUR
+  );
+
+async function wantedMovies(library) {
+  const wants = library
+    .filter((c) => c.mediaType === 'movie' && c.status === 'want' && /^\d+$/.test(c.externalId))
+    .slice(0, MAX_WANTS);
+  const out = [];
+  await mapLimit(wants, 4, async (c) => {
+    const m = await movieRelease(c.externalId).catch(() => null);
+    const phase = phaseOf(m?.releaseDate);
+    if (!phase) return;
+    out.push({
+      key: `movie:${c.externalId}:${phase}`,
+      kind: 'movie',
+      phase,
+      reason: 'library',
+      mediaType: 'movie',
+      externalId: c.externalId,
+      title: m.title ?? c.title,
+      detail: '',
+      posterUrl: m.posterUrl ?? c.posterUrl ?? null,
+      releaseOn: m.releaseDate,
+    });
+  });
+  return out;
+}
+
+async function buildUpcoming(uid) {
+  const on = alertSettings(await User.findOne({ uid }, { releaseAlerts: 1 }).lean());
+  const library = await Completion.find(
+    { userId: uid, status: { $in: ['want', 'current', 'done'] }, externalId: { $type: 'string' } },
+    { mediaType: 1, externalId: 1, status: 1, title: 1, creator: 1, posterUrl: 1, updatedAt: 1 }
+  )
+    .sort({ updatedAt: -1 })
+    .lean();
+
+  const owned = new Set(
+    (await Completion.find({ userId: uid, externalId: { $type: 'string' } }, { mediaType: 1, externalId: 1 }).lean()).map(
+      (c) => `${c.mediaType}:${c.externalId}`
+    )
+  );
+  const ownedBookTitles = new Set(
+    (await Completion.find({ userId: uid, mediaType: 'book' }, { title: 1 }).lean()).map((c) => normalTitle(c.title))
+  );
+
+  const settle = (p) => p.catch((err) => (console.error('Release lookup failed:', err.message), []));
+  const found = (
+    await Promise.all([
+      on.seasons ? settle(newSeasons(uid, library)) : [],
+      on.authors ? settle(authorBooks(library, ownedBookTitles)) : [],
+      on.series ? settle(seriesGames(library, owned)) : [],
+      on.wants ? settle(wantedMovies(library)) : [],
+      on.wants ? settle(wantedGames(library)) : [],
+      on.wants ? settle(wantedBooks(library)) : [],
+    ])
+  ).flat();
+
+  const byKey = new Map(found.map((a) => [a.key, a]));
+  const items = [...byKey.values()];
+
+  items.sort((a, b) => {
+    if (a.phase !== b.phase) return a.phase === 'out' ? -1 : 1;
+    if (a.phase === 'out') return String(b.releaseOn ?? '').localeCompare(String(a.releaseOn ?? ''));
+    if (a.releaseOn && b.releaseOn) return a.releaseOn.localeCompare(b.releaseOn);
+    if (a.releaseOn) return -1;
+    if (b.releaseOn) return 1;
+    return a.title.localeCompare(b.title);
+  });
+
+  await mapLimit(items.slice(0, 40), 3, async (a) => {
+    if (a.hcBook) {
+      const match = await toGoogle(a.hcBook).catch(() => null);
+      if (match?.externalId) {
+        a.externalId = match.externalId;
+        a.posterUrl = a.posterUrl ?? match.posterUrl ?? null;
+      }
+      delete a.hcBook;
+    }
+  });
+
+  return {
+    items: items.map(({ hcBook: _, ...rest }) => rest),
+    settings: on,
+  };
+}
+
+export function upcomingReleases(uid, { refresh = false } = {}) {
+  const key = `upcoming:${uid}`;
+  if (refresh) forget(key);
+  return cached(key, () => buildUpcoming(uid), 30 * 60 * 1000);
 }

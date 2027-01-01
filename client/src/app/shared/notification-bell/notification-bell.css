@@ -164,15 +164,21 @@ li a.unread:hover {
   justify-content: space-between;
   margin-right: 0.5rem;
 }
-.head button.link {
+.head-links {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.head .link {
   padding: 0;
   border: none;
   background: none;
   color: var(--primary);
   font-size: 0.78rem;
   font-weight: 600;
+  text-decoration: none;
 }
-.head button.link:hover:not(:disabled) {
+.head .link:hover:not(:disabled) {
   background: none;
   text-decoration: underline;
 }
